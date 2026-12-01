@@ -1,6 +1,7 @@
 import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt"; 
 import { encrypt, decrypt, decryptPatient, decryptPatientsList } from "../utils/cryptoUtil.js"; 
+import { idOrUuidWhere } from "../utils/resolveId.js";
 // create patient
 export const createPatient = async (req, res) => {
   try {
@@ -142,11 +143,15 @@ export const getPatients = async (req, res) => {
 export const updatePatient = async (req, res) => {
   try{
    const {id} = req.params;
+   const whereClause = idOrUuidWhere(id);
+   if (!whereClause) {
+     return res.status(400).json({ error: "Invalid patient ID or UUID" });
+   }
    const { name, age,gender,contact, email, bloodGroup, status, medicalNotes } = req.body;
 
    //check if patient exist
     const existingPatient = await prisma.patient.findUnique({
-      where: { id: Number(id) },
+      where: whereClause,
       include: { user: true }
     });
 
@@ -155,7 +160,7 @@ export const updatePatient = async (req, res) => {
     }
 
    const updatePatient = await prisma.patient.update ({
-    where: { id: Number(id) },
+    where: { id: existingPatient.id },
     data: {
       name,
       age: Number(age),
@@ -188,10 +193,14 @@ export const updatePatient = async (req, res) => {
 export const deletePatient = async (req, res) => {
   try {
     const { id } = req.params;
+    const whereClause = idOrUuidWhere(id);
+    if (!whereClause) {
+      return res.status(400).json({ error: "Invalid patient ID or UUID" });
+    }
 
     //  Find patient with user
     const patient = await prisma.patient.findUnique({
-      where: { id: Number(id) },
+      where: whereClause,
       include: { user: true }
     });
 
@@ -201,7 +210,7 @@ export const deletePatient = async (req, res) => {
 
     //  Delete patient
     await prisma.patient.delete({
-      where: { id: Number(id) }
+      where: { id: patient.id }
     });
 
     //  Delete linked user

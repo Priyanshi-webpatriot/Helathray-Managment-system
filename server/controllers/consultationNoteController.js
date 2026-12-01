@@ -1,4 +1,5 @@
 import prisma from "../prisma/client.js";
+import { idOrUuidWhere } from "../utils/resolveId.js";
 import axios from "axios";
 import { sanitizeTextForAi, sanitizePatientForAi } from "../utils/phiSanitizer.js";
 import { logAuditEvent } from "../utils/auditLogger.js";
@@ -1078,15 +1079,15 @@ export const saveConsultationDraft = async (req, res) => {
 // ==========================================
 export const updateConsultationDraft = async (req, res) => {
   try {
-    const id = Number(req.params.id);
+    const whereClause = idOrUuidWhere(req.params.id);
     const { soapNote, finalNote } = req.body;
 
-    if (!id || isNaN(id)) {
-      return res.status(400).json({ error: "Valid note ID is required" });
+    if (!whereClause) {
+      return res.status(400).json({ error: "Valid note ID or UUID is required" });
     }
 
     const updated = await prisma.consultationNote.update({
-      where: { id },
+      where: whereClause,
       data: {
         ...(soapNote ? { soapNote: encrypt(typeof soapNote === "string" ? soapNote : JSON.stringify(soapNote)) } : {}),
         ...(finalNote ? { finalNote: encrypt(typeof finalNote === "string" ? finalNote : JSON.stringify(finalNote)) } : {}),
@@ -1419,15 +1420,15 @@ export const getMyPatientNotes = async (req, res) => {
 // ==========================================
 export const deleteConsultationNote = async (req, res) => {
   try {
-    const id = Number(req.params.id);
-    console.log(`🗑️ [Delete Note] Request to delete consultation note ID: ${id}`);
+    const whereClause = idOrUuidWhere(req.params.id);
+    console.log(`🗑️ [Delete Note] Request to delete consultation note:`, req.params.id);
 
-    if (!id || isNaN(id)) {
-      return res.status(400).json({ error: "Valid consultation note ID is required" });
+    if (!whereClause) {
+      return res.status(400).json({ error: "Valid consultation note ID or UUID is required" });
     }
 
     const note = await prisma.consultationNote.findUnique({
-      where: { id },
+      where: whereClause,
     });
 
     if (!note) {
@@ -1435,20 +1436,20 @@ export const deleteConsultationNote = async (req, res) => {
     }
 
     await prisma.consultationNote.delete({
-      where: { id },
+      where: { id: note.id },
     });
 
     // HIPAA § 164.312(b) Audit Trail: record deletion
     await logAuditEvent(req, {
       action: "DELETE_CONSULTATION_NOTE",
       resource: "ConsultationNote",
-      resourceId: id,
+      resourceId: note.id,
       patientId: note.patientId,
       details: { doctorId: note.doctorId },
     });
 
-    console.log(`✅ [Delete Note] Successfully deleted consultation note ID: ${id}`);
-    return res.json({ message: "Consultation note deleted successfully", id });
+    console.log(`✅ [Delete Note] Successfully deleted consultation note ID: ${note.id}`);
+    return res.json({ message: "Consultation note deleted successfully", id: note.id, uuid: note.uuid });
   } catch (err) {
     console.error("❌ [Delete Note] Error:", err.message);
     return res.status(500).json({ error: "Failed to delete consultation note", detail: err.message });

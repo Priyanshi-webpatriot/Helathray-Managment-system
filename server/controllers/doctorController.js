@@ -1,5 +1,6 @@
 import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt";
+import { idOrUuidWhere, isUuid } from "../utils/resolveId.js";
 
 // Create doctor
 export const createDoctor = async (req, res) => {
@@ -17,7 +18,7 @@ export const createDoctor = async (req, res) => {
         name,
         email,
         password: hashedPassword,
-        role: "doctor", 
+        role: "doctor",
       },
     });
     const doctor = await prisma.doctor.create({
@@ -44,13 +45,35 @@ export const createDoctor = async (req, res) => {
   }
 };
 
+const doctorSafeSelect = {
+  id: true,
+  uuid: true,
+  name: true,
+  specialty: true,
+  experience: true,
+  mobile: true,
+  clinicName: true,
+  city: true,
+  state: true,
+  address: true,
+  timing: true,
+  image: true,
+  userId: true,
+  user: {
+    select: {
+      id: true,
+      uuid: true,
+      name: true,
+      role: true
+    }
+  }
+};
+
 // Get all doctors from database dynamically
 export const getDoctors = async (req, res) => {
   try {
     const doctors = await prisma.doctor.findMany({
-      include: {
-        user: true
-      }
+      select: doctorSafeSelect
     });
 
     res.status(200).json(doctors);
@@ -69,7 +92,18 @@ export const getDoctorProfile = async (req, res) => {
 
     let doctor = null;
 
-    if (!isNaN(numId) && numId > 0) {
+    if (isUuid(userId)) {
+      const cleanUuid = userId.trim();
+      doctor = await prisma.doctor.findFirst({
+        where: {
+          OR: [
+            { uuid: cleanUuid },
+            { user: { uuid: cleanUuid } }
+          ]
+        },
+        select: doctorSafeSelect
+      });
+    } else if (!isNaN(numId) && numId > 0) {
       doctor = await prisma.doctor.findFirst({
         where: {
           OR: [
@@ -77,9 +111,7 @@ export const getDoctorProfile = async (req, res) => {
             { id: numId }
           ]
         },
-        include: {
-          user: true
-        }
+        select: doctorSafeSelect
       });
     }
 
@@ -91,9 +123,7 @@ export const getDoctorProfile = async (req, res) => {
             { id: headerUserId }
           ]
         },
-        include: {
-          user: true
-        }
+        select: doctorSafeSelect
       });
     }
 
@@ -120,9 +150,7 @@ export const getDoctorProfile = async (req, res) => {
                 timing: "09:00 AM - 08:00 PM",
                 userId: existingUser.id
               },
-              include: {
-                user: true
-              }
+              select: doctorSafeSelect
             });
           }
         } catch (createErr) {
@@ -134,7 +162,7 @@ export const getDoctorProfile = async (req, res) => {
     // Final fallback: Get the first available doctor profile if still null
     if (!doctor) {
       doctor = await prisma.doctor.findFirst({
-        include: { user: true }
+        select: doctorSafeSelect
       });
     }
 
@@ -155,15 +183,12 @@ export const updateDoctor = async (req, res) => {
     const { id } = req.params;
     const numId = Number(id);
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
-    
-    // find doctor by id OR userId
+
+    // find doctor by uuid, id, OR userId
     let doctor = await prisma.doctor.findFirst({
-      where: {
-        OR: [
-          { id: numId },
-          { userId: numId }
-        ]
-      },
+      where: isUuid(id)
+        ? { OR: [{ uuid: id.trim() }, { user: { uuid: id.trim() } }] }
+        : { OR: [{ id: numId }, { userId: numId }] },
     });
 
     if (!doctor) {
@@ -208,7 +233,7 @@ export const updateDoctor = async (req, res) => {
     }
 
     res.status(200).json(updateDoctorRes);
-  } catch(error) {
+  } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to update doctor" });
   }
@@ -219,10 +244,14 @@ export const updateDoctor = async (req, res) => {
 export const deleteDoctor = async (req, res) => {
   try {
     const { id } = req.params;
+    const whereClause = idOrUuidWhere(id);
+    if (!whereClause) {
+      return res.status(400).json({ error: "Invalid doctor ID or UUID" });
+    }
 
     //  Find doctor FIRST
     const doctor = await prisma.doctor.findUnique({
-      where: { id: Number(id) },
+      where: whereClause,
     });
 
     if (!doctor) {
@@ -231,7 +260,7 @@ export const deleteDoctor = async (req, res) => {
 
     //  Delete doctor
     await prisma.doctor.delete({
-      where: { id: Number(id) },
+      where: { id: doctor.id },
     });
 
     //  Delete user
@@ -248,4 +277,3 @@ export const deleteDoctor = async (req, res) => {
     res.status(500).json({ error: "Failed to delete doctor" });
   }
 };
- 

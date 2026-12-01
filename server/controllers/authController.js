@@ -12,6 +12,10 @@ export const registerUser = async (req, res) => {
   try {
     const { name, email, password, role, age, gender, contact, specialty, experience, mobile, clinicName, city, state, address, timing } = req.body;
 
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: "Name, email, and password are required." });
+    }
+
     // Block admin registration through public endpoint
     if (role === "admin") {
       return res.status(403).json({ error: "Admin accounts cannot be created through registration." });
@@ -120,7 +124,7 @@ export const loginUser = async (req, res) => {
 
   } catch (error) {
     console.log("Login error:", error);
-    res.status(500).json({ error: "Login failed", details: error.message });
+    res.status(500).json({ error: "Login failed" });
   }
 };
 
@@ -140,7 +144,10 @@ export const forgotPassword = async (req, res) => {
     });
 
     if (!user) {
-      return res.status(404).json({ error: "No account found with this email address." });
+      // Return generic success to prevent account enumeration (CWE-204)
+      return res.json({
+        message: "If an account exists with this email, a verification code has been sent.",
+      });
     }
 
     // Generate secure 6-digit verification code

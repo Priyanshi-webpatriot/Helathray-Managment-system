@@ -147,7 +147,12 @@ export const getAppointments = async (req, res) => {
 
       include: {
         patient: {
-          include: {
+          select: {
+            id: true,
+            name: true,
+            age: true,
+            gender: true,
+            contact: true,
             user: {
               select: {
                 email: true,
@@ -156,7 +161,13 @@ export const getAppointments = async (req, res) => {
           },
         },
 
-        doctor: true,
+        doctor: {
+          select: {
+            id: true,
+            name: true,
+            specialty: true,
+          },
+        },
       },
 
       orderBy: {

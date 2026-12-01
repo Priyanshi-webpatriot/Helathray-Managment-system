@@ -14,6 +14,7 @@ generator client {
 
 model User {
   id       Int      @id @default(autoincrement())
+  uuid     String?  @unique @default(uuid())
   name     String
   email    String   @unique
   password String
@@ -30,6 +31,7 @@ enum PatientStatus {
 
 model Patient {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   age        Int
   gender     String
@@ -50,6 +52,7 @@ model Patient {
 
 model Doctor {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   specialty  String
   experience String?
@@ -71,6 +74,7 @@ model Doctor {
 
 model Appointment {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int
   date      DateTime
@@ -114,6 +118,7 @@ model DoctorChat {
 
 model MedicalRecord {
   id        Int @id @default(autoincrement())
+  uuid      String? @unique @default(uuid())
   patientId Int
 
   symptoms        String? @db.Text
@@ -132,6 +137,7 @@ model MedicalRecord {
 
 model ConsultationNote {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int?
 
@@ -150,6 +156,7 @@ model ConsultationNote {
 
 model Reminder {
   id Int @id @default(autoincrement())
+  uuid String? @unique @default(uuid())
 
   appointmentId Int
   appointment   Appointment @relation(fields: [appointmentId], references: [id])

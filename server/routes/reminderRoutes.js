@@ -1,4 +1,5 @@
 import express from "express";
+import { checkRole } from "../middleware/roleMiddleware.js";
 
 import {
   getPatientReminders,
@@ -11,16 +12,18 @@ const router = express.Router();
 // PATIENT
 router.get(
   "/patient-reminders",
+  checkRole(["patient", "admin"]),
   getPatientReminders
 );
 
 // DOCTOR
 router.get(
   "/doctor-reminders",
+  checkRole(["doctor", "admin"]),
   getDoctorReminders
 );
 
 // DELETE REMINDER
-router.delete("/:id", deleteReminder);
+router.delete("/:id", checkRole(["patient", "doctor", "admin"]), deleteReminder);
 
 export default router;

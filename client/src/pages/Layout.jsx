@@ -77,7 +77,7 @@ export default function Layout() {
                 <div className="practo-user-meta">
                   <span className="practo-user-name">{user?.name || "Patient"}</span>
                   <span className="practo-user-badge">
-                    <BsCheckCircleFill className="verified-icon" /> Verified
+                    
                   </span>
                 </div>
               </div>
@@ -242,7 +242,7 @@ export default function Layout() {
                 <div className="doctor-user-meta">
                   <span className="doctor-user-name">Dr. {user?.name || "Doctor"}</span>
                   <span className="doctor-user-badge">
-                    <BsCheckCircleFill className="verified-icon" /> Verified Specialist
+                    
                   </span>
                 </div>
               </div>

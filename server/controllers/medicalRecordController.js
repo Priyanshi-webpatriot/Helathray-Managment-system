@@ -1,5 +1,6 @@
 import prisma from "../prisma/client.js";
 import { encrypt, decryptMedicalRecord, decryptMedicalRecordsList } from "../utils/cryptoUtil.js";
+import { idOrUuidWhere, isUuid } from "../utils/resolveId.js";
 
 /**
  * HIPAA § 164.312(a)(2)(iv) Protected Health Information (EHR)
@@ -37,8 +38,45 @@ export const createMedicalRecord = async (req, res) => {
 export const getMedicalRecordsByPatient = async (req, res) => {
   try {
     const { patientId } = req.params;
+    const whereClause = idOrUuidWhere(patientId);
+    if (!whereClause) {
+      return res.status(400).json({ error: "Invalid patient ID or UUID" });
+    }
+
+    const patient = await prisma.patient.findUnique({
+      where: whereClause,
+      select: { id: true, userId: true },
+    });
+    if (!patient) {
+      return res.status(404).json({ error: "Patient not found" });
+    }
+
+    const role = (req.user?.role || "").toLowerCase();
+    const requesterId = Number(req.user?.id);
+
+    if (role === "patient" && patient.userId !== requesterId) {
+      return res.status(403).json({ error: "Access denied: You can only view your own medical records" });
+    }
+
+    if (role === "doctor") {
+      const doctor = await prisma.doctor.findUnique({
+        where: { userId: requesterId },
+        select: { id: true },
+      });
+      if (!doctor) {
+        return res.status(403).json({ error: "Doctor profile not found" });
+      }
+      const hasAssignment = await prisma.appointment.findFirst({
+        where: { doctorId: doctor.id, patientId: patient.id },
+        select: { id: true },
+      });
+      if (!hasAssignment) {
+        return res.status(403).json({ error: "Access denied: Patient is not assigned to you" });
+      }
+    }
+
     const records = await prisma.medicalRecord.findMany({
-      where: { patientId: Number(patientId) },
+      where: { patientId: patient.id },
       orderBy: { createdAt: "desc" },
     });
     return res.json(decryptMedicalRecordsList(records));

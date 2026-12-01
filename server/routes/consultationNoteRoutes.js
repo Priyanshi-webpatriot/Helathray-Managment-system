@@ -32,9 +32,6 @@ router.post("/generate-soap", checkRole(["doctor", "admin"]), generateSOAPNote);
 // Save draft note (doctor only)
 router.post("/save-draft", checkRole(["doctor", "admin"]), saveConsultationDraft);
 
-// Update existing draft note (doctor only)
-router.put("/:id", checkRole(["doctor", "admin"]), updateConsultationDraft);
-
 // Doctor approves final note → also auto-generates patient-friendly version
 router.post("/approve", checkRole(["doctor", "admin"]), approveConsultationNote);
 
@@ -44,7 +41,8 @@ router.get("/", checkRole(["doctor", "admin"]), getConsultationNotes);
 // Get logged-in patient's own approved notes — patient dashboard
 router.get("/my-notes", checkRole(["patient", "admin"]), getMyPatientNotes);
 
-// Delete consultation note (doctor or admin)
+// Parameterized routes MUST come after all static routes
+router.put("/:id", checkRole(["doctor", "admin"]), updateConsultationDraft);
 router.delete("/:id", checkRole(["doctor", "admin"]), deleteConsultationNote);
 
 export default router;

@@ -1,4 +1,5 @@
 import prisma from "../prisma/client.js";
+import { idOrUuidWhere } from "../utils/resolveId.js";
 
 // ===============================
 // PATIENT REMINDERS
@@ -31,12 +32,21 @@ export const getPatientReminders = async (req, res) => {
                 receiverId: patient.id,
             },
 
-            include: {
-
+            select: {
+                id: true,
+                message: true,
+                createdAt: true,
                 appointment: {
-
-                    include: {
-                        doctor: true,
+                    select: {
+                        id: true,
+                        date: true,
+                        time: true,
+                        doctor: {
+                            select: {
+                                id: true,
+                                name: true,
+                            },
+                        },
                     },
                 },
             },
@@ -90,12 +100,21 @@ export const getDoctorReminders = async (req, res) => {
                 receiverId: doctor.id,
             },
 
-            include: {
-
+            select: {
+                id: true,
+                message: true,
+                createdAt: true,
                 appointment: {
-
-                    include: {
-                        patient: true,
+                    select: {
+                        id: true,
+                        date: true,
+                        time: true,
+                        patient: {
+                            select: {
+                                id: true,
+                                name: true,
+                            },
+                        },
                     },
                 },
             },
@@ -121,8 +140,12 @@ export const getDoctorReminders = async (req, res) => {
 export const deleteReminder = async (req, res) => {
     try {
         const { id } = req.params;
+        const whereClause = idOrUuidWhere(id);
+        if (!whereClause) {
+            return res.status(400).json({ error: "Invalid reminder ID or UUID" });
+        }
         await prisma.reminder.delete({
-            where: { id: Number(id) },
+            where: whereClause,
         });
         res.json({ message: "Reminder deleted successfully" });
     } catch (error) {
