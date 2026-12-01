@@ -8,7 +8,7 @@ export const getPatientReminders = async (req, res) => {
 
     try {
 
-        const userId = Number(req.headers.userid);
+        const userId = Number(req.user?.id);
 
         const patient = await prisma.patient.findUnique({
             where: {
@@ -76,7 +76,7 @@ export const getDoctorReminders = async (req, res) => {
 
     try {
 
-        const userId = Number(req.headers.userid);
+        const userId = Number(req.user?.id);
 
         const doctor = await prisma.doctor.findUnique({
             where: {

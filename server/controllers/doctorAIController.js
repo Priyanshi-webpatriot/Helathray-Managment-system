@@ -83,22 +83,55 @@ async function executeGeminiChat({ messages, json = false, tag = "Doctor AI" }) 
 /**
  * AI CHAT + MEMORY
  */
+/**
+ * Verifies that the authenticated doctor is assigned to the given patient (or user is admin).
+ * Returns { allowed: true, doctorId } or { allowed: false, status, error }.
+ */
+const verifyDoctorPatientAccess = async (req, patientId) => {
+  const role = (req.user?.role || "").toLowerCase();
+  const userId = Number(req.user?.id);
+
+  if (!userId || isNaN(userId)) {
+    return { allowed: false, status: 401, error: "Unauthorized: Valid session required" };
+  }
+
+  if (role === "admin") {
+    return { allowed: true, doctorId: null };
+  }
+
+  const doctor = await prisma.doctor.findUnique({
+    where: { userId },
+    select: { id: true },
+  });
+
+  if (!doctor) {
+    return { allowed: false, status: 403, error: "Doctor profile not found" };
+  }
+
+  if (patientId) {
+    const hasAppointment = await prisma.appointment.findFirst({
+      where: { doctorId: doctor.id, patientId: Number(patientId) },
+      select: { id: true },
+    });
+    if (!hasAppointment) {
+      return { allowed: false, status: 403, error: "Access denied: Patient is not assigned to you" };
+    }
+  }
+
+  return { allowed: true, doctorId: doctor.id };
+};
+
 export const doctorAIChat = async (req, res) => {
   console.log("\n==================== [DOCTOR AI CHAT] ====================");
   try {
     const { message, patient } = req.body;
-    const userId = req.headers.userid;
-
-    console.log(`[Doctor AI Chat] Patient ID: ${patient?.id || "N/A"} | User ID: ${userId || "N/A"}`);
-
-    let doctorId = null;
-
-    if (userId) {
-      const doctor = await prisma.doctor.findUnique({
-        where: { userId: Number(userId) },
-      });
-      doctorId = doctor?.id || null;
+    const access = await verifyDoctorPatientAccess(req, patient?.id);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
     }
+    const doctorId = access.doctorId;
+
+    console.log(`[Doctor AI Chat] Patient ID: ${patient?.id || "N/A"} | Doctor ID: ${doctorId || "admin"}`);
 
     // CHAT MEMORY
     const oldChats = await prisma.doctorChat.findMany({
@@ -196,7 +229,7 @@ Respond to the doctor's message directly, professionally, and clinically.
   } catch (err) {
     const errorMsg = err.response?.data?.error?.message || err.message;
     console.error("❌ [Doctor AI Chat] Error:", errorMsg);
-    res.status(500).json({ error: "AI failed", detail: errorMsg });
+    res.status(500).json({ error: "AI failed" });
   }
 };
 
@@ -206,6 +239,13 @@ Respond to the doctor's message directly, professionally, and clinically.
 export const getDoctorChats = async (req, res) => {
   try {
     const patientId = Number(req.query.patientId);
+    if (!patientId || isNaN(patientId)) {
+      return res.status(400).json({ error: "Valid patientId is required" });
+    }
+    const access = await verifyDoctorPatientAccess(req, patientId);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
     console.log(`📋 [Doctor AI Chats] Fetching history for patientId: ${patientId}`);
 
     const chats = await prisma.doctorChat.findMany({
@@ -217,7 +257,7 @@ export const getDoctorChats = async (req, res) => {
     res.json(decryptChatList(chats));
   } catch (err) {
     console.error("❌ [Doctor AI Chats] Fetch chats error:", err.message);
-    res.status(500).json({ error: "Failed to fetch chats", detail: err.message });
+    res.status(500).json({ error: "Failed to fetch chats" });
   }
 };
 
@@ -229,8 +269,13 @@ export const clearDoctorChats = async (req, res) => {
     const patientId = Number(req.query.patientId || req.body?.patientId);
     console.log(`🗑️ [Doctor AI Chats] Clearing chat history for patientId: ${patientId}`);
 
-    if (!patientId) {
+    if (!patientId || isNaN(patientId)) {
       return res.status(400).json({ error: "patientId is required to clear doctor chats" });
+    }
+
+    const access = await verifyDoctorPatientAccess(req, patientId);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
     }
 
     const deleted = await prisma.doctorChat.deleteMany({
@@ -241,7 +286,7 @@ export const clearDoctorChats = async (req, res) => {
     res.json({ message: "Chat history cleared successfully", count: deleted.count });
   } catch (err) {
     console.error("❌ [Doctor AI Chats] Clear chats error:", err.message);
-    res.status(500).json({ error: "Failed to clear chats", detail: err.message });
+    res.status(500).json({ error: "Failed to clear chats" });
   }
 };
 
@@ -256,6 +301,11 @@ export const generatePDFMedicalReport = async (req, res) => {
     if (!patient?.id) {
       console.warn("⚠️ [Generate Report] Missing patient in request body");
       return res.status(400).json({ error: "Patient required" });
+    }
+
+    const access = await verifyDoctorPatientAccess(req, patient.id);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
     }
 
     console.log(`[Generate Report] Patient: "${patient.name}" (ID: ${patient.id})`);
@@ -351,6 +401,6 @@ ${conversation || "No chat history"}
   } catch (err) {
     const errorMsg = err.response?.data?.error?.message || err.message;
     console.error("❌ [Generate Report] Error:", errorMsg);
-    res.status(500).json({ error: "AI report generation failed", detail: errorMsg });
+    res.status(500).json({ error: "AI report generation failed" });
   }
 };

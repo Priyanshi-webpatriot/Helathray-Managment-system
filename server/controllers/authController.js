@@ -152,7 +152,12 @@ export const forgotPassword = async (req, res) => {
 
     // Generate secure 6-digit verification code
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    saveResetOtp(normalizedEmail, otp);
+    const saved = saveResetOtp(normalizedEmail, otp);
+    if (!saved) {
+      return res.status(429).json({
+        error: "Please wait 60 seconds before requesting another verification code.",
+      });
+    }
 
     console.log(`\n🔑 [Password Reset OTP] Verification code dispatched securely for ${normalizedEmail} (code masked for security)`);
 

@@ -137,7 +137,7 @@ export const chatWithAI = async (req, res) => {
   const startTime = Date.now();
   console.log("\n==================== [AI CHAT REQUEST START] ====================");
   console.log(`[Chat Controller] Timestamp: ${new Date().toISOString()}`);
-  console.log(`[Chat Controller] Role: "${req.headers.role || "patient"}"`);
+  console.log(`[Chat Controller] Role: "${req.user?.role || "patient"}"`);
 
   try {
     const { message, history: clientHistory } = req.body;
@@ -149,8 +149,8 @@ export const chatWithAI = async (req, res) => {
 
     let patientId = null;
 
-    // Get patient from headers if logged in
-    const userId = Number(req.headers.userid);
+    // Get patient from verified JWT session
+    const userId = Number(req.user?.id);
     if (userId) {
       const patient = await prisma.patient.findUnique({
         where: { userId },
@@ -387,14 +387,14 @@ RETURN ONLY A VALID JSON OBJECT:
       message: error.message,
       stack: error.stack,
     });
-    res.status(500).json({ error: "Failed to process chat", detail: error.message });
+    res.status(500).json({ error: "Failed to process chat" });
   }
 };
 
 export const getChats = async (req, res) => {
   console.log("\n📜 [Get Chats] Fetching patient chat history...");
   try {
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
 
     if (!userId) {
       console.warn("⚠️ [Get Chats] User ID missing from headers");
@@ -428,14 +428,14 @@ export const getChats = async (req, res) => {
     );
   } catch (err) {
     console.error("❌ [Get Chats Error]:", { message: err.message, stack: err.stack });
-    res.status(500).json({ error: "Failed to fetch chats", detail: err.message });
+    res.status(500).json({ error: "Failed to fetch chats" });
   }
 };
 
 export const clearChats = async (req, res) => {
   console.log("\n🗑️ [Clear Chats] Clearing patient chat history...");
   try {
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
 
     if (!userId) {
       console.warn("⚠️ [Clear Chats] User ID missing from headers");
@@ -459,6 +459,6 @@ export const clearChats = async (req, res) => {
     res.json({ message: "Chat history cleared successfully", count: deleted.count });
   } catch (err) {
     console.error("❌ [Clear Chats Error]:", { message: err.message, stack: err.stack });
-    res.status(500).json({ error: "Failed to clear chats", detail: err.message });
+    res.status(500).json({ error: "Failed to clear chats" });
   }
 };

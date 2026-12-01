@@ -90,8 +90,8 @@ export const getAppointments = async (req, res) => {
     const limit = Number(req.query.limit) || 5;
     const skip = (page - 1) * limit;
 
-    const role = (req.user?.role || req.headers.role || "").toLowerCase();
-    const userId = Number(req.user?.id || req.headers.userid);
+    const role = (req.user?.role || "").toLowerCase();
+    const userId = Number(req.user?.id);
 
     let whereCondition = {};
 

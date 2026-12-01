@@ -62,8 +62,8 @@ export const createPatient = async (req, res) => {
 // get patient
 export const getPatients = async (req, res) => {
   try {
-    const role = (req.user?.role || req.headers.role || "").toLowerCase();
-    const userId = Number(req.user?.id || req.headers.userid);
+    const role = (req.user?.role || "").toLowerCase();
+    const userId = Number(req.user?.id);
 
     let patients;
 
@@ -233,7 +233,7 @@ export const deletePatient = async (req, res) => {
 export const getPatientProfile = async (req, res) => {
   try {
 
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
 
     const patient = await prisma.patient.findUnique({
       where: {
@@ -272,7 +272,7 @@ export const getPatientProfile = async (req, res) => {
 // UPDATE LOGGED IN PATIENT PROFILE
 export const updatePatientProfile = async (req, res) => {
   try {
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
     const { name, age, gender, contact, bloodGroup, medicalNotes } = req.body;
 
     const existingPatient = await prisma.patient.findUnique({

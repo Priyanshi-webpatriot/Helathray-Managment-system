@@ -65,7 +65,7 @@ export const bookAppointmentByPatient = async (req, res) => {
     const normalizedTime = normalizeTimeTo24Hour(time);
 
     // get logged-in user id from headers
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
 
     const patient = await prisma.patient.findUnique({
       where: { userId }
@@ -164,7 +164,7 @@ export const bookAppointmentByPatient = async (req, res) => {
 export const getPatientAppointments = async (req, res) => {
   try {
 
-    const userId = Number(req.headers.userid);
+    const userId = Number(req.user?.id);
 
     const patient = await prisma.patient.findUnique({
       where: { userId }

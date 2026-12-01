@@ -5,11 +5,15 @@ import "../env.js";
 import bcrypt from "bcrypt";
 import prisma from "./client.js";
 
-const ADMIN_EMAIL    = "admin@carescribe.com";
-const ADMIN_PASSWORD = "Admin@1234";      // ← Change this before running!
-const ADMIN_NAME     = "Super Admin";
+const ADMIN_EMAIL    = process.env.ADMIN_EMAIL;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+const ADMIN_NAME     = process.env.ADMIN_NAME || "Super Admin";
 
 async function createAdmin() {
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.error("❌ Please set ADMIN_EMAIL and ADMIN_PASSWORD in your environment variables.");
+    process.exit(1);
+  }
   const existing = await prisma.user.findUnique({ where: { email: ADMIN_EMAIL } });
 
   if (existing) {

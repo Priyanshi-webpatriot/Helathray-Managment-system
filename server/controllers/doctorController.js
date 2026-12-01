@@ -88,7 +88,7 @@ export const getDoctorProfile = async (req, res) => {
   try {
     const { userId } = req.params;
     const numId = Number(userId);
-    const headerUserId = Number(req.headers.userid);
+    const headerUserId = Number(req.user?.id);
 
     let doctor = null;
 
@@ -173,7 +173,7 @@ export const getDoctorProfile = async (req, res) => {
     res.status(200).json(doctor);
   } catch (error) {
     console.error("Failed to fetch doctor profile:", error);
-    res.status(500).json({ error: "Failed to fetch doctor profile", details: error.message });
+    res.status(500).json({ error: "Failed to fetch doctor profile" });
   }
 };
 

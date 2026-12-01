@@ -1038,7 +1038,7 @@ export const saveConsultationDraft = async (req, res) => {
 
   try {
     const { patientId, transcript, soapNote } = req.body;
-    const userId = req.headers.userid;
+    const userId = req.user?.id;
 
     console.log(`[Save Draft] PatientId: ${patientId}, UserId: ${userId}`);
 
@@ -1294,8 +1294,8 @@ Rewrite this as a friendly, reassuring summary for the patient. Return plain tex
 export const getConsultationNotes = async (req, res) => {
   try {
     const patientId = req.query.patientId ? Number(req.query.patientId) : null;
-    const userId = req.user?.id || req.headers.userid;
-    const userRole = (req.user?.role || req.headers.role || "").toLowerCase();
+    const userId = req.user?.id;
+    const userRole = (req.user?.role || "").toLowerCase();
 
     console.log(`📋 [Get Notes] patientId: ${patientId}, userId: ${userId}, role: ${userRole}`);
 
@@ -1374,11 +1374,11 @@ export const getConsultationNotes = async (req, res) => {
 // ==========================================
 export const getMyPatientNotes = async (req, res) => {
   try {
-    const userId = req.headers.userid;
+    const userId = req.user?.id;
     console.log(`📋 [Get My Patient Notes] For userId: ${userId}`);
 
     if (!userId) {
-      return res.status(400).json({ error: "User ID header required" });
+      return res.status(401).json({ error: "Unauthorized: Valid session required" });
     }
 
     const patient = await prisma.patient.findUnique({
