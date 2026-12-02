@@ -1,6 +1,13 @@
 import prisma from "../prisma/client.js";
 import { processReminders } from "../utils/reminderCron.js";
 import { validateAppointmentDateTime, normalizeTimeTo24Hour } from "../utils/dateTimeValidator.js";
+import { idOrUuidWhere } from "../utils/resolveId.js";
+import { sendEmail } from "../utils/sendEmail.js";
+import {
+  getAppointmentDateTimes,
+  buildIcsCalendarEvent,
+  buildGoogleCalendarLink,
+} from "../utils/calendarInvite.js";
 
 // BOOK APPOINTMENT
 export const createAppointment = async (req, res) => {
@@ -25,6 +32,7 @@ export const createAppointment = async (req, res) => {
       const slotTaken = await prisma.appointment.findFirst({
         where: {
           doctorId: Number(doctorId),
+          status: { not: "CANCELLED" },
           OR: [
             { date: new Date(date) },
             { date: { gte: dayStart, lte: dayEnd } },
@@ -188,5 +196,339 @@ export const getAppointments = async (req, res) => {
     res.status(500).json({
       error: error.message
     });
+  }
+};
+
+/**
+ * Verifies that an admin or the assigned doctor is authorized to modify an appointment.
+ */
+const verifyAppointmentAccess = async (req, appointment) => {
+  const role = (req.user?.role || "").toLowerCase();
+  const userId = Number(req.user?.id);
+
+  if (role === "admin") return { allowed: true };
+
+  if (role === "doctor") {
+    const doctor = await prisma.doctor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!doctor || doctor.id !== appointment.doctorId) {
+      return { allowed: false, status: 403, error: "Access denied: You can only manage your own appointments" };
+    }
+    return { allowed: true };
+  }
+
+  if (role === "patient") {
+    const patient = await prisma.patient.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!patient || patient.id !== appointment.patientId) {
+      return { allowed: false, status: 403, error: "Access denied: You can only manage your own appointments" };
+    }
+    return { allowed: true };
+  }
+
+  return { allowed: false, status: 403, error: "Access denied" };
+};
+
+const formatReadableDate = (d) =>
+  new Date(d).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+
+const formatReadableTime = (timeStr) => {
+  if (!timeStr) return "As scheduled";
+  const [h, m] = String(timeStr).split(":").map(Number);
+  if (isNaN(h) || isNaN(m)) return timeStr;
+  const period = h >= 12 ? "PM" : "AM";
+  const hour12 = h % 12 === 0 ? 12 : h % 12;
+  return `${String(hour12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
+};
+
+const notifyAppointmentChange = async (existing, updated, type, actorRole = "") => {
+  const patientEmail = existing.patient?.user?.email;
+  const doctorEmail = existing.doctor?.user?.email;
+  const patientName = existing.patient?.name || "Patient";
+  const docName = existing.doctor?.name || "Doctor";
+  const specialty = existing.doctor?.specialty || "General";
+  const dateStr = formatReadableDate(updated.date);
+  const timeStr = formatReadableTime(updated.time);
+  const isCancel = type === "CANCELLED";
+
+  // 1. Notify Patient (with updated Google Calendar link on Reschedule, or METHOD:CANCEL .ics on Cancel)
+  if (patientEmail) {
+    const cleanDoc = docName.replace(/^Dr\.\s*/i, "");
+    const clinicName = existing.doctor?.clinicName || "CareScribe Clinic";
+    const clinicLoc = existing.doctor?.address || existing.doctor?.city || "Consultation Clinic";
+    const fullLocation = `${clinicName}, ${clinicLoc}`;
+    const eventTitle = isCancel
+      ? `CANCELLED: Doctor Appointment - Dr. ${cleanDoc}`
+      : `Doctor Appointment: Dr. ${cleanDoc} (${specialty})`;
+
+    const { startDate, endDate } = getAppointmentDateTimes(
+      isCancel ? existing.date : updated.date,
+      isCancel ? existing.time : updated.time,
+      30
+    );
+
+    const icsContent = buildIcsCalendarEvent({
+      appointmentId: existing.id,
+      title: eventTitle,
+      description: isCancel
+        ? `Cancelled appointment with Dr. ${cleanDoc} (${specialty}).`
+        : `Rescheduled appointment with Dr. ${cleanDoc} (${specialty}).`,
+      location: fullLocation,
+      startDate,
+      endDate,
+      organizerName: `CareScribe • Dr. ${cleanDoc}`,
+      attendeeName: patientName,
+      attendeeEmail: patientEmail,
+      method: isCancel ? "CANCEL" : "REQUEST",
+      sequence: isCancel ? 2 : 1,
+    });
+
+    const googleCalendarUrl = isCancel
+      ? null
+      : buildGoogleCalendarLink({
+          title: eventTitle,
+          description: `Rescheduled consultation with Dr. ${cleanDoc} (${specialty}).`,
+          location: fullLocation,
+          startDate,
+          endDate,
+        });
+
+    const subject = isCancel
+      ? "Appointment Cancelled - CareScribe"
+      : "Appointment Rescheduled - CareScribe";
+    const text = isCancel
+      ? `Your appointment with Dr. ${docName} (${specialty}) scheduled for ${dateStr} at ${timeStr} has been cancelled. Please contact the clinic if you wish to book a new slot.`
+      : `Your appointment with Dr. ${docName} (${specialty}) has been rescheduled to ${dateStr} at ${timeStr}. Please arrive 10 minutes before your new slot.`;
+
+    sendEmail({
+      to: patientEmail,
+      subject,
+      text,
+      recipientName: patientName,
+      role: "patient",
+      googleCalendarUrl,
+      icsContent,
+      icsMethod: isCancel ? "CANCEL" : "REQUEST",
+      details: {
+        Doctor: `Dr. ${docName}`,
+        Specialty: specialty,
+        ...(isCancel ? { Date: dateStr, Time: timeStr } : { "New Date": dateStr, "New Time": timeStr }),
+        Status: type,
+      },
+    }).catch((e) => console.error(`❌ [${type} Patient Email Error]:`, e.message));
+  }
+
+  // 2. Notify Doctor (when Patient or Admin cancels/reschedules)
+  if (doctorEmail && actorRole !== "doctor") {
+    const actorLabel = actorRole === "patient" ? `Patient ${patientName}` : "Clinic Admin";
+    const subject = isCancel
+      ? `Appointment Cancelled by ${actorLabel} - CareScribe`
+      : `Appointment Rescheduled by ${actorLabel} - CareScribe`;
+    const text = isCancel
+      ? `${actorLabel} has cancelled the appointment for ${patientName} scheduled on ${dateStr} at ${timeStr}. This time slot is now open.`
+      : `${actorLabel} has rescheduled ${patientName}'s appointment to ${dateStr} at ${timeStr}.`;
+
+    sendEmail({
+      to: doctorEmail,
+      subject,
+      text,
+      recipientName: `Dr. ${docName}`,
+      role: "doctor",
+      details: {
+        Patient: patientName,
+        ...(isCancel ? { Date: dateStr, Time: timeStr } : { "New Date": dateStr, "New Time": timeStr }),
+        Status: type,
+      },
+    }).catch((e) => console.error(`❌ [${type} Doctor Email Error]:`, e.message));
+  }
+
+  // Clear stale reminders for this appointment so Bell notifications always match the latest date/time/status
+  try {
+    await prisma.reminder.deleteMany({
+      where: { appointmentId: existing.id },
+    });
+  } catch (e) {
+    console.error(`❌ [${type} Clear Old Reminders Error]:`, e.message);
+  }
+
+  // Save fresh in-app notification for the Doctor's top navbar bell dropdown
+  if (existing.doctorId && (!isCancel || actorRole !== "doctor")) {
+    const actorPrefix =
+      actorRole === "patient"
+        ? `Patient ${patientName}`
+        : actorRole === "admin"
+        ? "Clinic Admin"
+        : null;
+
+    const docMsg = isCancel
+      ? `Cancelled: ${actorPrefix || "Appointment"} cancelled ${patientName}'s appointment (${dateStr} at ${timeStr}).`
+      : actorPrefix
+      ? `Rescheduled: ${actorPrefix} moved ${patientName}'s appointment to ${dateStr} at ${timeStr}.`
+      : `Rescheduled: ${patientName}'s appointment moved to ${dateStr} at ${timeStr}.`;
+
+    await prisma.reminder
+      .create({
+        data: {
+          appointmentId: existing.id,
+          message: docMsg,
+          receiverType: "doctor",
+          receiverId: existing.doctorId,
+          sent: true,
+        },
+      })
+      .catch((e) => console.error(`❌ [${type} Doctor Reminder DB Error]:`, e.message));
+  }
+};
+
+// CANCEL APPOINTMENT (Admin / Doctor)
+export const cancelAppointment = async (req, res) => {
+  try {
+    const whereClause = idOrUuidWhere(req.params.id);
+    if (!whereClause) {
+      return res.status(400).json({ error: "Invalid appointment ID or UUID" });
+    }
+
+    const existing = await prisma.appointment.findUnique({
+      where: whereClause,
+      include: {
+        patient: { include: { user: { select: { email: true } } } },
+        doctor: {
+          select: {
+            name: true,
+            specialty: true,
+            clinicName: true,
+            address: true,
+            city: true,
+            user: { select: { email: true } },
+          },
+        },
+      },
+    });
+    if (!existing) {
+      return res.status(404).json({ error: "Appointment not found" });
+    }
+
+    const access = await verifyAppointmentAccess(req, existing);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
+
+    if (existing.status === "CANCELLED") {
+      return res.status(400).json({ error: "Appointment is already cancelled" });
+    }
+
+    const updated = await prisma.appointment.update({
+      where: { id: existing.id },
+      data: { status: "CANCELLED" },
+    });
+
+    await notifyAppointmentChange(existing, updated, "CANCELLED", (req.user?.role || "").toLowerCase());
+
+    return res.json({ message: "Appointment cancelled successfully", appointment: updated });
+  } catch (error) {
+    console.error("Cancel appointment error:", error);
+    return res.status(500).json({ error: "Failed to cancel appointment" });
+  }
+};
+
+// RESCHEDULE APPOINTMENT (Admin / Doctor)
+export const rescheduleAppointment = async (req, res) => {
+  try {
+    const whereClause = idOrUuidWhere(req.params.id);
+    if (!whereClause) {
+      return res.status(400).json({ error: "Invalid appointment ID or UUID" });
+    }
+
+    const { date, time } = req.body;
+    const check = validateAppointmentDateTime(date, time);
+    if (!check.valid) {
+      return res.status(400).json({ error: check.error });
+    }
+
+    const existing = await prisma.appointment.findUnique({
+      where: whereClause,
+      include: {
+        patient: { include: { user: { select: { email: true } } } },
+        doctor: {
+          select: {
+            name: true,
+            specialty: true,
+            clinicName: true,
+            address: true,
+            city: true,
+            user: { select: { email: true } },
+          },
+        },
+      },
+    });
+    if (!existing) {
+      return res.status(404).json({ error: "Appointment not found" });
+    }
+
+    const access = await verifyAppointmentAccess(req, existing);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
+
+    if (existing.status === "CANCELLED") {
+      return res.status(400).json({ error: "Cannot reschedule a cancelled appointment" });
+    }
+
+    const normalizedTime = normalizeTimeTo24Hour(time);
+    const dayStart = new Date(date);
+    dayStart.setUTCHours(0, 0, 0, 0);
+    const dayEnd = new Date(date);
+    dayEnd.setUTCHours(23, 59, 59, 999);
+
+    if (normalizedTime || time) {
+      const slotTaken = await prisma.appointment.findFirst({
+        where: {
+          id: { not: existing.id },
+          doctorId: existing.doctorId,
+          status: { not: "CANCELLED" },
+          OR: [
+            { date: new Date(date) },
+            { date: { gte: dayStart, lte: dayEnd } },
+          ],
+          AND: [
+            {
+              OR: [
+                { time: normalizedTime },
+                { time: time },
+              ],
+            },
+          ],
+        },
+      });
+
+      if (slotTaken) {
+        return res.status(409).json({
+          error: "This time slot is already booked for this doctor. Please choose a different date or time.",
+        });
+      }
+    }
+
+    const updated = await prisma.appointment.update({
+      where: { id: existing.id },
+      data: {
+        date: new Date(date),
+        time: normalizedTime || time || null,
+        status: "RESCHEDULED",
+        patientReminderSent: false,
+        doctorReminderSent: false,
+      },
+    });
+
+    await notifyAppointmentChange(existing, updated, "RESCHEDULED", (req.user?.role || "").toLowerCase());
+    processReminders().catch((e) => console.error("Reschedule reminder trigger error:", e.message));
+
+    return res.json({ message: "Appointment rescheduled successfully", appointment: updated });
+  } catch (error) {
+    console.error("Reschedule appointment error:", error);
+    return res.status(500).json({ error: "Failed to reschedule appointment" });
   }
 };

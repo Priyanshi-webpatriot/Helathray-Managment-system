@@ -20,6 +20,7 @@
     { "key": "userId", "value": "", "type": "string" },
     { "key": "patientId", "value": "", "type": "string" },
     { "key": "doctorId", "value": "", "type": "string" },
+    { "key": "appointmentId", "value": "", "type": "string" },
     { "key": "noteId", "value": "", "type": "string" },
     { "key": "reminderId", "value": "", "type": "string" },
     { "key": "recordId", "value": "", "type": "string" }
@@ -254,7 +255,22 @@
       "name": "4. Appointments",
       "item": [
         {
-          "name": "Get All Appointments (Admin / Doctor / Patient)",
+          "name": "Get All Appointments (Auto-saves {{appointmentId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const list = res.data || res;",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"appointmentId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/appointments?page=1&limit=10"
@@ -267,9 +283,28 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"date\": \"2026-12-01\",\n  \"time\": \"10:00\"\n}"
+              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"date\": \"2026-12-05\",\n  \"time\": \"10:00\"\n}"
             },
             "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Reschedule Appointment (Admin / Doctor / Patient)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-10\",\n  \"time\": \"15:30\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule"
+          }
+        },
+        {
+          "name": "Cancel Appointment (Admin / Doctor / Patient)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
           }
         }
       ]

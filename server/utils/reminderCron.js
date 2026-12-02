@@ -29,6 +29,7 @@ export const processReminders = async () => {
 
         const appointments = await prisma.appointment.findMany({
             where: {
+                status: { not: "CANCELLED" },
                 OR: [
                     { patientReminderSent: false },
                     { doctorReminderSent: false },

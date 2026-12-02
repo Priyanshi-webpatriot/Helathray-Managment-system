@@ -80,6 +80,7 @@ model Appointment {
   date      DateTime
 
   time      String?
+  status    String   @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
 
   patientReminderSent Boolean @default(false)
   doctorReminderSent  Boolean @default(false)

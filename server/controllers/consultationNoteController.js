@@ -1074,6 +1074,41 @@ export const saveConsultationDraft = async (req, res) => {
   }
 };
 
+/**
+ * Verifies that the authenticated admin or doctor owns/is assigned to the consultation note.
+ */
+const verifyNoteOwnership = async (req, note) => {
+  const role = (req.user?.role || "").toLowerCase();
+  const userId = Number(req.user?.id);
+
+  if (!userId || isNaN(userId)) {
+    return { allowed: false, status: 401, error: "Unauthorized: Valid session required" };
+  }
+  if (role === "admin") {
+    return { allowed: true };
+  }
+  if (role === "doctor") {
+    const doctor = await prisma.doctor.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!doctor) {
+      return { allowed: false, status: 403, error: "Doctor profile not found" };
+    }
+    if (note.doctorId === doctor.id) {
+      return { allowed: true };
+    }
+    const hasAppointment = await prisma.appointment.findFirst({
+      where: { doctorId: doctor.id, patientId: note.patientId },
+      select: { id: true },
+    });
+    if (hasAppointment) {
+      return { allowed: true };
+    }
+  }
+  return { allowed: false, status: 403, error: "Access denied: You are not authorized for this consultation note" };
+};
+
 // ==========================================
 // STEP 3B: UPDATE DRAFT NOTE CONTENT
 // ==========================================
@@ -1086,8 +1121,20 @@ export const updateConsultationDraft = async (req, res) => {
       return res.status(400).json({ error: "Valid note ID or UUID is required" });
     }
 
-    const updated = await prisma.consultationNote.update({
+    const existingNote = await prisma.consultationNote.findUnique({
       where: whereClause,
+    });
+    if (!existingNote) {
+      return res.status(404).json({ error: "Consultation note not found" });
+    }
+
+    const access = await verifyNoteOwnership(req, existingNote);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
+
+    const updated = await prisma.consultationNote.update({
+      where: { id: existingNote.id },
       data: {
         ...(soapNote ? { soapNote: encrypt(typeof soapNote === "string" ? soapNote : JSON.stringify(soapNote)) } : {}),
         ...(finalNote ? { finalNote: encrypt(typeof finalNote === "string" ? finalNote : JSON.stringify(finalNote)) } : {}),
@@ -1433,6 +1480,11 @@ export const deleteConsultationNote = async (req, res) => {
 
     if (!note) {
       return res.status(404).json({ error: "Consultation note not found" });
+    }
+
+    const access = await verifyNoteOwnership(req, note);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
     }
 
     await prisma.consultationNote.delete({

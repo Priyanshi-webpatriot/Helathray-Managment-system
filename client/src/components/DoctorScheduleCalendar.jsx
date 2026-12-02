@@ -1,4 +1,5 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { Link } from "react-router-dom";
 import {
   FaCalendarAlt,
   FaChevronLeft,
@@ -6,6 +7,8 @@ import {
   FaClock,
   FaUserInjured,
   FaCheckCircle,
+  FaTimesCircle,
+  FaRedo,
   FaPhoneAlt,
   FaCalendarDay,
   FaStethoscope,
@@ -153,6 +156,38 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
     setSelectedDateStr(formatYMD(now));
   };
 
+  const [nowTick, setNowTick] = useState(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowTick(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Next upcoming non-cancelled appointment for today
+  const nextPatientUp = useMemo(() => {
+    const todayAppts = appointmentsByDate[todayStr] || [];
+    const currentMins = nowTick.getHours() * 60 + nowTick.getMinutes();
+
+    for (const appt of todayAppts) {
+      if ((appt.status || "SCHEDULED").toUpperCase() === "CANCELLED") continue;
+      if (!appt.time) continue;
+      const [h, m] = String(appt.time).split(":").map(Number);
+      if (isNaN(h) || isNaN(m)) continue;
+      const apptMins = h * 60 + m;
+      if (apptMins >= currentMins - 5) {
+        const diff = Math.max(0, apptMins - currentMins);
+        const countdown =
+          diff === 0
+            ? "Starting now"
+            : diff < 60
+            ? `in ${diff} min${diff === 1 ? "" : "s"}`
+            : `in ${Math.floor(diff / 60)} hr${Math.floor(diff / 60) > 1 ? "s" : ""} ${diff % 60 ? `${diff % 60}m` : ""}`.trim();
+        return { appt, countdown };
+      }
+    }
+    return null;
+  }, [appointmentsByDate, todayStr, nowTick]);
+
   // Formatted date string for selected date
   const selectedDateFormatted = useMemo(() => {
     if (!selectedDateStr) return "";
@@ -168,6 +203,91 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
 
   return (
     <div className="doctor-calendar-container">
+      {/* ── NEXT PATIENT UP BANNER ── */}
+      {nextPatientUp && (
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "12px",
+            padding: "14px 20px",
+            marginBottom: "16px",
+            borderRadius: "16px",
+            background: "linear-gradient(135deg, #0369a1 0%, #0284c7 100%)",
+            color: "#ffffff",
+            boxShadow: "0 10px 25px rgba(2, 132, 199, 0.22)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: "14px", flexWrap: "wrap" }}>
+            <span
+              style={{
+                background: "rgba(255,255,255,0.2)",
+                border: "1px solid rgba(255,255,255,0.3)",
+                padding: "4px 10px",
+                borderRadius: "999px",
+                fontSize: "11px",
+                fontWeight: "800",
+                letterSpacing: "0.6px",
+                textTransform: "uppercase",
+              }}
+            >
+              Next Patient Up
+            </span>
+            <div>
+              <div style={{ fontSize: "15.5px", fontWeight: "800" }}>
+                {nextPatientUp.appt.patient?.name || "Patient"}{" "}
+                <span style={{ fontWeight: "500", opacity: 0.9, fontSize: "13px" }}>
+                  ({formatTimeTo12Hour(nextPatientUp.appt.time)})
+                </span>
+              </div>
+              <div style={{ fontSize: "12px", opacity: 0.9, marginTop: "2px" }}>
+                {[
+                  nextPatientUp.appt.patient?.gender,
+                  nextPatientUp.appt.patient?.age ? `${nextPatientUp.appt.patient.age} yrs` : null,
+                  (nextPatientUp.appt.status || "SCHEDULED").toUpperCase() === "RESCHEDULED"
+                    ? "Rescheduled"
+                    : "Confirmed",
+                ]
+                  .filter(Boolean)
+                  .join(" • ")}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <span
+              style={{
+                background: "#ffffff",
+                color: "#0369a1",
+                padding: "6px 12px",
+                borderRadius: "999px",
+                fontSize: "12px",
+                fontWeight: "800",
+              }}
+            >
+              ⏱ {nextPatientUp.countdown}
+            </span>
+            <Link
+              to="/patients-details"
+              style={{
+                background: "rgba(15, 23, 42, 0.25)",
+                color: "#ffffff",
+                textDecoration: "none",
+                padding: "7px 14px",
+                borderRadius: "10px",
+                fontSize: "12.5px",
+                fontWeight: "700",
+                border: "1px solid rgba(255,255,255,0.25)",
+              }}
+            >
+              Open Patient List →
+            </Link>
+          </div>
+        </div>
+      )}
+
       {/* ── TOP STATS BAR ── */}
       <div className="doc-cal-stats-bar">
         <div className="doc-cal-stat-item">
@@ -326,9 +446,28 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
                       <div className="doc-agenda-info">
                         <div className="doc-agenda-patient-row">
                           <h4 className="doc-agenda-patient-name">{patientName}</h4>
-                          <span className="doc-agenda-status-pill">
-                            <FaCheckCircle /> Confirmed
-                          </span>
+                          {(() => {
+                            const st = (appt.status || "SCHEDULED").toUpperCase();
+                            if (st === "CANCELLED") {
+                              return (
+                                <span className="doc-agenda-status-pill cancelled">
+                                  <FaTimesCircle /> Cancelled
+                                </span>
+                              );
+                            }
+                            if (st === "RESCHEDULED") {
+                              return (
+                                <span className="doc-agenda-status-pill rescheduled">
+                                  <FaRedo /> Rescheduled
+                                </span>
+                              );
+                            }
+                            return (
+                              <span className="doc-agenda-status-pill">
+                                <FaCheckCircle /> Confirmed
+                              </span>
+                            );
+                          })()}
                         </div>
                         <div className="doc-agenda-meta">
                           {patientGender && <span>{patientGender}</span>}

@@ -5,6 +5,7 @@ import "../styles/doctorWebsite.css";
 import { BsHospital, BsCalendar2Check, BsPeople, BsActivity, BsShieldLock, BsFileEarmarkMedical, BsCheckCircleFill, BsClockHistory } from "react-icons/bs";
 import { FaUserMd, FaUserInjured, FaSignOutAlt, FaPhoneAlt, FaMapMarkerAlt, FaLock, FaShieldAlt, FaStethoscope } from "react-icons/fa";
 import ChatBox from "../components/ChatBox";
+import DoctorNavbarBell from "../components/DoctorNavbarBell";
 
 export default function Layout() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -45,6 +46,14 @@ export default function Layout() {
             {/* 2. Center Pillar: Navigation Capsule */}
             <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
               <nav className="practo-nav-menu">
+                <NavLink 
+                  to="/my-appointments" 
+                  className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}
+                >
+                  <BsCalendar2Check className="nav-icon" />
+                  <span>My Appointments</span>
+                </NavLink>
+
                 <NavLink 
                   to="/patient-notes" 
                   className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}
@@ -127,6 +136,7 @@ export default function Layout() {
               <h4>Patient Care Desk</h4>
               <ul className="practo-footer-links">
                 <li><NavLink to="/dashboard">Dashboard Overview</NavLink></li>
+                <li><NavLink to="/my-appointments">My Appointments</NavLink></li>
                 <li><NavLink to="/patient-doctors">Find &amp; Book Doctor</NavLink></li>
                 <li><NavLink to="/find-clinics">Explore OPD Clinics</NavLink></li>
                 <li><NavLink to="/patient-notes">Consultation Notes</NavLink></li>
@@ -228,8 +238,10 @@ export default function Layout() {
               </NavLink>
             </nav>
 
-            {/* Right Actions: Doctor Profile Pill & Sign Out */}
+            {/* Right Actions: Notifications Bell, Doctor Profile Pill & Sign Out */}
             <div className="doctor-nav-actions">
+              <DoctorNavbarBell />
+
               <div 
                 className="doctor-user-pill" 
                 onClick={() => navigate("/doctor-profile")}

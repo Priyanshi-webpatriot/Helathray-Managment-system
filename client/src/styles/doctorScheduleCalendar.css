@@ -415,6 +415,16 @@
   border-radius: 6px;
 }
 
+.doc-agenda-status-pill.rescheduled {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.doc-agenda-status-pill.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
 .doc-agenda-meta {
   font-size: 12px;
   color: #64748b;

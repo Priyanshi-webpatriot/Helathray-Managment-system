@@ -19,6 +19,7 @@ export const getDoctorBookedSlots = async (req, res) => {
     const appointments = await prisma.appointment.findMany({
       where: {
         doctorId: Number(doctorId),
+        status: { not: "CANCELLED" },
         OR: [
           { date: new Date(date) },
           {
@@ -184,6 +185,7 @@ export const getPatientAppointments = async (req, res) => {
             specialty: true,
             mobile: true,
             experience: true,
+            timing: true,
           },
         },
       },

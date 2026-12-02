@@ -124,18 +124,31 @@ const verifyDoctorPatientAccess = async (req, patientId) => {
 export const doctorAIChat = async (req, res) => {
   console.log("\n==================== [DOCTOR AI CHAT] ====================");
   try {
-    const { message, patient } = req.body;
-    const access = await verifyDoctorPatientAccess(req, patient?.id);
+    const { message } = req.body;
+    const patientId = Number(req.body.patientId || req.body.patient?.id);
+
+    if (!patientId || isNaN(patientId)) {
+      return res.status(400).json({ error: "Valid patientId is required" });
+    }
+
+    const access = await verifyDoctorPatientAccess(req, patientId);
     if (!access.allowed) {
       return res.status(access.status).json({ error: access.error });
     }
     const doctorId = access.doctorId;
 
-    console.log(`[Doctor AI Chat] Patient ID: ${patient?.id || "N/A"} | Doctor ID: ${doctorId || "admin"}`);
+    const dbPatient = await prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!dbPatient) {
+      return res.status(404).json({ error: "Patient not found" });
+    }
+
+    console.log(`[Doctor AI Chat] Patient ID: ${dbPatient.id} | Doctor ID: ${doctorId || "admin"}`);
 
     // CHAT MEMORY
     const oldChats = await prisma.doctorChat.findMany({
-      where: { patientId: patient?.id },
+      where: { patientId: dbPatient.id },
       orderBy: { createdAt: "asc" },
       take: 10,
     });
@@ -147,15 +160,15 @@ export const doctorAIChat = async (req, res) => {
 
     // GET MEDICAL RECORD
     const rawRecord = await prisma.medicalRecord.findFirst({
-      where: { patientId: patient?.id },
+      where: { patientId: dbPatient.id },
       orderBy: { createdAt: "desc" },
     });
     const record = decryptMedicalRecord(rawRecord);
 
     // Apply HIPAA Safe Harbor Sanitization before prompting external AI
-    const sanitizedPatient = sanitizePatientForAi(patient);
+    const sanitizedPatient = sanitizePatientForAi(dbPatient);
     const sanitizedMessage = sanitizeTextForAi(message);
-    const sanitizedNotes = sanitizeTextForAi(decrypt(patient?.medicalNotes || ""));
+    const sanitizedNotes = sanitizeTextForAi(decrypt(dbPatient.medicalNotes || ""));
     const sanitizedRecordStr = record ? sanitizeTextForAi(JSON.stringify(record, null, 2)) : "No prior recorded EHR history";
 
     const messages = [
@@ -220,7 +233,7 @@ Respond to the doctor's message directly, professionally, and clinically.
         message: encrypt(message),
         reply: encrypt(reply),
         doctorId,
-        patientId: patient?.id,
+        patientId: dbPatient.id,
       },
     });
 
@@ -296,23 +309,30 @@ export const clearDoctorChats = async (req, res) => {
 export const generatePDFMedicalReport = async (req, res) => {
   console.log("\n==================== [GENERATE MEDICAL REPORT] ====================");
   try {
-    const { patient } = req.body;
+    const patientId = Number(req.body.patientId || req.body.patient?.id);
 
-    if (!patient?.id) {
-      console.warn("⚠️ [Generate Report] Missing patient in request body");
+    if (!patientId || isNaN(patientId)) {
+      console.warn("⚠️ [Generate Report] Missing patientId in request body");
       return res.status(400).json({ error: "Patient required" });
     }
 
-    const access = await verifyDoctorPatientAccess(req, patient.id);
+    const access = await verifyDoctorPatientAccess(req, patientId);
     if (!access.allowed) {
       return res.status(access.status).json({ error: access.error });
     }
 
-    console.log(`[Generate Report] Patient: "${patient.name}" (ID: ${patient.id})`);
+    const dbPatient = await prisma.patient.findUnique({
+      where: { id: patientId },
+    });
+    if (!dbPatient) {
+      return res.status(404).json({ error: "Patient not found" });
+    }
+
+    console.log(`[Generate Report] Patient: "${dbPatient.name}" (ID: ${dbPatient.id})`);
 
     // GET CHAT HISTORY
     const chats = await prisma.doctorChat.findMany({
-      where: { patientId: patient.id },
+      where: { patientId: dbPatient.id },
       orderBy: { createdAt: "asc" },
       take: 30,
     });
@@ -353,10 +373,10 @@ You MUST return:
         role: "user",
         content: `
 Patient:
-Name: ${patient.name}
-Age: ${patient.age}
-Gender: ${patient.gender}
-Blood Group: ${patient.bloodGroup}
+Name: ${dbPatient.name}
+Age: ${dbPatient.age}
+Gender: ${dbPatient.gender}
+Blood Group: ${dbPatient.bloodGroup}
 
 Chat History:
 ${conversation || "No chat history"}
@@ -384,7 +404,7 @@ ${conversation || "No chat history"}
     // SAVE INTO DATABASE
     await prisma.medicalRecord.create({
       data: {
-        patientId: patient.id,
+        patientId: dbPatient.id,
         symptoms: report.symptoms,
         diagnosis: report.diagnosis,
         vitals: report.vitals,

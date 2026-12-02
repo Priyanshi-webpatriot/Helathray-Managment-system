@@ -42,11 +42,14 @@ export const buildIcsCalendarEvent = ({
   organizerEmail,
   attendeeName = "Patient",
   attendeeEmail,
+  method = "REQUEST",
+  sequence = 0,
 }) => {
   const nowUtc = formatToIcsDate(new Date());
   const startUtc = formatToIcsDate(startDate);
   const endUtc = formatToIcsDate(endDate);
   const uid = `appointment-${appointmentId || Date.now()}@carescribe.com`;
+  const isCancel = String(method).toUpperCase() === "CANCEL";
 
   // Clean strings for ICS (escape commas, semicolons, backslashes and remove raw newlines)
   const cleanSummary = (title || "Medical Consultation").replace(/[\\;,]/g, " ");
@@ -64,30 +67,35 @@ export const buildIcsCalendarEvent = ({
     "VERSION:2.0",
     "PRODID:-//CareScribe//Appointment System//EN",
     "CALSCALE:GREGORIAN",
-    "METHOD:REQUEST",
+    `METHOD:${isCancel ? "CANCEL" : "REQUEST"}`,
     "BEGIN:VEVENT",
     `UID:${uid}`,
+    `SEQUENCE:${sequence}`,
     `DTSTAMP:${nowUtc}`,
     `DTSTART:${startUtc}`,
     `DTEND:${endUtc}`,
     `SUMMARY:${cleanSummary}`,
     `DESCRIPTION:${cleanDesc}`,
     `LOCATION:${cleanLoc}`,
-    "STATUS:CONFIRMED",
+    `STATUS:${isCancel ? "CANCELLED" : "CONFIRMED"}`,
     `ORGANIZER;CN="${organizerName}":mailto:${orgEmail}`,
     attendeeEmail
       ? `ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;CN="${attendeeName}":mailto:${attendeeEmail}`
       : "",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT1H",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:Reminder: ${cleanSummary} in 1 hour`,
-    "END:VALARM",
-    "BEGIN:VALARM",
-    "TRIGGER:-PT24H",
-    "ACTION:DISPLAY",
-    `DESCRIPTION:Reminder: ${cleanSummary} tomorrow`,
-    "END:VALARM",
+    ...(!isCancel
+      ? [
+          "BEGIN:VALARM",
+          "TRIGGER:-PT1H",
+          "ACTION:DISPLAY",
+          `DESCRIPTION:Reminder: ${cleanSummary} in 1 hour`,
+          "END:VALARM",
+          "BEGIN:VALARM",
+          "TRIGGER:-PT24H",
+          "ACTION:DISPLAY",
+          `DESCRIPTION:Reminder: ${cleanSummary} tomorrow`,
+          "END:VALARM",
+        ]
+      : []),
     "END:VEVENT",
     "END:VCALENDAR",
   ]

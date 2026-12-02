@@ -300,13 +300,13 @@
 }
 
 .appt-table thead th {
-  padding: 13px 20px;
+  padding: 12px 12px;
   text-align: left;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
   color: #64748b;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
 }
 
@@ -324,7 +324,7 @@
 }
 
 .appt-table td {
-  padding: 14px 20px;
+  padding: 12px 12px;
   vertical-align: middle;
   color: #334155;
 }
@@ -332,7 +332,7 @@
 .appt-cell-primary {
   font-weight: 700;
   color: #0f172a;
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .appt-cell-secondary {
@@ -342,8 +342,14 @@
 }
 
 .appt-cell-muted {
-  color: #94a3b8;
-  font-size: 13px;
+  color: #64748b;
+  font-size: 12.5px;
+  display: inline-block;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
 }
 
 /* Patient avatar */
@@ -403,9 +409,11 @@
 .appt-date-cell {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: #334155;
   font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
 }
 
 .appt-date-cell svg {
@@ -418,10 +426,11 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
   background: #ecfdf5;
   color: #059669;
   border: 1px solid #a7f3d0;
@@ -808,4 +817,169 @@
   .appt-page {
     padding: 20px 14px 48px;
   }
+}
+
+/* ── STATUS VARIANTS & ACTION BUTTONS ── */
+.appt-status-badge.rescheduled {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.appt-status-badge.rescheduled .appt-status-dot {
+  background: #d97706;
+}
+
+.appt-status-badge.cancelled {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.appt-status-badge.cancelled .appt-status-dot {
+  background: #dc2626;
+}
+
+.appt-actions-cell {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.appt-action-btn {
+  padding: 5px 10px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.appt-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.appt-action-btn.reschedule {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.appt-action-btn.reschedule:hover:not(:disabled) {
+  background: #bae6fd;
+}
+
+.appt-action-btn.cancel {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.appt-action-btn.cancel:hover:not(:disabled) {
+  background: #fee2e2;
+}
+
+/* ── RESCHEDULE MODAL ── */
+.appt-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.appt-modal {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+.appt-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.appt-modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.appt-modal-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.appt-modal-close {
+  background: #f1f5f9;
+  border: none;
+  border-radius: 8px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #475569;
+}
+
+.appt-modal-body {
+  padding: 18px 22px;
+}
+
+.appt-modal-slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+
+.appt-slot-chip {
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  cursor: pointer;
+}
+
+.appt-slot-chip.selected {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.appt-slot-chip:disabled {
+  background: #f1f5f9;
+  color: #94a3b8;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.appt-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 22px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
 }

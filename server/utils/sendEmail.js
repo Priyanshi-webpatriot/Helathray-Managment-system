@@ -34,8 +34,15 @@ export const buildHealthcareEmailTemplate = ({
         const rows = Object.entries(details)
             .map(([label, value]) => {
                 const isStatus = label.toLowerCase() === "status";
+                const statusUpper = String(value || "").toUpperCase();
+                const statusColors =
+                    statusUpper === "CANCELLED"
+                        ? "color: #b91c1c; background-color: #fee2e2;"
+                        : statusUpper === "RESCHEDULED"
+                        ? "color: #b45309; background-color: #fef3c7;"
+                        : "color: #047857; background-color: #d1fae5;";
                 const displayVal = isStatus
-                    ? `<span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 700; color: #047857; background-color: #d1fae5; border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">${value}</span>`
+                    ? `<span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 700; ${statusColors} border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">${value}</span>`
                     : `<span style="font-weight: 600; color: #0f172a;">${value}</span>`;
 
                 return `
@@ -171,6 +178,7 @@ export const sendEmail = async ({
     details = null,
     googleCalendarUrl = null,
     icsContent = null,
+    icsMethod = "REQUEST",
 }) => {
     if (!to) {
         console.log("Email notification skipped: recipient email address is missing.");
@@ -197,22 +205,6 @@ export const sendEmail = async ({
             text,
             html: finalHtml,
         };
-
-        // Attach iCalendar (.ics) invite ONLY for patient emails
-        if (role === "patient" && icsContent) {
-            mailOptions.icalEvent = {
-                filename: "appointment.ics",
-                method: "REQUEST",
-                content: icsContent,
-            };
-            mailOptions.attachments = [
-                {
-                    filename: "appointment.ics",
-                    content: icsContent,
-                    contentType: "text/calendar; charset=utf-8; method=REQUEST",
-                },
-            ];
-        }
 
         const info = await transporter.sendMail(mailOptions);
         console.log(`✉️ Email successfully sent to ${to} (MessageId: ${info.messageId})`);
