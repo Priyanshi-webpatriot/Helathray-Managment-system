@@ -67,6 +67,9 @@ export const bookAppointmentByPatient = async (req, res) => {
 
     // get logged-in user id from headers
     const userId = Number(req.user?.id);
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+    }
 
     const patient = await prisma.patient.findUnique({
       where: { userId }
@@ -99,28 +102,38 @@ export const bookAppointmentByPatient = async (req, res) => {
     const dayEnd = new Date(date);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
-    // Check if THIS patient already booked this doctor (any time on that date)
+    // Check if THIS patient already booked this doctor at the same date & time (active appointment)
     const patientExisting = await prisma.appointment.findFirst({
       where: {
         patientId: patient.id,
         doctorId: Number(doctorId),
+        status: { not: "CANCELLED" },
         OR: [
           { date: new Date(date) },
           { date: { gte: dayStart, lte: dayEnd } },
+        ],
+        AND: [
+          {
+            OR: [
+              { time: normalizedTime },
+              { time: time },
+            ],
+          },
         ],
       },
     });
 
     if (patientExisting) {
       return res.status(409).json({
-        error: "You have already booked an appointment with this doctor on the selected date.",
+        error: "You have already booked an appointment with this doctor at the selected date and time.",
       });
     }
 
-    // Check if the DOCTOR's time slot is already taken by another patient
+    // Check if the DOCTOR's time slot is already taken by another active appointment
     const slotTaken = await prisma.appointment.findFirst({
       where: {
         doctorId: Number(doctorId),
+        status: { not: "CANCELLED" },
         OR: [
           { date: new Date(date) },
           { date: { gte: dayStart, lte: dayEnd } },
@@ -166,6 +179,9 @@ export const getPatientAppointments = async (req, res) => {
   try {
 
     const userId = Number(req.user?.id);
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+    }
 
     const patient = await prisma.patient.findUnique({
       where: { userId }

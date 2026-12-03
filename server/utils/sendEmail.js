@@ -11,11 +11,16 @@ const createTransporter = () => {
             user,
             pass,
         },
-        tls: {
-            rejectUnauthorized: false,
-        },
     });
 };
+
+const escapeHtml = (str) =>
+    String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 
 /**
  * Generate a modern, responsive, clinical healthcare HTML email template
@@ -33,6 +38,8 @@ export const buildHealthcareEmailTemplate = ({
     if (details && typeof details === "object" && Object.keys(details).length > 0) {
         const rows = Object.entries(details)
             .map(([label, value]) => {
+                const safeLabel = escapeHtml(label);
+                const safeValue = escapeHtml(value);
                 const isStatus = label.toLowerCase() === "status";
                 const statusUpper = String(value || "").toUpperCase();
                 const statusColors =
@@ -42,13 +49,13 @@ export const buildHealthcareEmailTemplate = ({
                         ? "color: #b45309; background-color: #fef3c7;"
                         : "color: #047857; background-color: #d1fae5;";
                 const displayVal = isStatus
-                    ? `<span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 700; ${statusColors} border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">${value}</span>`
-                    : `<span style="font-weight: 600; color: #0f172a;">${value}</span>`;
+                    ? `<span style="display: inline-block; padding: 3px 10px; font-size: 12px; font-weight: 700; ${statusColors} border-radius: 9999px; letter-spacing: 0.5px; text-transform: uppercase;">${safeValue}</span>`
+                    : `<span style="font-weight: 600; color: #0f172a;">${safeValue}</span>`;
 
                 return `
                 <tr>
                     <td style="padding: 10px 14px; font-size: 13px; color: #64748b; font-weight: 500; border-bottom: 1px solid #f1f5f9; width: 35%;">
-                        ${label}
+                        ${safeLabel}
                     </td>
                     <td style="padding: 10px 14px; font-size: 13px; border-bottom: 1px solid #f1f5f9; width: 65%;">
                         ${displayVal}
@@ -68,7 +75,7 @@ export const buildHealthcareEmailTemplate = ({
         </div>`;
     }
 
-    const greeting = recipientName ? `Hello <strong>${recipientName}</strong>,` : "Hello,";
+    const greeting = recipientName ? `Hello <strong>${escapeHtml(recipientName)}</strong>,` : "Hello,";
     const headerBadge = role === "doctor" ? "DOCTOR CLINICAL REMINDER" : "PATIENT NOTIFICATION";
 
     return `
@@ -77,7 +84,7 @@ export const buildHealthcareEmailTemplate = ({
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>${subject}</title>
+    <title>${escapeHtml(subject)}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #f1f5f9; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; color: #1e293b; line-height: 1.6;">
 
@@ -122,7 +129,7 @@ export const buildHealthcareEmailTemplate = ({
                             <!-- Primary Notice Box -->
                             <div style="background-color: #f0f9ff; border-left: 4px solid #0284c7; border-radius: 0 8px 8px 0; padding: 18px 20px; margin-bottom: 20px;">
                                 <div style="font-size: 15px; color: #0c4a6e; font-weight: 500; line-height: 1.6;">
-                                    ${text}
+                                    ${escapeHtml(text)}
                                 </div>
                             </div>
 

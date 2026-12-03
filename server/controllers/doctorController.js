@@ -195,6 +195,12 @@ export const updateDoctor = async (req, res) => {
       return res.status(404).json({ error: "Doctor not found" });
     }
 
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    const callerUserId = Number(req.user?.id);
+    if (callerRole !== "admin" && doctor.userId !== callerUserId) {
+      return res.status(403).json({ error: "Access denied. You can only update your own doctor profile." });
+    }
+
     const updatedData = {
       name,
       specialty,
@@ -243,6 +249,9 @@ export const updateDoctor = async (req, res) => {
 
 export const deleteDoctor = async (req, res) => {
   try {
+    if (String(req.user?.role || "").toLowerCase() !== "admin") {
+      return res.status(403).json({ error: "Access denied. Admin role required." });
+    }
     const { id } = req.params;
     const whereClause = idOrUuidWhere(id);
     if (!whereClause) {
@@ -256,6 +265,12 @@ export const deleteDoctor = async (req, res) => {
 
     if (!doctor) {
       return res.status(404).json({ error: "Doctor not found" });
+    }
+
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    const callerUserId = Number(req.user?.id);
+    if (callerRole !== "admin" && doctor.userId !== callerUserId) {
+      return res.status(403).json({ error: "Access denied. You can only update your own doctor profile." });
     }
 
     //  Delete doctor

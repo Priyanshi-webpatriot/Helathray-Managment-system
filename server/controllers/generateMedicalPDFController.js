@@ -3,6 +3,19 @@ import PDFDocument from "pdfkit";
 export const generateMedicalPDFController = async (req, res) => {
   try {
     const report = req.body;
+    if (!report || typeof report !== "object" || Array.isArray(report)) {
+      return res.status(400).json({ error: "Invalid report payload" });
+    }
+
+    const safeName = String(report.patientName || "patient")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 80);
+    const fileName = `medical-report-${safeName}.pdf`;
+
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${fileName}"`
+    );
 
     const doc = new PDFDocument({
       margin: 50,
@@ -11,13 +24,6 @@ export const generateMedicalPDFController = async (req, res) => {
 
     // RESPONSE HEADERS
     res.setHeader("Content-Type", "application/pdf");
-
-    const fileName = `medical-report-${report.patientName}.pdf`;
-
-    res.setHeader(
-      "Content-Disposition",
-      `attachment; filename=${fileName}`
-    );
 
 
     // PIPE PDF

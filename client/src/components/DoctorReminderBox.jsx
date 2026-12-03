@@ -13,25 +13,8 @@ export default function DoctorReminderBox() {
     const [reminders, setReminders] = useState([]);
 
     const fetchReminders = async () => {
-
         try {
-
-            const user =
-                JSON.parse(
-                    localStorage.getItem("user")
-                );
-
-            const res = await API.get(
-                "/reminders/doctor-reminders",
-                {
-                    headers: {
-
-                        role: user.role,
-
-                        userid: user.id,
-                    },
-                }
-            );
+            const res = await API.get("/reminders/doctor-reminders");
 
             setReminders(res.data);
 

@@ -917,7 +917,7 @@ export default function Dashboard() {
             </div>
 
             <h1 className="doctor-hero-heading" style={{ color: "#0f172a", fontSize: "32px", fontWeight: "850", letterSpacing: "-0.6px", lineHeight: "1.25" }}>
-              Welcome to your Practice Portal, Dr. <span style={{ color: "#0284c7" }}>{user?.name || "Doctor"}</span>
+              Welcome to your Portal, Dr. <span style={{ color: "#0284c7" }}>{user?.name || "Doctor"}</span>
             </h1>
             <p className="doctor-hero-subheading" style={{ color: "#475569", fontSize: "15px", lineHeight: "1.6", marginBottom: "24px" }}>
               Manage your OPD schedule, review digital EHR records, write AI consultation notes, and track patient clinical analysis in real time.

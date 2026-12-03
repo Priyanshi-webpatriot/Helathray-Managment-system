@@ -13,18 +13,7 @@ export default function ReminderChatBox() {
 
     try {
 
-      const user =
-        JSON.parse(localStorage.getItem("user"));
-
-      const res = await API.get(
-        "/reminders/patient-reminders",
-        {
-          headers: {
-            role: user.role,
-            userid: user.id,
-          },
-        }
-      );
+      const res = await API.get("/reminders/patient-reminders");
 
       setReminders(res.data);
 

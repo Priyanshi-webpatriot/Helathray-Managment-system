@@ -12,14 +12,11 @@ import crypto from "crypto";
 // Derive 32-byte key from environment
 const RAW_KEY = process.env.ENCRYPTION_KEY;
 if (!RAW_KEY) {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("🚨 [FATAL SECURITY ERROR] ENCRYPTION_KEY environment variable is missing in production!");
-  } else {
-    console.warn("⚠️ [CryptoUtil Security Notice] ENCRYPTION_KEY is not defined in .env. Ensure ENCRYPTION_KEY is set in environment.");
-  }
+  throw new Error(
+    "🚨 [FATAL SECURITY ERROR] ENCRYPTION_KEY environment variable is required!"
+  );
 }
-const KEY_STRING = RAW_KEY || "carescribe_hipaa_aes256_secure_key_2026_dev";
-const ENCRYPTION_KEY = crypto.createHash("sha256").update(KEY_STRING).digest();
+const ENCRYPTION_KEY = crypto.createHash("sha256").update(RAW_KEY).digest();
 const ALGORITHM = "aes-256-gcm";
 const PREFIX = "enc:v1:";
 

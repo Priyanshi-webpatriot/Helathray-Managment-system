@@ -13,6 +13,7 @@ import "./utils/reminderCron.js";
 import reminderRoutes from "./routes/reminderRoutes.js";
 import consultationNoteRoutes from "./routes/consultationNoteRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
+import { createRateLimiter } from "./middleware/rateLimiter.js";
 
 const app = express();
 app.set("etag", false); // Disables 304 ETag caching so APIs always return fresh 200 OK
@@ -91,6 +92,13 @@ app.use((req, res, next) => {
 
   next();
 });
+
+const apiRateLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  message: "Too many API requests from this IP. Please try again later.",
+});
+app.use("/api", apiRateLimiter);
 
 app.use("/api/auth", authRoutes);
 app.use("/api/patients", patientRoutes);

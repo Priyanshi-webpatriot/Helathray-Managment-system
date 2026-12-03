@@ -159,6 +159,23 @@ export const updatePatient = async (req, res) => {
       return res.status(404).json({ error: "Patient not found" });
     }
 
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    const callerUserId = Number(req.user?.id);
+    if (callerRole === "doctor") {
+      const callerDoctor = await prisma.doctor.findUnique({ where: { userId: callerUserId } });
+      const hasAppt = callerDoctor
+        ? await prisma.appointment.findFirst({
+            where: { doctorId: callerDoctor.id, patientId: existingPatient.id },
+            select: { id: true },
+          })
+        : null;
+      if (!hasAppt) {
+        return res.status(403).json({ error: "Access denied. You can only update patients you have appointments with." });
+      }
+    } else if (callerRole !== "admin") {
+      return res.status(403).json({ error: "Access denied. Admin or assigned doctor role required." });
+    }
+
    const updatePatient = await prisma.patient.update ({
     where: { id: existingPatient.id },
     data: {
@@ -192,6 +209,9 @@ export const updatePatient = async (req, res) => {
 
 export const deletePatient = async (req, res) => {
   try {
+    if (String(req.user?.role || "").toLowerCase() !== "admin") {
+      return res.status(403).json({ error: "Access denied. Admin role required." });
+    }
     const { id } = req.params;
     const whereClause = idOrUuidWhere(id);
     if (!whereClause) {

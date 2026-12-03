@@ -291,6 +291,7 @@ export default function PatientDoctors() {
     const upcoming = bookedDoctors
       .filter((b) => {
         if (b.doctorId !== doctorId) return false;
+        if (String(b.status || "").toUpperCase() === "CANCELLED") return false;
         const apptDate = (b.date || "").split("T")[0];
         if (apptDate > todayStr) return true;
         if (apptDate === todayStr) {
@@ -308,6 +309,7 @@ export default function PatientDoctors() {
     const past = bookedDoctors
       .filter((b) => {
         if (b.doctorId !== doctorId) return false;
+        if (String(b.status || "").toUpperCase() === "CANCELLED") return false;
         const apptDate = (b.date || "").split("T")[0];
         if (apptDate < todayStr) return true;
         if (apptDate === todayStr) {
