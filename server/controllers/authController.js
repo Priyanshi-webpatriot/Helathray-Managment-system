@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import prisma from "../prisma/client.js";
 import { sendEmail } from "../utils/sendEmail.js";
@@ -6,6 +7,13 @@ import { saveResetOtp, verifyStoredOtp, clearStoredOtp } from "../utils/password
 import { logAuditEvent } from "../utils/auditLogger.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET || JWT_SECRET.length < 32) {
+  throw new Error("JWT_SECRET must be defined and at least 32 characters long");
+}
+
+const logSafeAuthError = (context, error) => {
+  console.error(`[Auth Error] ${context}:`, error?.message || "Unknown error");
+};
 
 // REGISTER
 export const registerUser = async (req, res) => {
@@ -31,7 +39,9 @@ export const registerUser = async (req, res) => {
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: "User already exists" });
+      return res.status(201).json({
+        message: "Registration processed. If this email is new, your account has been created. Please proceed to login.",
+      });
     }
 
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -75,10 +85,12 @@ export const registerUser = async (req, res) => {
       });
     }
 
-    res.status(201).json({ message: "User registered successfully" });
+    res.status(201).json({
+      message: "Registration processed. If this email is new, your account has been created. Please proceed to login.",
+    });
 
   } catch (error) {
-    console.log(error);
+    logSafeAuthError("Registration", error);
     res.status(500).json({ error: "Registration failed" });
   }
 };
@@ -87,11 +99,13 @@ export const registerUser = async (req, res) => {
 export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    console.log("Login attempt:", email);
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
+      return res.status(400).json({ error: "Valid email and password are required." });
+    }
+    const normalizedEmail = email.toLowerCase().trim();
 
     const user = await prisma.user.findUnique({
-      where: { email }
+      where: { email: normalizedEmail }
     });
 
     if (!user) {
@@ -123,7 +137,7 @@ export const loginUser = async (req, res) => {
     });
 
   } catch (error) {
-    console.log("Login error:", error);
+    logSafeAuthError("Login", error);
     res.status(500).json({ error: "Login failed" });
   }
 };
@@ -150,9 +164,9 @@ export const forgotPassword = async (req, res) => {
       });
     }
 
-    // Generate secure 6-digit verification code
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
-    const saved = saveResetOtp(normalizedEmail, otp);
+    // Generate cryptographically secure 6-digit verification code
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    const saved = await saveResetOtp(normalizedEmail, otp);
     if (!saved) {
       return res.status(429).json({
         error: "Please wait 60 seconds before requesting another verification code.",
@@ -203,8 +217,7 @@ export const forgotPassword = async (req, res) => {
     });
 
     return res.status(200).json({
-      message: "Verification code sent to your email. Please check your inbox.",
-      email: normalizedEmail,
+      message: "If an account exists with this email, a verification code has been sent.",
     });
   } catch (error) {
     console.error("❌ [Forgot Password Error]:", error);
@@ -222,7 +235,7 @@ export const verifyResetOtp = async (req, res) => {
       return res.status(400).json({ error: "Email and verification code are required." });
     }
 
-    const result = verifyStoredOtp(email, otp);
+    const result = await verifyStoredOtp(email, otp);
     if (!result.valid) {
       return res.status(400).json({ error: result.reason });
     }
@@ -250,7 +263,7 @@ export const resetPassword = async (req, res) => {
     }
 
     // Verify OTP
-    const check = verifyStoredOtp(email, otp);
+    const check = await verifyStoredOtp(email, otp);
     if (!check.valid) {
       return res.status(400).json({ error: check.reason });
     }
@@ -274,7 +287,7 @@ export const resetPassword = async (req, res) => {
     });
 
     // Invalidate OTP
-    clearStoredOtp(normalizedEmail);
+    await clearStoredOtp(normalizedEmail);
 
     // Log audit event with explicit user identity
     logAuditEvent(req, {

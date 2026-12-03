@@ -47,11 +47,27 @@ app.use(
       }
       return callback(new Error("Not allowed by CORS"));
     },
+    allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "X-CSRF-Protection"],
     credentials: true,
   })
 );
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
+// ── CSRF / ORIGIN GUARD FOR STATE-CHANGING BROWSER REQUESTS ──
+app.use("/api", (req, res, next) => {
+  if (["POST", "PUT", "PATCH", "DELETE"].includes(req.method)) {
+    const origin = req.headers.origin;
+    if (origin && !allowedOrigins.includes(origin)) {
+      return res.status(403).json({ error: "Forbidden: Untrusted CSRF origin" });
+    }
+    // For browser requests (Origin present), require custom anti-CSRF header that cross-site HTML forms cannot send
+    if (origin && req.headers["x-requested-with"] !== "XMLHttpRequest" && !req.headers["x-csrf-protection"]) {
+      return res.status(403).json({ error: "Forbidden: Missing CSRF protection header" });
+    }
+  }
+  next();
+});
 
 // ── JWT DECODE MIDDLEWARE ──
 // Decodes the JWT token (if present) and populates req.user, req.headers.role,
@@ -116,9 +132,10 @@ app.use((err, req, res, next) => {
   const time = new Date().toLocaleTimeString();
   console.error(`\n💥 [SERVER UNCAUGHT ERROR] [${time}] ${req.method} ${req.originalUrl}:`, err);
   if (!res.headersSent) {
+    const isProd = process.env.NODE_ENV === "production";
     res.status(err.status || 500).json({
-      error: err.message || "Internal Server Error",
-      detail: err.detail || (err.response?.data ? JSON.stringify(err.response.data) : err.stack),
+      error: isProd ? "Internal Server Error" : (err.message || "Internal Server Error"),
+      ...(isProd ? {} : { detail: err.detail || (err.response?.data ? JSON.stringify(err.response.data) : err.stack) }),
     });
   }
 });

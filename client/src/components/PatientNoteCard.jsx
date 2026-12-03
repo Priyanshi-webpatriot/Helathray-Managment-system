@@ -444,9 +444,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
 
   const fetchMyNotes = async () => {
     try {
-      const res = await API.get("/consultation-notes/my-notes", {
-        headers: { role: user.role, userid: user.id },
-      });
+      const res = await API.get("/consultation-notes/my-notes");
       setNotes(res.data || []);
     } catch (err) {
       console.error("Failed to load notes", err);

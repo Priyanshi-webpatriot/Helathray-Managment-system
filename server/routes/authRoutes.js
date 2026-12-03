@@ -23,15 +23,36 @@ const otpLimiter = createRateLimiter({
   message: "Too many password reset requests. Please wait 15 minutes and try again.",
 });
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validateEmailField = (req, res, next) => {
+  const { email } = req.body || {};
+  if (typeof email !== "string" || !EMAIL_REGEX.test(email.trim())) {
+    return res.status(400).json({ error: "A valid email address is required." });
+  }
+  next();
+};
+
+const validateOtpField = (req, res, next) => {
+  const { otp } = req.body || {};
+  if (typeof otp !== "string" && typeof otp !== "number") {
+    return res.status(400).json({ error: "A 6-digit verification code is required." });
+  }
+  if (!/^\d{6}$/.test(String(otp).trim())) {
+    return res.status(400).json({ error: "Verification code must be 6 digits." });
+  }
+  next();
+};
+
 // Register
-router.post("/register", authLimiter, registerUser);
+router.post("/register", authLimiter, validateEmailField, registerUser);
 
 // Login
-router.post("/login", authLimiter, loginUser);
+router.post("/login", authLimiter, validateEmailField, loginUser);
 
 // Forgot & Reset Password
-router.post("/forgot-password", otpLimiter, forgotPassword);
-router.post("/verify-otp", otpLimiter, verifyResetOtp);
-router.post("/reset-password", otpLimiter, resetPassword);
+router.post("/forgot-password", otpLimiter, validateEmailField, forgotPassword);
+router.post("/verify-otp", otpLimiter, validateEmailField, validateOtpField, verifyResetOtp);
+router.post("/reset-password", otpLimiter, validateEmailField, validateOtpField, resetPassword);
 
 export default router; 

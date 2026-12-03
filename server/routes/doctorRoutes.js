@@ -7,9 +7,9 @@ import { checkRole } from "../middleware/roleMiddleware.js";
 // Only admin can create doctor
 router.post("/", checkRole(["admin"]), createDoctor);
 
-// View doctors & doctor profile
+// View doctors (public directory) & doctor profile (authenticated)
 router.get("/", getDoctors);
-router.get("/profile/:userId", getDoctorProfile);
+router.get("/profile/:userId", checkRole(["admin", "doctor"]), getDoctorProfile);
 
 // Admin or Doctor can update profile
 router.put("/:id", checkRole(["admin", "doctor"]), updateDoctor);

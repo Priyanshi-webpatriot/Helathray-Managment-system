@@ -175,6 +175,14 @@ export const buildHealthcareEmailTemplate = ({
  * @param {string} [options.role] - Optional role ("patient" | "doctor")
  * @param {Object} [options.details] - Optional key-value object of appointment details
  */
+const validateEmail = (email) => {
+    if (typeof email !== "string") return null;
+    const trimmed = email.trim();
+    if (!trimmed || /[\r\n,;<>]/.test(trimmed)) return null;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(trimmed) ? trimmed : null;
+};
+
 export const sendEmail = async ({
     to,
     subject = "CareScribe Notification",
@@ -187,17 +195,19 @@ export const sendEmail = async ({
     icsContent = null,
     icsMethod = "REQUEST",
 }) => {
-    if (!to) {
-        console.log("Email notification skipped: recipient email address is missing.");
+    const safeTo = validateEmail(to);
+    if (!safeTo) {
+        console.warn("Email notification skipped: invalid or missing recipient email address.");
         return false;
     }
+    const safeSubject = String(subject || "CareScribe Notification").replace(/[\r\n]+/g, " ").trim();
 
     try {
         const transporter = createTransporter();
 
         // Build rich HTML template if custom html is not explicitly passed
         const finalHtml = html || buildHealthcareEmailTemplate({
-            subject,
+            subject: safeSubject,
             text,
             recipientName,
             role,
@@ -207,8 +217,8 @@ export const sendEmail = async ({
 
         const mailOptions = {
             from: `"CareScribe" <${process.env.EMAIL_USER}>`,
-            to,
-            subject,
+            to: safeTo,
+            subject: safeSubject,
             text,
             html: finalHtml,
         };

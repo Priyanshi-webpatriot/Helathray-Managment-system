@@ -5,6 +5,11 @@ import { idOrUuidWhere } from "../utils/resolveId.js";
 // create patient
 export const createPatient = async (req, res) => {
   try {
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    if (!["admin", "doctor"].includes(callerRole)) {
+      return res.status(403).json({ error: "Access denied. Admin or doctor role required." });
+    }
+
     const { name, age, gender, contact, email, password, bloodGroup, status, medicalNotes } = req.body;
 
     //required filed
@@ -161,23 +166,25 @@ export const updatePatient = async (req, res) => {
 
     const callerRole = String(req.user?.role || "").toLowerCase();
     const callerUserId = Number(req.user?.id);
+    let targetPatientId = existingPatient.id;
     if (callerRole === "doctor") {
       const callerDoctor = await prisma.doctor.findUnique({ where: { userId: callerUserId } });
       const hasAppt = callerDoctor
         ? await prisma.appointment.findFirst({
             where: { doctorId: callerDoctor.id, patientId: existingPatient.id },
-            select: { id: true },
+            select: { id: true, patientId: true },
           })
         : null;
       if (!hasAppt) {
         return res.status(403).json({ error: "Access denied. You can only update patients you have appointments with." });
       }
+      targetPatientId = hasAppt.patientId;
     } else if (callerRole !== "admin") {
       return res.status(403).json({ error: "Access denied. Admin or assigned doctor role required." });
     }
 
    const updatePatient = await prisma.patient.update ({
-    where: { id: existingPatient.id },
+    where: { id: targetPatientId },
     data: {
       name,
       age: Number(age),
@@ -188,14 +195,25 @@ export const updatePatient = async (req, res) => {
       medicalNotes: medicalNotes !== undefined ? (medicalNotes ? encrypt(medicalNotes) : null) : existingPatient.medicalNotes,
     },    
    });
-     // 3. Update linked user (optional)
-    if (email || name) {
+     // 3. Update linked user (only admin may change login email)
+    const userUpdateData = {};
+    if (name && typeof name === "string" && name.trim()) {
+      userUpdateData.name = name.trim();
+    }
+    if (email && callerRole === "admin") {
+      const normalizedEmail = String(email).trim().toLowerCase();
+      if (normalizedEmail && normalizedEmail !== existingPatient.user.email) {
+        const existingEmailUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+        if (existingEmailUser && existingEmailUser.id !== existingPatient.userId) {
+          return res.status(400).json({ error: "Email is already in use by another account" });
+        }
+        userUpdateData.email = normalizedEmail;
+      }
+    }
+    if (Object.keys(userUpdateData).length > 0) {
       await prisma.user.update({
         where: { id: existingPatient.userId },
-        data: {
-          name: name || existingPatient.user.name,
-          email: email || existingPatient.user.email
-        }
+        data: userUpdateData
       });
     }
 
@@ -244,7 +262,7 @@ export const deletePatient = async (req, res) => {
 
   } catch (error) {
     console.log("DELETE ERROR:", error);
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ error: "Failed to delete patient" });
   }
 };
 
@@ -254,6 +272,9 @@ export const getPatientProfile = async (req, res) => {
   try {
 
     const userId = Number(req.user?.id);
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+    }
 
     const patient = await prisma.patient.findUnique({
       where: {
@@ -293,6 +314,9 @@ export const getPatientProfile = async (req, res) => {
 export const updatePatientProfile = async (req, res) => {
   try {
     const userId = Number(req.user?.id);
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+    }
     const { name, age, gender, contact, bloodGroup, medicalNotes } = req.body;
 
     const existingPatient = await prisma.patient.findUnique({

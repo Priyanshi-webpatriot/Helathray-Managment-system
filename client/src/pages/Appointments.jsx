@@ -115,14 +115,10 @@ export default function Appointments() {
     try {
       if (!user) return;
       if (user.role === "patient") {
-        const res = await API.get("/patients/profile", {
-          headers: { role: user.role, userid: user.id },
-        });
+        const res = await API.get("/patients/profile");
         setForm((prev) => ({ ...prev, patientId: res.data.id }));
       } else {
-        const res = await API.get("/patients", {
-          headers: { role: user.role, userid: user.id },
-        });
+        const res = await API.get("/patients");
         setPatients(res.data);
       }
     } catch (error) {
@@ -154,9 +150,7 @@ export default function Appointments() {
   const fetchAppointments = async () => {
     try {
       if (!user) return;
-      const res = await API.get(`/appointments?page=${page}&limit=${limit}`, {
-        headers: { role: user.role, userid: user.id },
-      });
+      const res = await API.get(`/appointments?page=${page}&limit=${limit}`);
       setAppointments(res.data.data);
       setTotalPages(res.data.totalPages);
     } catch (error) {
@@ -230,9 +224,7 @@ export default function Appointments() {
         toast.warning("Please login first");
         return;
       }
-      await API.post("/appointments", form, {
-        headers: { role: user.role },
-      });
+      await API.post("/appointments", form);
       toast.success("Appointment booked successfully!");
       fetchAppointments();
       

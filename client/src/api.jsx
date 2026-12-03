@@ -1,7 +1,21 @@
 import axios from "axios";
 
+const resolveSafeBaseUrl = () => {
+    const raw = import.meta.env.VITE_API_URL || "http://localhost:3360/api";
+    try {
+        const parsed = new URL(raw, window.location.origin);
+        const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
+        if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLocal) || parsed.origin === window.location.origin) {
+            return parsed.toString().replace(/\/$/, "");
+        }
+    } catch {
+        // Fallback to localhost dev API
+    }
+    return "http://localhost:3360/api";
+};
+
 const API = axios.create({
-    baseURL: import.meta.env.BASE_URL || "http://localhost:3360/api",
+    baseURL: resolveSafeBaseUrl(),
 });
 
 // ── FRONTEND REQUEST INTERCEPTOR ──
@@ -12,6 +26,19 @@ API.interceptors.request.use(
         const token = localStorage.getItem("token");
         if (token) {
             config.headers["Authorization"] = `Bearer ${token}`;
+        }
+
+        // Strip any legacy role/userid headers so CORS preflight never rejects them
+        if (config.headers) {
+            delete config.headers.role;
+            delete config.headers.userid;
+        }
+
+        // Anti-CSRF custom headers for state-changing requests (blocks cross-site form/script CSRF)
+        const methodUpper = (config.method || "GET").toUpperCase();
+        if (["POST", "PUT", "PATCH", "DELETE"].includes(methodUpper)) {
+            config.headers["X-Requested-With"] = "XMLHttpRequest";
+            config.headers["X-CSRF-Protection"] = "1";
         }
 
         if (import.meta.env.MODE !== "production") {
@@ -47,11 +74,14 @@ API.interceptors.response.use(
     (error) => {
         const status = error.response?.status || "NO_RESPONSE";
 
-        // If token is expired or invalid, clear storage and redirect to login
+        // If token is expired or invalid, clear storage and safely redirect to same-origin /login
         if (status === 401) {
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-            window.location.href = "/login";
+            const target = new URL("/login", window.location.origin);
+            if (target.origin === window.location.origin && window.location.pathname !== "/login") {
+                window.location.href = target.pathname;
+            }
         }
 
         if (import.meta.env.MODE !== "production") {

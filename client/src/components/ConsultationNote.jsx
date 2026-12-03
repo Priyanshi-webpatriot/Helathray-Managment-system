@@ -1451,8 +1451,6 @@ export default function ConsultationNote({ patient }) {
       const res = await API.post("/consultation-notes/transcribe", fd, {
         timeout: 180000,
         headers: {
-          role: user.role || "doctor",
-          userid: user.id,
           "Content-Type": "multipart/form-data",
         },
       });
@@ -1738,11 +1736,10 @@ export default function ConsultationNote({ patient }) {
     setLoading(true);
     setLoadingMsg("AI is identifying who said what (Doctor vs Patient)...");
     try {
-      const res = await API.post(
-        "/consultation-notes/format-dialogue",
-        { transcript: textToFormat, patient },
-        { headers: { role: user.role || "doctor", userid: user.id } }
-      );
+      const res = await API.post("/consultation-notes/format-dialogue", {
+        transcript: textToFormat,
+        patient,
+      });
       if (res.data?.dialogue && res.data.dialogue.length > 0) {
         setDialogueTurns(res.data.dialogue);
       } else if (res.data?.formattedTranscript) {
@@ -1782,11 +1779,11 @@ export default function ConsultationNote({ patient }) {
     setLoadingMsg(`Gemini AI is generating ${tmplObj.label}...`);
 
     try {
-      const res = await API.post(
-        "/consultation-notes/generate-soap",
-        { transcript: textToAnalyze, patient, templateType: templateToUse },
-        { headers: { role: user.role || "doctor", userid: user.id } }
-      );
+      const res = await API.post("/consultation-notes/generate-soap", {
+        transcript: textToAnalyze,
+        patient,
+        templateType: templateToUse,
+      });
 
       console.log("✅ [AI Note Writer] Clinical Note generated successfully:", res.data);
       const incomingData = res.data.soapData || {};
@@ -1801,11 +1798,11 @@ export default function ConsultationNote({ patient }) {
 
       // Auto-save draft
       console.log("💾 [AI Note Writer] Auto-saving note draft to database...");
-      const dr = await API.post(
-        "/consultation-notes/save-draft",
-        { patientId: patient.id, transcript: textToAnalyze, soapNote: JSON.stringify(incomingData) },
-        { headers: { role: user.role || "doctor", userid: user.id } }
-      );
+      const dr = await API.post("/consultation-notes/save-draft", {
+        patientId: patient.id,
+        transcript: textToAnalyze,
+        soapNote: JSON.stringify(incomingData),
+      });
 
       console.log("✅ [AI Note Writer] Draft note saved with ID:", dr.data?.note?.id);
       setSavedNoteId(dr.data.note.id);
@@ -2065,11 +2062,10 @@ export default function ConsultationNote({ patient }) {
     setLoadingMsg("Generating patient-friendly summary and approving note...");
 
     try {
-      const res = await API.post(
-        "/consultation-notes/approve",
-        { noteId: savedNoteId, finalNote: JSON.stringify(editedData) },
-        { headers: { role: user.role || "doctor", userid: user.id } }
-      );
+      const res = await API.post("/consultation-notes/approve", {
+        noteId: savedNoteId,
+        finalNote: JSON.stringify(editedData),
+      });
 
       console.log("✅ [AI Note Writer] Consultation note approved and saved:", res.data);
       setApproved(true);
@@ -2098,9 +2094,7 @@ export default function ConsultationNote({ patient }) {
     console.log(`📋 [AI Note Writer] Fetching past consultation notes for patient ID: ${patient.id}...`);
     setLoadingNotes(true);
     try {
-      const res = await API.get(`/consultation-notes?patientId=${patient.id}`, {
-        headers: { role: user.role || "doctor", userid: user.id },
-      });
+      const res = await API.get(`/consultation-notes?patientId=${patient.id}`);
       console.log(`✅ [AI Note Writer] Loaded ${res.data?.length || 0} past notes for ${patient.name}`);
       setPastNotes(res.data || []);
     } catch (err) {
@@ -2113,9 +2107,7 @@ export default function ConsultationNote({ patient }) {
   const executeDeleteNote = async (noteId) => {
     setDeletingNoteId(noteId);
     try {
-      await API.delete(`/consultation-notes/${noteId}`, {
-        headers: { role: user.role || "doctor", userid: user.id },
-      });
+      await API.delete(`/consultation-notes/${noteId}`);
       toast.success("Consultation note deleted successfully!");
       setPastNotes((prev) => prev.filter((n) => n.id !== noteId));
       setConfirmDeleteId(null);

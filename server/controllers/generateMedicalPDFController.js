@@ -2,6 +2,15 @@ import PDFDocument from "pdfkit";
 
 export const generateMedicalPDFController = async (req, res) => {
   try {
+    const userId = Number(req.user?.id);
+    const role = String(req.user?.role || "").toLowerCase();
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid session required." });
+    }
+    if (!["doctor", "admin"].includes(role)) {
+      return res.status(403).json({ error: "Forbidden. Doctor or admin role required." });
+    }
+
     const report = req.body;
     if (!report || typeof report !== "object" || Array.isArray(report)) {
       return res.status(400).json({ error: "Invalid report payload" });

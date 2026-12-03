@@ -187,3 +187,12 @@ model AuditLog {
   details    String?  @db.Text
   createdAt  DateTime @default(now())
 }
+
+model PasswordResetOtp {
+  email       String    @id
+  otpHash     String
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+}

@@ -12,7 +12,26 @@ import {
 // BOOK APPOINTMENT
 export const createAppointment = async (req, res) => {
   try {
+    const callerUserId = Number(req.user?.id);
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    if (!callerUserId || isNaN(callerUserId) || !callerRole) {
+      return res.status(401).json({ error: "Unauthorized. Valid session required." });
+    }
+    if (!["admin", "doctor"].includes(callerRole)) {
+      return res.status(403).json({ error: "Forbidden. Admin or doctor role required." });
+    }
+
     const { patientId, doctorId, date, time } = req.body;
+
+    if (callerRole === "doctor") {
+      const callerDoctor = await prisma.doctor.findUnique({
+        where: { userId: callerUserId },
+        select: { id: true },
+      });
+      if (!callerDoctor || callerDoctor.id !== Number(doctorId)) {
+        return res.status(403).json({ error: "Access denied. Doctors can only create appointments for themselves." });
+      }
+    }
 
     // Validate that appointment date/time is not in the past
     const check = validateAppointmentDateTime(date, time);
@@ -27,42 +46,48 @@ export const createAppointment = async (req, res) => {
     const dayEnd = new Date(date);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
-    // Check if slot is already booked for this doctor on that date
-    if (normalizedTime || time) {
-      const slotTaken = await prisma.appointment.findFirst({
-        where: {
+    // Atomically check slot availability and create appointment inside a transaction (prevents TOCTOU double-booking)
+    const appointment = await prisma.$transaction(async (tx) => {
+      if (normalizedTime || time) {
+        const slotTaken = await tx.appointment.findFirst({
+          where: {
+            doctorId: Number(doctorId),
+            status: { not: "CANCELLED" },
+            OR: [
+              { date: new Date(date) },
+              { date: { gte: dayStart, lte: dayEnd } },
+            ],
+            AND: [
+              {
+                OR: [
+                  { time: normalizedTime },
+                  { time: time },
+                ],
+              },
+            ],
+          },
+        });
+
+        if (slotTaken) {
+          return null;
+        }
+      }
+
+      return tx.appointment.create({
+        data: {
+          patientId: Number(patientId),
           doctorId: Number(doctorId),
-          status: { not: "CANCELLED" },
-          OR: [
-            { date: new Date(date) },
-            { date: { gte: dayStart, lte: dayEnd } },
-          ],
-          AND: [
-            {
-              OR: [
-                { time: normalizedTime },
-                { time: time },
-              ],
-            },
-          ],
+          date: new Date(date),
+          time: normalizedTime || time || null,
         },
       });
-
-      if (slotTaken) {
-        return res.status(409).json({
-          error: "This time slot is already booked for this doctor. Please choose a different date or time.",
-        });
-      }
-    }
-
-    const appointment = await prisma.appointment.create({
-      data: {
-        patientId: Number(patientId),
-        doctorId: Number(doctorId),
-        date: new Date(date),
-        time: normalizedTime || time || null,
-      },
     });
+
+    if (!appointment) {
+      return res.status(409).json({
+        error: "This time slot is already booked for this doctor. Please choose a different date or time.",
+      });
+    }
 
     // If the patient was previously DISCHARGED, reactivate their status to ACTIVE
     try {
@@ -194,7 +219,7 @@ export const getAppointments = async (req, res) => {
     console.error(error);
 
     res.status(500).json({
-      error: error.message
+      error: "Failed to fetch appointments"
     });
   }
 };
@@ -484,44 +509,50 @@ export const rescheduleAppointment = async (req, res) => {
     const dayEnd = new Date(date);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
-    if (normalizedTime || time) {
-      const slotTaken = await prisma.appointment.findFirst({
-        where: {
-          id: { not: existing.id },
-          doctorId: existing.doctorId,
-          status: { not: "CANCELLED" },
-          OR: [
-            { date: new Date(date) },
-            { date: { gte: dayStart, lte: dayEnd } },
-          ],
-          AND: [
-            {
-              OR: [
-                { time: normalizedTime },
-                { time: time },
-              ],
-            },
-          ],
+    const updated = await prisma.$transaction(async (tx) => {
+      if (normalizedTime || time) {
+        const slotTaken = await tx.appointment.findFirst({
+          where: {
+            id: { not: existing.id },
+            doctorId: existing.doctorId,
+            status: { not: "CANCELLED" },
+            OR: [
+              { date: new Date(date) },
+              { date: { gte: dayStart, lte: dayEnd } },
+            ],
+            AND: [
+              {
+                OR: [
+                  { time: normalizedTime },
+                  { time: time },
+                ],
+              },
+            ],
+          },
+        });
+
+        if (slotTaken) {
+          return null;
+        }
+      }
+
+      return tx.appointment.update({
+        where: { id: existing.id },
+        data: {
+          date: new Date(date),
+          time: normalizedTime || time || null,
+          status: "RESCHEDULED",
+          patientReminderSent: false,
+          doctorReminderSent: false,
         },
       });
-
-      if (slotTaken) {
-        return res.status(409).json({
-          error: "This time slot is already booked for this doctor. Please choose a different date or time.",
-        });
-      }
-    }
-
-    const updated = await prisma.appointment.update({
-      where: { id: existing.id },
-      data: {
-        date: new Date(date),
-        time: normalizedTime || time || null,
-        status: "RESCHEDULED",
-        patientReminderSent: false,
-        doctorReminderSent: false,
-      },
     });
+
+    if (!updated) {
+      return res.status(409).json({
+        error: "This time slot is already booked for this doctor. Please choose a different date or time.",
+      });
+    }
 
     await notifyAppointmentChange(existing, updated, "RESCHEDULED", (req.user?.role || "").toLowerCase());
     processReminders().catch((e) => console.error("Reschedule reminder trigger error:", e.message));

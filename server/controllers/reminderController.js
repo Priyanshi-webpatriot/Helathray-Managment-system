@@ -9,6 +9,13 @@ export const getPatientReminders = async (req, res) => {
     try {
 
         const userId = Number(req.user?.id);
+        if (!userId || isNaN(userId)) {
+            return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+        }
+        const role = (req.user?.role || "").toLowerCase();
+        if (!["patient", "admin"].includes(role)) {
+            return res.status(403).json({ error: "Access denied. Patient or admin role required." });
+        }
 
         const patient = await prisma.patient.findUnique({
             where: {
@@ -77,6 +84,13 @@ export const getDoctorReminders = async (req, res) => {
     try {
 
         const userId = Number(req.user?.id);
+        if (!userId || isNaN(userId)) {
+            return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+        }
+        const role = (req.user?.role || "").toLowerCase();
+        if (!["doctor", "admin"].includes(role)) {
+            return res.status(403).json({ error: "Access denied. Doctor or admin role required." });
+        }
 
         const doctor = await prisma.doctor.findUnique({
             where: {
@@ -139,13 +153,41 @@ export const getDoctorReminders = async (req, res) => {
 // ===============================
 export const deleteReminder = async (req, res) => {
     try {
+        const userId = Number(req.user?.id);
+        if (!userId || isNaN(userId)) {
+            return res.status(401).json({ error: "Unauthorized. Valid user session required." });
+        }
+        const role = (req.user?.role || "").toLowerCase();
+
         const { id } = req.params;
         const whereClause = idOrUuidWhere(id);
         if (!whereClause) {
             return res.status(400).json({ error: "Invalid reminder ID or UUID" });
         }
-        await prisma.reminder.delete({
+
+        const reminder = await prisma.reminder.findUnique({
             where: whereClause,
+        });
+        if (!reminder) {
+            return res.status(404).json({ error: "Reminder not found" });
+        }
+
+        if (role !== "admin") {
+            let isOwner = false;
+            if (reminder.receiverType === "patient" && role === "patient") {
+                const patient = await prisma.patient.findUnique({ where: { userId }, select: { id: true } });
+                isOwner = Boolean(patient && reminder.receiverId === patient.id);
+            } else if (reminder.receiverType === "doctor" && role === "doctor") {
+                const doctor = await prisma.doctor.findUnique({ where: { userId }, select: { id: true } });
+                isOwner = Boolean(doctor && reminder.receiverId === doctor.id);
+            }
+            if (!isOwner) {
+                return res.status(403).json({ error: "Access denied. You can only delete your own reminders." });
+            }
+        }
+
+        await prisma.reminder.delete({
+            where: { id: reminder.id },
         });
         res.json({ message: "Reminder deleted successfully" });
     } catch (error) {

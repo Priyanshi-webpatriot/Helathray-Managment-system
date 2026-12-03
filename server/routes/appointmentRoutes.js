@@ -6,11 +6,18 @@ import {
   rescheduleAppointment,
 } from "../controllers/appointmentController.js";
 import { checkRole } from "../middleware/roleMiddleware.js";
+import { createRateLimiter } from "../middleware/rateLimiter.js";
 
 const router = express.Router();
 
+const bookingLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 15,
+  message: "Too many appointment requests. Please wait a minute and try again.",
+});
+
 // Book appointment
-router.post("/", checkRole(["admin", "doctor"]), createAppointment);
+router.post("/", bookingLimiter, checkRole(["admin", "doctor"]), createAppointment);
 
 // Get all appointments
 router.get("/", checkRole(["admin", "doctor", "patient"]), getAppointments);

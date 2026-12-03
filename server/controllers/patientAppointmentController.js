@@ -79,6 +79,10 @@ export const bookAppointmentByPatient = async (req, res) => {
       return res.status(404).json({ error: "Patient not found" });
     }
 
+    if (patient.userId !== userId) {
+      return res.status(403).json({ error: "Access denied" });
+    }
+
     // Verify doctor exists and validate against their OPD / Hospital timing
     const doctor = await prisma.doctor.findUnique({
       where: { id: Number(doctorId) },
@@ -102,67 +106,79 @@ export const bookAppointmentByPatient = async (req, res) => {
     const dayEnd = new Date(date);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
-    // Check if THIS patient already booked this doctor at the same date & time (active appointment)
-    const patientExisting = await prisma.appointment.findFirst({
-      where: {
-        patientId: patient.id,
-        doctorId: Number(doctorId),
-        status: { not: "CANCELLED" },
-        OR: [
-          { date: new Date(date) },
-          { date: { gte: dayStart, lte: dayEnd } },
-        ],
-        AND: [
-          {
-            OR: [
-              { time: normalizedTime },
-              { time: time },
-            ],
-          },
-        ],
-      },
+    const bookingResult = await prisma.$transaction(async (tx) => {
+      // Check if THIS patient already booked this doctor at the same date & time (active appointment)
+      const patientExisting = await tx.appointment.findFirst({
+        where: {
+          patientId: patient.id,
+          doctorId: Number(doctorId),
+          status: { not: "CANCELLED" },
+          OR: [
+            { date: new Date(date) },
+            { date: { gte: dayStart, lte: dayEnd } },
+          ],
+          AND: [
+            {
+              OR: [
+                { time: normalizedTime },
+                { time: time },
+              ],
+            },
+          ],
+        },
+      });
+
+      if (patientExisting) {
+        return {
+          conflict: true,
+          error: "You have already booked an appointment with this doctor at the selected date and time.",
+        };
+      }
+
+      // Check if the DOCTOR's time slot is already taken by another active appointment
+      const slotTaken = await tx.appointment.findFirst({
+        where: {
+          doctorId: Number(doctorId),
+          status: { not: "CANCELLED" },
+          OR: [
+            { date: new Date(date) },
+            { date: { gte: dayStart, lte: dayEnd } },
+          ],
+          AND: [
+            {
+              OR: [
+                { time: normalizedTime },
+                { time: time },
+              ],
+            },
+          ],
+        },
+      });
+
+      if (slotTaken) {
+        return {
+          conflict: true,
+          error: "This time slot is already booked for this doctor. Please choose a different date or time.",
+        };
+      }
+
+      const appointment = await tx.appointment.create({
+        data: {
+          patientId: patient.id,
+          doctorId: Number(doctorId),
+          date: new Date(date),
+          time: normalizedTime || time,
+        },
+      });
+
+      return { conflict: false, appointment };
     });
 
-    if (patientExisting) {
-      return res.status(409).json({
-        error: "You have already booked an appointment with this doctor at the selected date and time.",
-      });
+    if (bookingResult.conflict) {
+      return res.status(409).json({ error: bookingResult.error });
     }
 
-    // Check if the DOCTOR's time slot is already taken by another active appointment
-    const slotTaken = await prisma.appointment.findFirst({
-      where: {
-        doctorId: Number(doctorId),
-        status: { not: "CANCELLED" },
-        OR: [
-          { date: new Date(date) },
-          { date: { gte: dayStart, lte: dayEnd } },
-        ],
-        AND: [
-          {
-            OR: [
-              { time: normalizedTime },
-              { time: time },
-            ],
-          },
-        ],
-      },
-    });
-
-    if (slotTaken) {
-      return res.status(409).json({
-        error: "This time slot is already booked for this doctor. Please choose a different date or time.",
-      });
-    }
-
-    const appointment = await prisma.appointment.create({
-      data: {
-        patientId: patient.id,
-        doctorId: Number(doctorId),
-        date: new Date(date),
-        time: normalizedTime || time,
-      },
-    });
+    const appointment = bookingResult.appointment;
 
     res.status(201).json(appointment);
 
@@ -189,6 +205,10 @@ export const getPatientAppointments = async (req, res) => {
 
     if (!patient) {
       return res.status(404).json({ error: "Patient not found" });
+    }
+
+    if (patient.userId !== userId) {
+      return res.status(403).json({ error: "Access denied" });
     }
 
     const appointments = await prisma.appointment.findMany({

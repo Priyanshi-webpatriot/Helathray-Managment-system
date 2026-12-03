@@ -159,15 +159,13 @@ export const getDoctorProfile = async (req, res) => {
       }
     }
 
-    // Final fallback: Get the first available doctor profile if still null
-    if (!doctor) {
-      doctor = await prisma.doctor.findFirst({
-        select: doctorSafeSelect
-      });
-    }
-
     if (!doctor) {
       return res.status(404).json({ error: "Doctor profile not found in database" });
+    }
+
+    const callerRole = String(req.user?.role || "").toLowerCase();
+    if (callerRole !== "admin" && doctor.userId !== headerUserId) {
+      return res.status(403).json({ error: "Access denied. You can only view your own doctor profile." });
     }
 
     res.status(200).json(doctor);

@@ -461,6 +461,21 @@ function parseDialogueResponse(rawContent) {
   return turns;
 }
 
+const DANGEROUS_TEMPLATE_PATTERN = /(\{\{|\}\}|\{%|%\}|<%|%>|<\s*script\b)/i;
+
+const validateTranscriptInput = (text) => {
+  if (typeof text !== "string" || !text.trim()) {
+    return { valid: false, error: "Transcript is required" };
+  }
+  if (text.length > 50000) {
+    return { valid: false, error: "Transcript exceeds maximum allowed length (50,000 characters)" };
+  }
+  if (DANGEROUS_TEMPLATE_PATTERN.test(text)) {
+    return { valid: false, error: "Invalid template or script syntax detected in transcript" };
+  }
+  return { valid: true };
+};
+
 // ==========================================
 // STEP 1: TRANSCRIBE AUDIO → TRANSCRIPT
 // ==========================================
@@ -473,6 +488,11 @@ export const transcribeAudio = async (req, res) => {
     if (!req.file) {
       console.warn("⚠️ [Transcribe] No audio file uploaded in multipart form data");
       return res.status(400).json({ error: "No audio file uploaded" });
+    }
+
+    const rawMime = (req.file.mimetype || "").split(";")[0].trim().toLowerCase();
+    if (!rawMime.startsWith("audio/") && !rawMime.startsWith("video/")) {
+      return res.status(400).json({ error: "Invalid file type. Only audio or video files are allowed." });
     }
 
     const audioBuffer = req.file.buffer;
@@ -670,8 +690,9 @@ export const formatDialogue = async (req, res) => {
   try {
     const { transcript, patient } = req.body;
 
-    if (!transcript || !transcript.trim()) {
-      return res.status(400).json({ error: "Transcript is required" });
+    const validation = validateTranscriptInput(transcript);
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error });
     }
 
     // Strip any pre-existing speaker labels so Gemini evaluates purely from clinical logic without bias
@@ -754,6 +775,11 @@ export const generateSOAPNote = async (req, res) => {
 
   try {
     const { transcript, patient, templateType = "soap" } = req.body;
+    const validation = validateTranscriptInput(transcript);
+    if (!validation.valid) {
+      return res.status(400).json({ error: validation.error });
+    }
+
     const todayIso = new Date().toISOString().split("T")[0];
 
     // HIPAA PHI Sanitization before AI processing
@@ -1181,6 +1207,11 @@ export const approveConsultationNote = async (req, res) => {
       console.warn(`⚠️ [Approve Note] Note with ID ${noteId} not found in database`);
       return res.status(404).json({ error: `Note #${noteId} not found` });
     }
+
+    const access = await verifyNoteOwnership(req, rawNote);
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
     const existingNote = decryptNote(rawNote);
 
     // --- Generate patient-friendly version via AI ---
@@ -1349,6 +1380,14 @@ export const getConsultationNotes = async (req, res) => {
     let whereClause = {};
 
     if (patientId) {
+      if (userRole === "doctor") {
+        const access = await verifyNoteOwnership(req, { patientId, doctorId: null });
+        if (!access.allowed) {
+          return res.status(access.status).json({ error: access.error });
+        }
+      } else if (userRole !== "admin") {
+        return res.status(403).json({ error: "Access denied" });
+      }
       whereClause.patientId = patientId;
     } else if (userRole === "doctor" && userId) {
       // Find doctor record

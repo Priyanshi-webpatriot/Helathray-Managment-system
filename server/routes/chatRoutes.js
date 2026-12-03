@@ -11,13 +11,18 @@ const publicChatLimiter = createRateLimiter({
   message: "Too many chat requests. Please login or try again in a few minutes.",
 });
 
+const authChatLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 20,
+  message: "Too many chat requests. Please wait a minute and try again.",
+});
+
 router.post("/public", publicChatLimiter, chatWithAI);
-router.post("/", checkRole(["admin", "patient"]), chatWithAI);
+router.post("/", authChatLimiter, checkRole(["admin", "patient"]), chatWithAI);
 router.get("/", checkRole(["admin", "patient"]), getChats);
 router.delete("/", checkRole(["admin", "patient"]), clearChats);
-router.post("/doctor", checkRole(["doctor", "admin"]), doctorAIChat);
+router.post("/doctor", authChatLimiter, checkRole(["doctor", "admin"]), doctorAIChat);
 router.get("/doctor", checkRole(["doctor", "admin"]), getDoctorChats);
 router.delete("/doctor", checkRole(["doctor", "admin"]), clearDoctorChats);
-// router.post("/doctor/generate-medical-record",checkRole(["doctor", "admin"]),generateMedicalRecordFromChat);   
 router.post("/doctor/PDF-report", checkRole(["doctor", "admin"]), generatePDFMedicalReport);
 export default router;

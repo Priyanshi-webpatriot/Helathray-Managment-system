@@ -10,9 +10,24 @@ export const createMedicalRecord = async (req, res) => {
   try {
     const { patientId, symptoms, diagnosis, vitals, prescription, notes, riskLevel, redFlags, recommendations } = req.body;
 
+    const numericPatientId = Number(patientId);
+    if (!Number.isInteger(numericPatientId) || numericPatientId <= 0) {
+      return res.status(400).json({ error: "Valid patientId is required" });
+    }
+
+    const stringFields = { symptoms, diagnosis, vitals, prescription, notes, riskLevel, recommendations };
+    for (const [key, value] of Object.entries(stringFields)) {
+      if (value !== undefined && value !== null && typeof value !== "string") {
+        return res.status(400).json({ error: `${key} must be a string` });
+      }
+      if (typeof value === "string" && value.length > 10000) {
+        return res.status(400).json({ error: `${key} exceeds maximum length` });
+      }
+    }
+
     const record = await prisma.medicalRecord.create({
       data: {
-        patientId: Number(patientId),
+        patientId: numericPatientId,
         symptoms: encrypt(symptoms),
         diagnosis: encrypt(diagnosis),
         vitals: encrypt(vitals),
@@ -53,6 +68,10 @@ export const getMedicalRecordsByPatient = async (req, res) => {
 
     const role = (req.user?.role || "").toLowerCase();
     const requesterId = Number(req.user?.id);
+    const validRoles = ["patient", "doctor", "admin"];
+    if (!validRoles.includes(role)) {
+      return res.status(403).json({ error: "Access denied: Invalid role" });
+    }
 
     if (role === "patient" && patient.userId !== requesterId) {
       return res.status(403).json({ error: "Access denied: You can only view your own medical records" });

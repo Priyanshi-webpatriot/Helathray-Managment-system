@@ -207,12 +207,7 @@ export default function PatientDoctors() {
   const fetchBookedDoctors = async () => {
     try {
       if (!user) return;
-      const res = await API.get("/patient-appointments/my", {
-        headers: {
-          role: user.role,
-          userid: user.id,
-        },
-      });
+      const res = await API.get("/patient-appointments/my");
       setBookedDoctors(res.data || []);
     } catch (error) {
       console.log("Failed to load booked appointments:", error);
@@ -354,20 +349,11 @@ export default function PatientDoctors() {
         return false;
       }
 
-      await API.post(
-        "/patient-appointments/book",
-        {
-          doctorId,
-          date: selectedDate,
-          time: selectedTime,
-        },
-        {
-          headers: {
-            role: user.role,
-            userid: user.id,
-          },
-        }
-      );
+      await API.post("/patient-appointments/book", {
+        doctorId,
+        date: selectedDate,
+        time: selectedTime,
+      });
 
       toast.success("Appointment booked successfully!");
 
