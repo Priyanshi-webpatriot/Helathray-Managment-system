@@ -461,6 +461,19 @@
       "name": "7. AI Chat & Reports",
       "item": [
         {
+          "name": "Public Guest AI Chat (No Auth)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are the symptoms of fever?\",\n  \"history\": []\n}"
+            },
+            "url": "{{baseUrl}}/chat/public"
+          }
+        },
+        {
           "name": "Patient AI Chat",
           "request": {
             "method": "POST",

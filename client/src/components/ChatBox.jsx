@@ -1,10 +1,12 @@
 import { useState, useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../api";
 import "../styles/chatbox.css";
 import { FaComment, FaCheckCircle, FaCalendarAlt, FaClock } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 export default function ChatBox() {
+  const navigate = useNavigate();
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -54,19 +56,15 @@ export default function ChatBox() {
     setLoading(true);
 
     try {
-      const res = await API.post(
-        "/chat",
-        { message, history: recentHistory },
-        {
-          headers: { role: "patient", userid: user?.id },
-        }
-      );
+      const endpoint = user ? "/chat" : "/chat/public";
+      const res = await API.post(endpoint, { message, history: recentHistory });
 
       const botMsg = {
         type: "bot",
         text: res.data.reply,
-        doctor: res.data.doctor,
-        askBooking: !!res.data.doctor,
+        doctor: user ? res.data.doctor : null,
+        askBooking: !!(user && res.data.doctor),
+        requiresLoginForDoctor: !!(!user && res.data.requiresLoginForDoctor),
       };
 
       setChat((prev) => [...prev, botMsg]);
@@ -349,6 +347,43 @@ export default function ChatBox() {
                         </button>
                       </div>
                     )}
+                  </div>
+                )}
+
+                {c.requiresLoginForDoctor && (
+                  <div
+                    style={{
+                      marginTop: "8px",
+                      padding: "10px 12px",
+                      borderRadius: "10px",
+                      background: "#f0f9ff",
+                      border: "1px solid #bae6fd",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "10px",
+                      flexWrap: "wrap",
+                    }}
+                  >
+                    <span style={{ fontSize: "12px", fontWeight: "600", color: "#0c4a6e" }}>
+                      Login to get doctor recommendations &amp; book an appointment.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/login")}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: "7px",
+                        border: "none",
+                        background: "#0284c7",
+                        color: "#ffffff",
+                        fontSize: "11.5px",
+                        fontWeight: "700",
+                        cursor: "pointer",
+                      }}
+                    >
+                      Login
+                    </button>
                   </div>
                 )}
               </div>

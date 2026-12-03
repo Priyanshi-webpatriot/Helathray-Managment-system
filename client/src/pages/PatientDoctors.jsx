@@ -324,6 +324,7 @@ export default function PatientDoctors() {
     try {
       if (!user) {
         toast.warning("Please login first to book an appointment");
+        navigate("/login");
         return false;
       }
 

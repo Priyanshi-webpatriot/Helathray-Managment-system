@@ -1,21 +1,185 @@
+import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import "../styles/layout.css";
 import "../styles/patientWebsite.css";
 import "../styles/doctorWebsite.css";
 import { BsHospital, BsCalendar2Check, BsPeople, BsActivity, BsShieldLock, BsFileEarmarkMedical, BsCheckCircleFill, BsClockHistory } from "react-icons/bs";
 import { FaUserMd, FaUserInjured, FaSignOutAlt, FaPhoneAlt, FaMapMarkerAlt, FaLock, FaShieldAlt, FaStethoscope } from "react-icons/fa";
+import { toast } from "react-toastify";
 import ChatBox from "../components/ChatBox";
 import DoctorNavbarBell from "../components/DoctorNavbarBell";
 
 export default function Layout() {
   const user = JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
+  const [guestRole, setGuestRole] = useState(() => localStorage.getItem("guestPortal") || "patient");
+
+  const switchGuestPortal = (nextRole) => {
+    localStorage.setItem("guestPortal", nextRole);
+    setGuestRole(nextRole);
+    window.dispatchEvent(new Event("guestPortalChanged"));
+    navigate("/");
+  };
+
+  const requireLogin = (msg) => {
+    toast.info(msg || "Please login to continue");
+    navigate("/login");
+  };
 
   const logout = () => {
     localStorage.removeItem("user");
     localStorage.removeItem("token");
     navigate("/");
   };
+
+  // ─────────────────────────────────────────────────────────────
+  // 0. PUBLIC / GUEST VIEW (PATIENT OR DOCTOR PORTAL)
+  // ─────────────────────────────────────────────────────────────
+  if (!user) {
+    const isDocGuest = guestRole === "doctor";
+    return (
+      <div className={isDocGuest ? "doctor-website-root" : "patient-website-root"}>
+        <header className={isDocGuest ? "doctor-navbar" : "practo-navbar"}>
+          <div className={isDocGuest ? "doctor-navbar-container" : "practo-navbar-container"}>
+            <div
+              className={isDocGuest ? "doctor-brand" : "practo-brand"}
+              onClick={() => navigate("/")}
+              title="CareScribe Home"
+            >
+              <div className={isDocGuest ? "doctor-brand-icon-box" : "practo-brand-icon-box"}>
+                <BsHospital />
+                <span className="brand-glow-ring"></span>
+              </div>
+              <div className={isDocGuest ? "doctor-brand-text" : "practo-brand-text"}>
+                <div className={isDocGuest ? "doctor-brand-title" : "practo-brand-title"}>
+                  <span className="brand-main-practo">CareScribe</span>
+                  <span className={isDocGuest ? "brand-badge-doc" : "brand-badge-super"}>
+                    {isDocGuest ? "DOCTOR" : "+ CLINICAL"}
+                  </span>
+                </div>
+                <span className="brand-sub-practo">
+                  {isDocGuest ? "Clinical OPD & Practice Management" : "Modern Healthcare Portal"}
+                </span>
+              </div>
+            </div>
+
+            <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
+              <nav className={isDocGuest ? "doctor-nav-menu" : "practo-nav-menu"}>
+                {isDocGuest ? (
+                  <>
+                    <a
+                      href="#patient-home"
+                      className="doctor-nav-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        switchGuestPortal("patient");
+                      }}
+                    >
+                      <BsHospital className="nav-icon" />
+                      <span>Patient Home</span>
+                    </a>
+                    <a
+                      href="#appointments"
+                      className="doctor-nav-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        requireLogin("Please login as a doctor to manage appointments");
+                      }}
+                    >
+                      <BsCalendar2Check className="nav-icon" />
+                      <span>Appointments</span>
+                    </a>
+                    <a
+                      href="#patient-ehr"
+                      className="doctor-nav-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        requireLogin("Please login as a doctor to view Patient EHR");
+                      }}
+                    >
+                      <FaUserInjured className="nav-icon" />
+                      <span>Patient EHR</span>
+                    </a>
+                    <a
+                      href="#patient-history"
+                      className="doctor-nav-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        requireLogin("Please login as a doctor to view Patient History");
+                      }}
+                    >
+                      <BsClockHistory className="nav-icon" />
+                      <span>Patient History</span>
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <NavLink to="/" end className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <BsHospital className="nav-icon" />
+                      <span>Home</span>
+                    </NavLink>
+                    <NavLink to="/patient-doctors" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <FaUserMd className="nav-icon" />
+                      <span>Find Doctors</span>
+                    </NavLink>
+                    <NavLink to="/find-clinics" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <BsActivity className="nav-icon" />
+                      <span>Find Clinics</span>
+                    </NavLink>
+                    <a
+                      href="#doctor-portal"
+                      className="practo-nav-link"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        switchGuestPortal("doctor");
+                      }}
+                    >
+                      <FaStethoscope className="nav-icon" />
+                      <span>For Doctors</span>
+                    </a>
+                  </>
+                )}
+              </nav>
+            </div>
+
+            <div className="practo-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="doctor-logout-btn"
+                style={{
+                  borderColor: "#bae6fd",
+                  background: "#f0f9ff",
+                  color: "#0284c7",
+                }}
+              >
+                <span>Login</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate("/register")}
+                className="doctor-logout-btn"
+                style={{
+                  borderColor: "#0284c7",
+                  background: "#0284c7",
+                  color: "#ffffff",
+                }}
+              >
+                <span>Sign Up</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className={isDocGuest ? "doctor-web-main" : "patient-web-main"}>
+          <Outlet />
+        </main>
+
+        {/* Floating AI Healthcare ChatBot on Public Patient Pages */}
+        {!isDocGuest && <ChatBox />}
+      </div>
+    );
+  }
 
   // ─────────────────────────────────────────────────────────────
   // 1. PATIENT VIEW: PRACTO-STYLE CONSUMER HEALTHCARE WEBSITE

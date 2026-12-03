@@ -341,10 +341,13 @@ RETURN ONLY A VALID JSON OBJECT:
     }
 
     // Query database for matching doctor using smart match
+    const isPublicGuest = !req.user;
     let doctor = null;
     let specialty = null;
 
-    if (isMedical) {
+    if (isPublicGuest) {
+      console.log("ℹ️ [Chat Controller] Public guest Q&A; doctor suggestions & DB save suppressed");
+    } else if (isMedical) {
       // Find doctor using detectedSpecialty or symptoms matching
       let matchedDoctor = findSuggestedDoctor(allDoctors, detectedSpecialty || message);
 
@@ -360,26 +363,29 @@ RETURN ONLY A VALID JSON OBJECT:
       console.log("ℹ️ [Chat Controller] Non-medical query; doctor card suppressed");
     }
 
-    // Save chat to database
-    console.log("💾 [Chat Controller] Saving chat to database...");
-    const savedChat = await prisma.chat.create({
-      data: {
-        message: encrypt(message),
-        reply: encrypt(reply),
-        specialty: specialty || null,
-        patientId: patientId || null,
-      },
-    });
-    console.log(`💾 [Chat Controller] Chat saved successfully (Chat ID: ${savedChat.id})`);
+    // Save chat to database only for authenticated users
+    if (!isPublicGuest) {
+      console.log("💾 [Chat Controller] Saving chat to database...");
+      const savedChat = await prisma.chat.create({
+        data: {
+          message: encrypt(message),
+          reply: encrypt(reply),
+          specialty: specialty || null,
+          patientId: patientId || null,
+        },
+      });
+      console.log(`💾 [Chat Controller] Chat saved successfully (Chat ID: ${savedChat.id})`);
+    }
 
     const totalElapsed = Date.now() - startTime;
     console.log(`🏁 [Chat Controller] Request completed in ${totalElapsed}ms`);
     console.log("==================== [AI CHAT REQUEST END] ====================\n");
 
-    // Return advice and suggested doctor
+    // Return advice and suggested doctor (for logged-in patients only)
     res.json({
       reply,
       doctor: doctor || null,
+      requiresLoginForDoctor: isPublicGuest && isMedical,
     });
   } catch (error) {
     const totalElapsed = Date.now() - startTime;

@@ -228,6 +228,7 @@ export default function FindClinics() {
   const handleBookAppointment = async () => {
     if (!user) {
       toast.warning("Please login as a patient to book an appointment");
+      navigate("/login");
       return;
     }
 

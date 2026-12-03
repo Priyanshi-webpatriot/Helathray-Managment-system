@@ -32,7 +32,15 @@ import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
 export default function Dashboard() {
   const navigate = useNavigate();
   const user = JSON.parse(localStorage.getItem("user") || "null");
-  const role = user?.role || "patient";
+  const [guestPortal, setGuestPortal] = useState(() => localStorage.getItem("guestPortal") || "patient");
+
+  useEffect(() => {
+    const syncPortal = () => setGuestPortal(localStorage.getItem("guestPortal") || "patient");
+    window.addEventListener("guestPortalChanged", syncPortal);
+    return () => window.removeEventListener("guestPortalChanged", syncPortal);
+  }, []);
+
+  const role = user?.role || guestPortal;
   const [patientSearch, setPatientSearch] = useState("");
 
   const [metrics, setMetrics] = useState({
@@ -141,7 +149,18 @@ export default function Dashboard() {
 
   const fetchDashboardMetrics = async () => {
     try {
-      if (!user) return;
+      if (!user) {
+        try {
+          const dRes = await API.get("/doctors");
+          const list = Array.isArray(dRes.data) ? dRes.data : (dRes.data?.data || dRes.data?.doctors || []);
+          setMetrics((prev) => ({ ...prev, doctors: list.length }));
+        } catch (err) {
+          console.warn("Could not fetch public doctors:", err);
+        } finally {
+          setLoading(false);
+        }
+        return;
+      }
       setLoading(true);
       const headers = { role: user.role, userid: user.id };
 

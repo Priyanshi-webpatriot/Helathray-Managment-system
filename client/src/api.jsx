@@ -51,7 +51,7 @@ API.interceptors.response.use(
         if (status === 401) {
             localStorage.removeItem("token");
             localStorage.removeItem("user");
-            window.location.href = "/";
+            window.location.href = "/login";
         }
 
         console.error(`❌ [FRONTEND API ERROR] [${time}] ${method} ${url} (Status: ${status}):`, {

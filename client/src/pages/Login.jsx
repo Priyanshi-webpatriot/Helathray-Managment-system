@@ -249,31 +249,11 @@ export default function Login() {
             </div>
 
             {/* Password */}
-            <div className="auth-field">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <label style={{ margin: 0 }}>
-                  <FaLock style={{ marginRight: 6, color: "#0284c7", verticalAlign: "-2px" }} />
-                  Password
-                </label>
-                <button
-                  type="button"
-                  onClick={openForgotModal}
-                  style={{
-                    background: "none",
-                    border: "none",
-                    color: "#0284c7",
-                    fontSize: 12.5,
-                    fontWeight: 600,
-                    cursor: "pointer",
-                    padding: 0,
-                    transition: "color 0.2s",
-                  }}
-                  onMouseOver={(e) => (e.target.style.color = "#0369a1")}
-                  onMouseOut={(e) => (e.target.style.color = "#0284c7")}
-                >
-                  Forgot password?
-                </button>
-              </div>
+            <div className="auth-field" style={{ position: "relative" }}>
+              <label>
+                <FaLock style={{ marginRight: 6, color: "#0284c7", verticalAlign: "-2px" }} />
+                Password
+              </label>
               <input
                 className={`auth-input${errors.password ? " auth-input-error" : ""}`}
                 type="password"
@@ -285,6 +265,27 @@ export default function Login() {
                 }}
                 onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
               />
+              <button
+                type="button"
+                onClick={openForgotModal}
+                style={{
+                  position: "absolute",
+                  top: 0,
+                  right: 0,
+                  background: "none",
+                  border: "none",
+                  color: "#0284c7",
+                  fontSize: 12.5,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  padding: 0,
+                  transition: "color 0.2s",
+                }}
+                onMouseOver={(e) => (e.target.style.color = "#0369a1")}
+                onMouseOut={(e) => (e.target.style.color = "#0284c7")}
+              >
+                Forgot password?
+              </button>
               {errors.password && (
                 <span style={{ fontSize: 12, color: "#ef4444", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
                   <FaExclamationCircle style={{ fontSize: 11 }} /> {errors.password}

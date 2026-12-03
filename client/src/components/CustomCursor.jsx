@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
+
+const CUSTOM_CURSOR_PATHS = new Set(["/", "/dashboard", "/login", "/register"]);
 
 /**
  * 🩺 CareScribe Vitality Cross & Micro-Pulse Cursor
@@ -13,6 +16,9 @@ import { useEffect, useRef, useState } from "react";
  * 7. 100% Non-intrusive: pointer-events: none (zero obstruction to clicks, selections, or inputs)
  */
 export default function CustomCursor() {
+  const { pathname } = useLocation();
+  const isAllowedPage = CUSTOM_CURSOR_PATHS.has(pathname);
+
   const canvasRef = useRef(null);
   const headRef = useRef(null);
 
@@ -25,6 +31,11 @@ export default function CustomCursor() {
   const [enabled, setEnabled] = useState(true);
 
   useEffect(() => {
+    if (!isAllowedPage) return;
+    isVisible.current = false;
+    droplets.current = [];
+    ripples.current = [];
+
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
     const head = headRef.current;
@@ -182,9 +193,9 @@ export default function CustomCursor() {
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("mouseenter", onMouseEnter);
     };
-  }, []);
+  }, [isAllowedPage]);
 
-  if (!enabled) return null;
+  if (!enabled || !isAllowedPage) return null;
 
   return (
     <>

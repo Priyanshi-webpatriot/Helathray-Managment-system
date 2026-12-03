@@ -53,16 +53,11 @@
   --topbar-height: 64px;
 }
 
-/* ── CORE RESET & UNIVERSAL NATIVE CURSOR SUPPRESSION ── */
+/* ── CORE RESET ── */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  cursor: none !important;
-}
-
-html, body, a, button, input, select, textarea, label, [role="button"], .cursor-pointer, [style*="cursor"] {
-  cursor: none !important;
 }
 
 body {
@@ -5204,75 +5199,18 @@ input:checked + .slider:before {
   background: rgba(255, 255, 255, 0.3);
 }
 
-/* ── UNIVERSAL CURSOR: SUPPRESS ALL DEFAULT / HAND POINTERS ── */
-*,
-*::before,
-*::after,
-*:hover,
-*:active,
-*:focus,
-html,
-body,
-button,
-[role="button"],
-a,
-input,
-select,
-textarea,
-.sidebar-link,
-.practo-nav-link,
-.doctor-nav-link,
-.practo-brand,
-.doctor-brand,
-.sidebar-brand,
-.practo-location-pill,
-.practo-user-pill,
-.doctor-user-pill,
-.notification-bell,
-.patient-web-bell,
-.chat-icon,
-.role-pill,
-.back-btn,
-.analyze-btn,
-.clear-patient-btn,
-.consult-tab,
-.consult-close-btn,
-.consult-trigger-btn,
-.action-btn,
-.doc-book-btn,
-.doc-filter-pill,
-.doc-action-btn,
-.pp-btn-outline,
-.pp-btn-primary,
-.pp-btn-edit,
-.pp-btn-logout,
-.pp-modal-close,
-.pp-btn-cancel,
-.pp-btn-save,
-.pp-filter-tab,
-.pp-btn-book-primary,
-.modal-confirm-booking-btn,
-.modal-close-btn,
-.doctor-card-action-btn,
-.clinic-card-action-btn,
-.clinic-tab-pill,
-.toast-action-btn,
-.pagination button,
-tr[onClick],
-[onClick],
+/* Date, time pickers & dropdowns show hand pointer */
 input[type="date"],
 input[type="time"],
 input[type="datetime-local"],
-.doc-slot-input,
-.modal-date-picker,
-.modal-time-picker,
 input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="time"]::-webkit-calendar-picker-indicator,
-input[type="datetime-local"]::-webkit-calendar-picker-indicator {
-  cursor: none !important;
+input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+select {
+  cursor: pointer;
 }
 
-/* Disabled states should show not-allowed */
+/* ── Disabled states should show not-allowed ── */
 button:disabled,
 input:disabled,
 select:disabled,
