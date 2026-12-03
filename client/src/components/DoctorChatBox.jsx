@@ -40,17 +40,7 @@ export default function DoctorChatBox({ patient }) {
     try {
       if (!patient?.id) return;
 
-      const user = JSON.parse(localStorage.getItem("user"));
-
-      const res = await API.get(
-        `/chat/doctor?patientId=${patient.id}`,
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
+      const res = await API.get(`/chat/doctor?patientId=${patient.id}`);
 
       const formattedChats = [];
 
@@ -113,13 +103,7 @@ export default function DoctorChatBox({ patient }) {
                 closeToast();
                 try {
                   if (!patient?.id) return;
-                  const user = JSON.parse(localStorage.getItem("user"));
-                  await API.delete(`/chat/doctor?patientId=${patient.id}`, {
-                    headers: {
-                      role: "doctor",
-                      userid: user?.id,
-                    },
-                  });
+                  await API.delete(`/chat/doctor?patientId=${patient.id}`);
                   setChat([
                     {
                       type: "bot",
@@ -164,7 +148,6 @@ export default function DoctorChatBox({ patient }) {
     const textToSend = typeof customMessage === "string" ? customMessage : message;
     if (!textToSend.trim()) return;
 
-    const user = JSON.parse(localStorage.getItem("user"));
     const currentMessage = textToSend;
 
     // INSTANT UI UPDATE
@@ -180,19 +163,10 @@ export default function DoctorChatBox({ patient }) {
     setLoading(true);
 
     try {
-      const res = await API.post(
-        "/chat/doctor",
-        {
-          message: currentMessage,
-          patient,
-        },
-        {
-          headers: {
-            role: "doctor",
-            userid: user?.id,
-          },
-        }
-      );
+      const res = await API.post("/chat/doctor", {
+        message: currentMessage,
+        patient,
+      });
 
       setChat((prev) => [
         ...prev,
@@ -288,7 +262,11 @@ export default function DoctorChatBox({ patient }) {
                 key={i}
                 className={`msg ${c.type}`}
               >
-                <ReactMarkdown>
+                <ReactMarkdown
+                  disallowedElements={["script", "iframe", "object", "embed", "form", "input", "style"]}
+                  unwrapDisallowed={true}
+                  urlTransform={(url) => (/^(https?:|mailto:|tel:|\/|#)/i.test(url) ? url : "")}
+                >
                   {c.text}
                 </ReactMarkdown>
               </div>

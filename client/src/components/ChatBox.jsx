@@ -103,20 +103,11 @@ export default function ChatBox() {
         return;
       }
 
-      await API.post(
-        "/patient-appointments/book",
-        {
-          doctorId,
-          date,
-          time,
-        },
-        {
-          headers: {
-            role: user.role,
-            userid: user.id,
-          },
-        }
-      );
+      await API.post("/patient-appointments/book", {
+        doctorId,
+        date,
+        time,
+      });
 
       toast.success("Appointment booked successfully!");
       setChat((prev) => [
@@ -144,12 +135,7 @@ export default function ChatBox() {
       const user = JSON.parse(localStorage.getItem("user"));
       if (!user) return;
 
-      const res = await API.get("/chat", {
-        headers: {
-          role: "patient",
-          userid: user.id,
-        },
-      });
+      const res = await API.get("/chat");
 
       const formattedChats = [];
 
@@ -203,12 +189,7 @@ export default function ChatBox() {
                   const user = JSON.parse(localStorage.getItem("user"));
                   if (!user) return;
 
-                  await API.delete("/chat", {
-                    headers: {
-                      role: "patient",
-                      userid: user.id,
-                    },
-                  });
+                  await API.delete("/chat");
                   setChat([]);
                   toast.success("Chat history cleared!");
                 } catch (err) {

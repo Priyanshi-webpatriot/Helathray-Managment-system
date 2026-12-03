@@ -14,20 +14,22 @@ API.interceptors.request.use(
             config.headers["Authorization"] = `Bearer ${token}`;
         }
 
-        const time = new Date().toLocaleTimeString();
-        const method = (config.method || "GET").toUpperCase();
-        console.log(`🌐 [FRONTEND API REQUEST] [${time}] ${method} ${config.url}`, {
-            headers: {
-                Authorization: token ? "Bearer ***" : "none",
-                "Content-Type": config.headers?.["Content-Type"],
-            },
-            params: config.params,
-            data: config.data instanceof FormData ? "(FormData)" : config.data,
-        });
+        if (import.meta.env.MODE !== "production") {
+            const time = new Date().toLocaleTimeString();
+            const method = (config.method || "GET").toUpperCase();
+            console.log(`🌐 [FRONTEND API REQUEST] [${time}] ${method} ${config.url}`, {
+                headers: {
+                    Authorization: token ? "Bearer ***" : "none",
+                    "Content-Type": config.headers?.["Content-Type"],
+                },
+            });
+        }
         return config;
     },
     (error) => {
-        console.error("❌ [FRONTEND API REQUEST SETUP ERROR]:", error);
+        if (import.meta.env.MODE !== "production") {
+            console.error("❌ [FRONTEND API REQUEST SETUP ERROR]:", error);
+        }
         return Promise.reject(error);
     }
 );
@@ -35,17 +37,15 @@ API.interceptors.request.use(
 // ── FRONTEND RESPONSE & ERROR LOGGER ──
 API.interceptors.response.use(
     (response) => {
-        const time = new Date().toLocaleTimeString();
-        const method = (response.config?.method || "GET").toUpperCase();
-        console.log(`✅ [FRONTEND API SUCCESS] [${time}] ${method} ${response.config?.url} (Status: ${response.status})`);
+        if (import.meta.env.MODE !== "production") {
+            const time = new Date().toLocaleTimeString();
+            const method = (response.config?.method || "GET").toUpperCase();
+            console.log(`✅ [FRONTEND API SUCCESS] [${time}] ${method} ${response.config?.url} (Status: ${response.status})`);
+        }
         return response;
     },
     (error) => {
-        const time = new Date().toLocaleTimeString();
-        const method = (error.config?.method || "UNKNOWN").toUpperCase();
-        const url = error.config?.url || "unknown-url";
         const status = error.response?.status || "NO_RESPONSE";
-        const serverError = error.response?.data?.error || error.response?.data?.detail || error.response?.data || error.message;
 
         // If token is expired or invalid, clear storage and redirect to login
         if (status === 401) {
@@ -54,11 +54,16 @@ API.interceptors.response.use(
             window.location.href = "/login";
         }
 
-        console.error(`❌ [FRONTEND API ERROR] [${time}] ${method} ${url} (Status: ${status}):`, {
-            errorMessage: error.message,
-            serverErrorDetail: serverError,
-            responseBody: error.response?.data,
-        });
+        if (import.meta.env.MODE !== "production") {
+            const time = new Date().toLocaleTimeString();
+            const method = (error.config?.method || "UNKNOWN").toUpperCase();
+            const url = error.config?.url || "unknown-url";
+            const serverError = error.response?.data?.error || error.response?.data?.detail || error.response?.data || error.message;
+            console.error(`❌ [FRONTEND API ERROR] [${time}] ${method} ${url} (Status: ${status}):`, {
+                errorMessage: error.message,
+                serverErrorDetail: serverError,
+            });
+        }
         return Promise.reject(error);
     }
 );
