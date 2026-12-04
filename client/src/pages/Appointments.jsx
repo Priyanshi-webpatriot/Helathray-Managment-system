@@ -83,9 +83,9 @@ export default function Appointments() {
   // Filtered doctors based on unified search (doctor name + specialty + clinic)
   const filteredDoctors = useMemo(() => {
     const q = docSearchTerm.toLowerCase().trim();
-    let list = doctors;
+    let list = user?.role === "doctor" ? doctors.filter((d) => isDoctorMe(d)) : doctors;
     if (q) {
-      list = doctors.filter((d) =>
+      list = list.filter((d) =>
         d.name?.toLowerCase().includes(q) ||
         d.specialty?.toLowerCase().includes(q) ||
         d.clinicName?.toLowerCase().includes(q) ||
@@ -130,17 +130,20 @@ export default function Appointments() {
     try {
       const res = await API.get("/doctors");
       const list = res.data || [];
-      setDoctors(list);
 
-      // Pre-select the logged-in doctor by default ("You") if role is doctor
+      // Doctors can only book appointments for themselves, so show & pre-select only their own record
       if (user?.role === "doctor") {
-        const myDoc = list.find((d) => isDoctorMe(d));
+        const myDoctors = list.filter((d) => isDoctorMe(d));
+        setDoctors(myDoctors);
+        const myDoc = myDoctors[0];
         if (myDoc) {
           setForm((prev) => ({
             ...prev,
             doctorId: prev.doctorId || myDoc.id,
           }));
         }
+      } else {
+        setDoctors(list);
       }
     } catch (error) {
       console.log("Failed to fetch doctors:", error);
@@ -382,14 +385,16 @@ export default function Appointments() {
 
             <div className="appt-unified-doc-wrapper">
               {/* If a doctor is selected and dropdown is closed, show clean selection with quick-clear */}
-              {selectedDoctorObj && !docDropdownOpen ? (
+              {selectedDoctorObj && (!docDropdownOpen || user?.role === "doctor") ? (
                 <div
                   className="appt-selected-doc-box"
                   onClick={() => {
+                    if (user?.role === "doctor") return;
                     setDocDropdownOpen(true);
                     setDocSearchTerm("");
                   }}
-                  title="Click to change attending doctor"
+                  style={user?.role === "doctor" ? { cursor: "default" } : undefined}
+                  title={user?.role === "doctor" ? "Logged-in attending doctor" : "Click to change attending doctor"}
                 >
                   <div className="appt-selected-doc-info">
                     <span className="appt-selected-doc-name">{selectedDoctorObj.name}</span>
@@ -399,19 +404,21 @@ export default function Appointments() {
                       <span className="appt-selected-doc-clinic">({selectedDoctorObj.clinicName})</span>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className="appt-selected-doc-remove"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setForm((prev) => ({ ...prev, doctorId: "" }));
-                      setDocSearchTerm("");
-                      setDocDropdownOpen(true);
-                    }}
-                    title="Change doctor"
-                  >
-                    <FaTimes />
-                  </button>
+                  {user?.role !== "doctor" && (
+                    <button
+                      type="button"
+                      className="appt-selected-doc-remove"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setForm((prev) => ({ ...prev, doctorId: "" }));
+                        setDocSearchTerm("");
+                        setDocDropdownOpen(true);
+                      }}
+                      title="Change doctor"
+                    >
+                      <FaTimes />
+                    </button>
+                  )}
                 </div>
               ) : (
                 /* Single unified search & selection input */

@@ -773,10 +773,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                 </div>
 
                 <div className="pnw-reader-actions" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-                  <span className="pnw-signed-pill">
-                    <FiCheckCircle />
-                    Signed by Doctor
-                  </span>
+                 
                   <button
                     type="button"
                     className="pnw-print-action-btn"
