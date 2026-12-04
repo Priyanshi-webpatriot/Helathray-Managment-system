@@ -3,6 +3,19 @@ import API from "../api";
 import "../styles/reminderChat.css";
 import { FaBell } from "react-icons/fa";
 
+const getTodayYMD = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
+const getApptYMD = (dateVal) => {
+  if (!dateVal) return "";
+  return typeof dateVal === "string" ? dateVal.split("T")[0] : new Date(dateVal).toISOString().split("T")[0];
+};
+
 export default function ReminderChatBox() {
 
   const [open, setOpen] = useState(false);
@@ -14,8 +27,14 @@ export default function ReminderChatBox() {
     try {
 
       const res = await API.get("/reminders/patient-reminders");
-
-      setReminders(res.data);
+      const todayYMD = getTodayYMD();
+      const list = Array.isArray(res.data) ? res.data : [];
+      setReminders(
+        list.filter((r) => {
+          const ymd = getApptYMD(r.appointment?.date);
+          return ymd ? ymd >= todayYMD : true;
+        })
+      );
 
     } catch (error) {
       console.log(error);

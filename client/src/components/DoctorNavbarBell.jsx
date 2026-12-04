@@ -58,15 +58,19 @@ export default function DoctorNavbarBell() {
   const todayYMD = getTodayYMD();
 
   const sortedReminders = useMemo(() => {
+    const upcomingOnly = reminders.filter((r) => {
+      const ymd = getApptYMD(r.appointment?.date);
+      return ymd ? ymd >= todayYMD : true;
+    });
+
     const getPriority = (r) => {
       const ymd = getApptYMD(r.appointment?.date);
       if (!ymd) return 3;
       if (ymd === todayYMD) return 0; // Today's appointments first
-      if (ymd > todayYMD) return 1;   // Upcoming appointments next (nearest date first)
-      return 2;                       // Past appointments last
+      return 1;                       // Upcoming appointments next (nearest date first)
     };
 
-    return [...reminders].sort((a, b) => {
+    return upcomingOnly.sort((a, b) => {
       const pA = getPriority(a);
       const pB = getPriority(b);
       if (pA !== pB) return pA - pB;
@@ -106,7 +110,7 @@ export default function DoctorNavbarBell() {
         }}
       >
         <FaBell />
-        {reminders.length > 0 && (
+        {sortedReminders.length > 0 && (
           <span
             style={{
               position: "absolute",
@@ -126,7 +130,7 @@ export default function DoctorNavbarBell() {
               border: "2px solid #ffffff",
             }}
           >
-            {reminders.length}
+            {sortedReminders.length}
           </span>
         )}
       </button>
@@ -173,7 +177,7 @@ export default function DoctorNavbarBell() {
                 borderRadius: "999px",
               }}
             >
-              {reminders.length} {reminders.length === 1 ? "alert" : "alerts"}
+              {sortedReminders.length} {sortedReminders.length === 1 ? "alert" : "alerts"}
             </span>
           </div>
 

@@ -8,7 +8,6 @@ import {
   FiCheckCircle,
   FiX,
   FiPrinter,
-  FiCopy,
   FiTrash2,
   FiExternalLink,
   FiAlertCircle,
@@ -706,49 +705,7 @@ export default function DoctorPatientHistory() {
     }).catch(() => {});
   };
 
-  const handleCopy = () => {
-    if (!activeNote) return;
-    let contentToCopy = "";
-
-    if (activeTab === "summary") {
-      contentToCopy = activeNote.patientNote || "No summary available.";
-    } else if (activeTab === "soap") {
-      const s = activeNote.finalNote || activeNote.soapNote;
-      try {
-        const parsed = typeof s === "string" ? JSON.parse(s) : s;
-        contentToCopy = [
-          `PATIENT: ${activeNote.patient?.name || "Patient"}`,
-          `DATE: ${new Date(activeNote.createdAt).toLocaleDateString()}`,
-          `DIAGNOSIS: ${parsed.likely_diagnosis || "—"}`,
-          `WHAT PATIENT SAID: ${parsed.what_patient_said || "—"}`,
-          `WHAT WAS OBSERVED: ${parsed.what_was_observed || "—"}`,
-          `TREATMENT PLAN: ${parsed.treatment_plan || "—"}`,
-          `MEDICATIONS: ${parsed.medications || "—"}`,
-          `FOLLOW-UP: ${parsed.follow_up || "—"}`,
-        ].join("\n\n");
-      } catch {
-        contentToCopy = String(s);
-      }
-    } else {
-      contentToCopy = activeNote.transcript || "No transcript available.";
-    }
-
-    navigator.clipboard.writeText(contentToCopy);
-    toast.success("Consultation content copied to clipboard!");
-
-    // HIPAA Audit Logging
-    API.post("/audit/log", {
-      action: "COPY_CONSULTATION_NOTE",
-      patientId: activeNote.patientId,
-      resourceId: activeNote.id,
-      details: { tab: activeTab, patientName: activeNote.patient?.name },
-    }).catch(() => {});
-  };
-
   const handleDelete = async (noteId) => {
-    if (!window.confirm("Are you sure you want to delete this consultation record? This cannot be undone.")) {
-      return;
-    }
     try {
       await API.delete(`/consultation-notes/${noteId}`, {
         headers: {
@@ -1368,46 +1325,6 @@ export default function DoctorPatientHistory() {
                     }}
                   >
                     <FiPrinter /> Print
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    title="Copy note text"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "5px",
-                      padding: "6px 12px",
-                      background: "#ffffff",
-                      border: "1px solid #cbd5e1",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      color: "#334155",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <FiCopy /> Copy
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`/patients-details?patientId=${activeNote.patientId}`)}
-                    title="Open Doctor AI Chat & Analysis"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "5px",
-                      padding: "6px 12px",
-                      background: "#eff6ff",
-                      border: "1px solid #bae6fd",
-                      borderRadius: "8px",
-                      fontSize: "12px",
-                      fontWeight: "700",
-                      color: "#0284c7",
-                      cursor: "pointer",
-                    }}
-                  >
-                    <FiActivity /> AI Chat
                   </button>
                   <button
                     type="button"
