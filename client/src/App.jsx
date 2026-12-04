@@ -17,6 +17,7 @@ import PatientNotesPage from "./pages/PatientNotesPage";
 import FindClinics from "./pages/FindClinics";
 import DoctorProfile from "./pages/DoctorProfile";
 import DoctorPatientHistory from "./pages/DoctorPatientHistory";
+import GuestFeaturePreview from "./pages/GuestFeaturePreview";
 import CustomCursor from "./components/CustomCursor";
 
 const RequireAuth = ({ children }) => {
@@ -43,6 +44,7 @@ function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/patient-doctors" element={<PatientDoctors />} />
           <Route path="/find-clinics" element={<FindClinics />} />
+          <Route path="/preview/:portal/:feature" element={<GuestFeaturePreview />} />
           <Route path="/patients" element={<RequireAuth><Patients /></RequireAuth>} />
           <Route path="/doctors" element={<RequireAuth><Doctors /></RequireAuth>} />
           <Route path="/appointments" element={<RequireAuth><Appointments /></RequireAuth>} />

@@ -13,7 +13,6 @@ export default function Layout() {
   const user = JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
   const [guestRole, setGuestRole] = useState(() => localStorage.getItem("guestPortal") || "patient");
-
   const switchGuestPortal = (nextRole) => {
     localStorage.setItem("guestPortal", nextRole);
     setGuestRole(nextRole);
@@ -49,100 +48,106 @@ export default function Layout() {
               <div className={isDocGuest ? "doctor-brand-icon-box" : "practo-brand-icon-box"}>
                 <BsHospital />
                 <span className="brand-glow-ring"></span>
-              </div>
+      </div>
               <div className={isDocGuest ? "doctor-brand-text" : "practo-brand-text"}>
                 <div className={isDocGuest ? "doctor-brand-title" : "practo-brand-title"}>
                   <span className="brand-main-practo">CareScribe</span>
                   <span className={isDocGuest ? "brand-badge-doc" : "brand-badge-super"}>
                     {isDocGuest ? "DOCTOR" : "+ CLINICAL"}
                   </span>
-                </div>
+      </div>
                 <span className="brand-sub-practo">
                   {isDocGuest ? "Clinical OPD & Practice Management" : "Modern Healthcare Portal"}
                 </span>
-              </div>
-            </div>
+      </div>
+      </div>
 
             <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
               <nav className={isDocGuest ? "doctor-nav-menu" : "practo-nav-menu"}>
                 {isDocGuest ? (
                   <>
-                    <a
-                      href="#patient-home"
-                      className="doctor-nav-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchGuestPortal("patient");
-                      }}
-                    >
-                      <BsHospital className="nav-icon" />
-                      <span>Patient Home</span>
-                    </a>
-                    <a
-                      href="#appointments"
-                      className="doctor-nav-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        requireLogin("Please login as a doctor to manage appointments");
-                      }}
-                    >
+                    <NavLink to="/preview/doctor/appointments" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
                       <BsCalendar2Check className="nav-icon" />
                       <span>Appointments</span>
-                    </a>
-                    <a
-                      href="#patient-ehr"
-                      className="doctor-nav-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        requireLogin("Please login as a doctor to view Patient EHR");
-                      }}
-                    >
+                    </NavLink>
+                    <NavLink to="/preview/doctor/ehr" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
                       <FaUserInjured className="nav-icon" />
                       <span>Patient EHR</span>
-                    </a>
-                    <a
-                      href="#patient-history"
-                      className="doctor-nav-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        requireLogin("Please login as a doctor to view Patient History");
-                      }}
-                    >
+                    </NavLink>
+                    <NavLink to="/preview/doctor/history" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
                       <BsClockHistory className="nav-icon" />
                       <span>Patient History</span>
-                    </a>
+                    </NavLink>
                   </>
                 ) : (
                   <>
-                    <NavLink to="/" end className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <BsHospital className="nav-icon" />
-                      <span>Home</span>
+                    <NavLink to="/preview/patient/appointments" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <BsCalendar2Check className="nav-icon" />
+                      <span>Appointments</span>
                     </NavLink>
-                    <NavLink to="/patient-doctors" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <FaUserMd className="nav-icon" />
-                      <span>Find Doctors</span>
+                    <NavLink to="/preview/patient/notes" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <BsFileEarmarkMedical className="nav-icon" />
+                      <span>Health Notes</span>
                     </NavLink>
-                    <NavLink to="/find-clinics" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <BsActivity className="nav-icon" />
-                      <span>Find Clinics</span>
+                    <NavLink to="/preview/patient/profile" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
+                      <FaUserInjured className="nav-icon" />
+                      <span>Health Profile</span>
                     </NavLink>
-                    <a
-                      href="#doctor-portal"
-                      className="practo-nav-link"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        switchGuestPortal("doctor");
-                      }}
-                    >
-                      <FaStethoscope className="nav-icon" />
-                      <span>For Doctors</span>
-                    </a>
                   </>
                 )}
               </nav>
             </div>
 
             <div className="practo-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              {/* Portal Switcher: Choose Patient or Doctor */}
+              <div
+                role="group"
+                aria-label="Choose Portal"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  background: "#f1f5f9",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "10px",
+                  padding: "3px",
+                  gap: "2px",
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => switchGuestPortal("patient")}
+                  style={{
+                    padding: "5px 11px",
+                    borderRadius: "7px",
+                    border: "none",
+                    fontSize: "12px",
+                    fontWeight: "700",
+                    cursor: "pointer",
+                    background: !isDocGuest ? "#0284c7" : "transparent",
+                    color: !isDocGuest ? "#ffffff" : "#475569",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  Patient
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchGuestPortal("doctor")}
+                  style={{
+                    padding: "5px 11px",
+                    borderRadius: "7px",
+                    border: "none",
+                    fontSize: "12px",
+                    fontWeight: "700",
+                    cursor: "pointer",
+                    background: isDocGuest ? "#0284c7" : "transparent",
+                    color: isDocGuest ? "#ffffff" : "#475569",
+                    transition: "all 0.15s ease",
+                  }}
+                >
+                  Doctor
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={() => navigate("/login")}
@@ -167,8 +172,8 @@ export default function Layout() {
               >
                 <span>Sign Up</span>
               </button>
-            </div>
-          </div>
+      </div>
+      </div>
         </header>
 
         <main className={isDocGuest ? "doctor-web-main" : "patient-web-main"}>
@@ -177,7 +182,8 @@ export default function Layout() {
 
         {/* Floating AI Healthcare ChatBot on Public Patient Pages */}
         {!isDocGuest && <ChatBox />}
-      </div>
+
+              </div>
     );
   }
 
@@ -197,15 +203,15 @@ export default function Layout() {
               <div className="practo-brand-icon-box">
                 <BsHospital />
                 <span className="brand-glow-ring"></span>
-              </div>
+      </div>
               <div className="practo-brand-text">
                 <div className="practo-brand-title">
                   <span className="brand-main-practo">CareScribe</span>
                   <span className="brand-badge-super">+ CLINICAL</span>
-                </div>
+      </div>
                 <span className="brand-sub-practo">Modern Healthcare Portal</span>
-              </div>
-            </div>
+      </div>
+      </div>
 
             {/* 2. Center Pillar: Navigation Capsule */}
             <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
@@ -234,7 +240,7 @@ export default function Layout() {
                   <span>Health Records</span>
                 </NavLink>
               </nav>
-            </div>
+      </div>
 
             {/* 3. Right: Header User Controls */}
             <div className="practo-nav-actions">
@@ -246,21 +252,21 @@ export default function Layout() {
                 <div className="practo-user-avatar">
                   {user?.name?.[0]?.toUpperCase() || "P"}
                   <span className="user-online-dot"></span>
-                </div>
+      </div>
                 <div className="practo-user-meta">
                   <span className="practo-user-name">{user?.name || "Patient"}</span>
                   <span className="practo-user-badge">
                     
                   </span>
-                </div>
-              </div>
+      </div>
+      </div>
 
               <button className="doctor-logout-btn" onClick={logout} title="Log Out of Portal">
                 <FaSignOutAlt />
                 <span>Log out</span>
               </button>
-            </div>
-          </div>
+      </div>
+      </div>
         </header>
 
         {/* Main Viewport */}
@@ -276,12 +282,12 @@ export default function Layout() {
               <div className="practo-footer-brand">
                 <div className="practo-brand-icon-box" style={{ width: 34, height: 34, fontSize: 16 }}>
                   <BsHospital />
-                </div>
+      </div>
                 <div>
                   <strong style={{ fontSize: "16px", color: "#0f172a" }}>CareScribe</strong>
                   <span className="brand-badge-super" style={{ marginLeft: "6px", fontSize: "9px" }}>+ CLINICAL</span>
-                </div>
-              </div>
+      </div>
+      </div>
               <p className="footer-tagline">
                 Next-generation digital outpatient healthcare portal connecting patients with verified medical specialists, smart clinic visits, and real-time electronic health records.
               </p>
@@ -292,8 +298,8 @@ export default function Layout() {
                 <span className="footer-trust-chip">
                   <FaLock style={{ color: "#10b981" }} /> 256-Bit Encrypted Health Vault
                 </span>
-              </div>
-            </div>
+      </div>
+      </div>
 
             {/* Col 2: Unique Patient Navigation Links (Zero Duplicates!) */}
             <div className="practo-footer-col">
@@ -306,7 +312,7 @@ export default function Layout() {
                 <li><NavLink to="/patient-notes">Consultation Notes</NavLink></li>
                 <li><NavLink to="/patient-profile">My Health Profile</NavLink></li>
               </ul>
-            </div>
+      </div>
 
             {/* Col 3: Clinical Care Resources */}
             <div className="practo-footer-col">
@@ -318,7 +324,7 @@ export default function Layout() {
                 <li><span>Automated Visit Reminders</span></li>
                 <li><span>Google Calendar Sync</span></li>
               </ul>
-            </div>
+      </div>
 
             {/* Col 4: 24/7 Patient Helpdesk */}
             <div className="practo-footer-col">
@@ -326,13 +332,13 @@ export default function Layout() {
               <div className="footer-helpline-card">
                 <div className="helpline-card-badge">
                   <FaPhoneAlt /> Live Care Hotline
-                </div>
+      </div>
                 <div className="helpline-phone">1800-CARE-SCRIBE</div>
                 <div className="helpline-email">care@carescribe.com</div>
                 <div className="helpline-hours">Available 24/7 • Dedicated Support Desk</div>
-              </div>
-            </div>
-          </div>
+      </div>
+      </div>
+      </div>
 
           <div className="practo-footer-bottom">
             <div className="footer-bottom-inner">
@@ -340,9 +346,9 @@ export default function Layout() {
               <div className="footer-system-status">
                 <span className="system-status-dot"></span>
                 <span>System Operational • All Clinical Services Live</span>
-              </div>
-            </div>
-          </div>
+      </div>
+      </div>
+      </div>
         </footer>
 
         {/* Floating AI Healthcare ChatBot */}
@@ -365,15 +371,15 @@ export default function Layout() {
               <div className="doctor-brand-icon-box">
                 <BsHospital />
                 <span className="brand-glow-ring"></span>
-              </div>
+      </div>
               <div className="doctor-brand-text">
                 <div className="doctor-brand-title">
                   <span className="brand-main-practo">CareScribe</span>
                   <span className="brand-badge-doc">DOCTOR</span>
-                </div>
+      </div>
                 <span className="brand-sub-practo">Clinical OPD &amp; Practice Management</span>
-              </div>
-            </div>
+      </div>
+      </div>
 
             {/* Doctor Navigation Menu */}
             <nav className="doctor-nav-menu">
@@ -414,21 +420,21 @@ export default function Layout() {
                 <div className="doctor-user-avatar">
                   {user?.name?.[0]?.toUpperCase() || "D"}
                   <span className="user-online-dot"></span>
-                </div>
+      </div>
                 <div className="doctor-user-meta">
                   <span className="doctor-user-name">Dr. {user?.name || "Doctor"}</span>
                   <span className="doctor-user-badge">
                     
                   </span>
-                </div>
-              </div>
+      </div>
+      </div>
 
               <button className="doctor-logout-btn" onClick={logout} title="Log Out of Portal">
                 <FaSignOutAlt />
                 <span>Log out</span>
               </button>
-            </div>
-          </div>
+      </div>
+      </div>
         </header>
 
         {/* Main Viewport for Doctor */}
@@ -444,12 +450,12 @@ export default function Layout() {
               <div className="doctor-footer-brand">
                 <div className="doctor-brand-icon-box" style={{ width: 34, height: 34, fontSize: 16 }}>
                   <BsHospital />
-                </div>
+      </div>
                 <div>
                   <strong style={{ fontSize: "16px", color: "#0f172a" }}>CareScribe</strong>
                   <span className="brand-badge-super" style={{ marginLeft: "6px", fontSize: "9px" }}>DOCTOR</span>
-                </div>
-              </div>
+      </div>
+      </div>
               <p className="footer-tagline">
                 Clinical practice portal empowering attending physicians with smart OPD scheduling, AI consultation transcription, and electronic health records.
               </p>
@@ -460,8 +466,8 @@ export default function Layout() {
                 <span className="footer-trust-chip">
                   <FaLock style={{ color: "#10b981" }} /> 256-Bit Encrypted EHR Vault
                 </span>
-              </div>
-            </div>
+      </div>
+      </div>
 
             {/* Col 2: Unique Doctor Workspace Links (Zero Duplicates!) */}
             <div className="doctor-footer-col">
@@ -472,7 +478,7 @@ export default function Layout() {
                 <li><NavLink to="/patients-details">Patient EHR Directory</NavLink></li>
                 <li><NavLink to="/doctor-profile">My Doctor Profile &amp; OPD</NavLink></li>
               </ul>
-            </div>
+      </div>
 
             {/* Col 3: Clinical Operations Standards */}
             <div className="doctor-footer-col">
@@ -484,7 +490,7 @@ export default function Layout() {
                 <li><span>Automated Follow-up Alerts</span></li>
                 <li><span>Clinical Tele-consultation</span></li>
               </ul>
-            </div>
+      </div>
 
             {/* Col 4: Physician Support Desk */}
             <div className="doctor-footer-col">
@@ -492,13 +498,13 @@ export default function Layout() {
               <div className="footer-helpline-card">
                 <div className="helpline-card-badge">
                   <FaPhoneAlt /> Priority Doctor Line
-                </div>
+      </div>
                 <div className="helpline-phone">1800-CARE-SCRIBE</div>
                 <div className="helpline-email">doctorsupport@carescribe.com</div>
                 <div className="helpline-hours">Dedicated Clinical IT Desk • 24/7</div>
-              </div>
-            </div>
-          </div>
+      </div>
+      </div>
+      </div>
 
           <div className="doctor-footer-bottom">
             <div className="footer-bottom-inner">
@@ -506,9 +512,9 @@ export default function Layout() {
               <div className="footer-system-status">
                 <span className="system-status-dot"></span>
                 <span>Doctor Portal Online • Encrypted Clinical Vault</span>
-              </div>
-            </div>
-          </div>
+      </div>
+      </div>
+      </div>
         </footer>
       </div>
     );
@@ -526,12 +532,12 @@ export default function Layout() {
         <div className="sidebar-brand" onClick={() => navigate("/dashboard")}>
           <div className="brand-icon-box">
             <BsHospital />
-          </div>
+      </div>
           <div className="brand-name-box">
             <span className="brand-company">CareScribe</span>
             <span className="brand-dept">Clinical Portal</span>
-          </div>
-        </div>
+      </div>
+      </div>
 
         {/* Sidebar Navigation */}
         <nav className="sidebar-nav">
@@ -608,13 +614,13 @@ export default function Layout() {
           <div className="user-profile-summary">
             <div className="user-avatar-initial">
               {user?.name?.[0]?.toUpperCase() || "U"}
-            </div>
+      </div>
             <div className="user-profile-meta">
               <span className="user-profile-name">{user?.name || "User"}</span>
               <span className="user-profile-role">{user?.role}</span>
-            </div>
-          </div>
-        </div>
+      </div>
+      </div>
+      </div>
       </aside>
 
       {/* ── RIGHT VIEWPORT ── */}
@@ -627,14 +633,14 @@ export default function Layout() {
               <span className="pulse-dot"></span>
               <span>HMS Operational • Clinical Services</span>
             </span>
-          </div>
+      </div>
 
           <div className="topbar-actions">
             <button className="topbar-logout-btn" onClick={logout}>
               <FaSignOutAlt />
               <span>Log out</span>
             </button>
-          </div>
+      </div>
         </header>
 
         {/* Main Content Area */}

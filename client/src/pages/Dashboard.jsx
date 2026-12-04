@@ -74,6 +74,7 @@ export default function Dashboard() {
 
   const role = user?.role || guestPortal;
   const [patientSearch, setPatientSearch] = useState("");
+  const [activeDoctorTourTab, setActiveDoctorTourTab] = useState("opd");
 
   const [metrics, setMetrics] = useState({
     patients: 0,
@@ -929,6 +930,181 @@ export default function Dashboard() {
   // 2. DOCTOR VIEW: PRACTO PRO & NEXOPD HEALTHCARE WEBSITE HOME
   // ─────────────────────────────────────────────────────────────
   if (role === "doctor") {
+    if (!user) {
+      const tourTabs = [
+        {
+          id: "opd",
+          label: "OPD & Slot Scheduling",
+          eyebrow: "Smart Calendar & Reminders",
+          title: "Streamline OPD Scheduling with Zero Slot Conflicts",
+          description:
+            "View your daily and weekly consultations at a glance, prevent overlapping bookings, and keep patients informed with automated reminders.",
+          image: "/images/doctor-preview/opd-scheduling.jpg",
+          bullets: [
+            "Interactive daily & monthly OPD schedule calendar",
+            "Conflict-free slot booking & instant rescheduling",
+            "Automated appointment reminders for doctors & patients",
+          ],
+        },
+        {
+          id: "scribe",
+          label: "AI Voice-to-SOAP Scribe",
+          eyebrow: "10-Second Clinical Documentation",
+          title: "Turn Consultation Audio into Structured SOAP Notes",
+          description:
+            "Record patient visits naturally and let CareScribe structure Doctor/Patient dialogue, SOAP assessments, OPD prescriptions, and medical certificates.",
+          image: "/images/doctor-preview/ai-soap-scribe.jpg",
+          bullets: [
+            "Voice-to-text transcription with automatic speaker dialogue formatting",
+            "One-click SOAP, OPD Rx, Referral, and Certificate templates",
+            "Review, edit, and sign off to sync directly to patient EHR",
+          ],
+        },
+        {
+          id: "ehr",
+          label: "Patient EHR & AI Co-pilot",
+          eyebrow: "Encrypted Records & Clinical Insights",
+          title: "Complete Patient History & AI Co-pilot in One View",
+          description:
+            "Review AES-256 encrypted medical records, query the AI Clinical Co-pilot for quick case summaries, and export clean PDF reports.",
+          image: "/images/doctor-preview/patient-ehr-copilot.jpg",
+          bullets: [
+            "Encrypted medical records, vitals, and visit timeline",
+            "Context-aware AI Clinical Co-pilot for faster case review",
+            "1-click professional PDF medical report export",
+          ],
+        },
+      ];
+
+      const currentTour = tourTabs.find((t) => t.id === activeDoctorTourTab) || tourTabs[0];
+
+      return (
+        <div className="doctor-website-home">
+          {/* ── 1. GUEST DOCTOR HERO WITH PRODUCT MOCKUP IMAGE ── */}
+          <section className="doc-guest-hero">
+            <div className="doc-guest-hero-inner">
+              <div className="doc-guest-hero-left">
+                <div className="hero-eyebrow-pill">
+                  <span className="hero-sparkle-dot"></span>
+                  <span>CareScribe Doctor • Clinical AI Workspace</span>
+                </div>
+
+                <h1 className="doc-guest-hero-title">
+                  AI-Powered OPD, <span>SOAP Notes</span> &amp; Patient EHR
+                </h1>
+
+                <p className="doc-guest-hero-sub">
+                  Spend more time with patients and less time typing. Manage appointments, generate structured SOAP notes from voice in seconds, and access encrypted EHR records in one unified clinic portal.
+                </p>
+
+                <div className="doc-guest-cta-row">
+                  <button
+                    type="button"
+                    className="doc-guest-btn-primary"
+                    onClick={() => navigate("/login")}
+                  >
+                    Doctor Sign In
+                  </button>
+                  <button
+                    type="button"
+                    className="doc-guest-btn-secondary"
+                    onClick={() => navigate("/register")}
+                  >
+                    Register Your Clinic
+                  </button>
+                </div>
+
+                <div className="doc-guest-trust-row">
+                  <span><BsShieldCheck /> AES-256 Encrypted EHR</span>
+                  <span><BsCheckCircleFill /> Automated OPD Reminders</span>
+                </div>
+              </div>
+
+              <div className="doc-guest-hero-right">
+                <div className="doc-guest-mockup-wrap">
+                  <img
+                    src="/images/doctor-preview/hero-dashboard.jpg"
+                    alt="CareScribe Doctor Dashboard Preview"
+                    className="doc-guest-mockup-img"
+                  />
+                  <div className="doc-guest-floating-badge badge-top-left">
+                    <BsShieldLock />
+                    <span>HIPAA Encrypted</span>
+                  </div>
+                  <div className="doc-guest-floating-badge badge-bottom-right">
+                    <FaBolt />
+                    <span>10-sec SOAP Notes</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* ── 2. INTERACTIVE 3-TAB VISUAL TOUR ── */}
+          <section id="doctor-feature-tour" className="doc-tour-section">
+            <div className="doc-tour-container">
+              <div className="doc-tour-header">
+                <span className="doc-preview-eyebrow">Interactive Product Tour</span>
+                <h2 className="doc-tour-heading">See CareScribe in Action</h2>
+                <p className="doc-tour-subheading">
+                  Explore how CareScribe powers every step of your clinical workflow before signing in.
+                </p>
+              </div>
+
+              <div className="doc-tour-tabs" role="tablist" aria-label="Doctor Portal Features">
+                {tourTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeDoctorTourTab === tab.id}
+                    className={`doc-tour-tab-btn ${activeDoctorTourTab === tab.id ? "active" : ""}`}
+                    onClick={() => setActiveDoctorTourTab(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="doc-tour-card">
+                <div className="doc-tour-image-col">
+                  <img
+                    src={currentTour.image}
+                    alt={currentTour.label}
+                    className="doc-tour-preview-img"
+                  />
+                </div>
+                <div className="doc-tour-info-col">
+                  <span className="doc-preview-eyebrow">{currentTour.eyebrow}</span>
+                  <h3 className="doc-tour-card-title">{currentTour.title}</h3>
+                  <p className="doc-tour-card-desc">{currentTour.description}</p>
+
+                  <ul className="doc-preview-bullets">
+                    {currentTour.bullets.map((b, i) => (
+                      <li key={i}>
+                        <BsCheckCircleFill className="doc-preview-check" />
+                        <span>{b}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div style={{ marginTop: "20px" }}>
+                    <button
+                      type="button"
+                      className="doc-guest-btn-primary"
+                      onClick={() => navigate("/login")}
+                    >
+                      Login as Doctor to Access
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      );
+    }
+
     const handleDoctorSearch = (e) => {
       e?.preventDefault();
       if (patientSearch.trim()) {
