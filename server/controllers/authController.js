@@ -39,6 +39,13 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: passwordError });
     }
 
+    const phoneToCheck = normalizedRole === "doctor" ? (mobile || contact) : contact;
+    if (phoneToCheck !== undefined && phoneToCheck !== null && String(phoneToCheck).trim() !== "") {
+      if (!/^\d{10}$/.test(String(phoneToCheck).trim())) {
+        return res.status(400).json({ error: "Phone number must be exactly 10 digits." });
+      }
+    }
+
     const normalizedRole = typeof role === "string" ? role.trim().toLowerCase() : "";
 
     // Block admin registration through public endpoint

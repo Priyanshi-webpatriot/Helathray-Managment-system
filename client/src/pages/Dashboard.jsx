@@ -141,6 +141,10 @@ export default function Dashboard() {
 
   const handleSaveProfile = async (e) => {
     e?.preventDefault();
+    if (!/^\d{10}$/.test(String(profileForm.contact || "").trim())) {
+      toast.warning("Contact number must be exactly 10 digits.");
+      return;
+    }
     try {
       setProfileSaving(true);
       const res = await API.put(

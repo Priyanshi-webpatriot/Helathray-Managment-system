@@ -55,7 +55,11 @@ export default function Doctors() {
     if (!form.name) newErrors.name = "Name is required";
     if (!form.specialty) newErrors.specialty = "Specialty is required";
     if (!form.experience) newErrors.experience = "Experience is required";
-    if (!form.mobile) newErrors.mobile = "Mobile is required";
+    if (!form.mobile) {
+      newErrors.mobile = "Mobile is required";
+    } else if (!/^\d{10}$/.test(String(form.mobile).trim())) {
+      newErrors.mobile = "Mobile must be exactly 10 digits";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

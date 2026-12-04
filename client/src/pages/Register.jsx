@@ -39,6 +39,11 @@ export default function Register() {
         toast.warning("Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.");
         return;
       }
+      const phoneVal = form.role === "doctor" ? (form.mobile || form.contact) : form.contact;
+      if (phoneVal && phoneVal.trim() && !/^\d{10}$/.test(phoneVal.trim())) {
+        toast.warning("Phone number must be exactly 10 digits.");
+        return;
+      }
       setLoading(true);
       await API.post("/auth/register", form);
       toast.success("Registration successful. Please sign in.");

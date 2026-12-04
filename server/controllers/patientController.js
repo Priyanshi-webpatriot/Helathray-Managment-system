@@ -29,6 +29,10 @@ export const createPatient = async (req, res) => {
       return res.status(400).json({ error: "Invalid patient status" });
     }
 
+    if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
+      return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
+    }
+
     //Check if user already exists
      const existingUser = await prisma.user.findUnique({
       where: { email }
@@ -165,6 +169,10 @@ export const updatePatient = async (req, res) => {
      return res.status(400).json({ error: "Invalid patient ID or UUID" });
    }
    const { name, age,gender,contact, email, bloodGroup, status, medicalNotes } = req.body;
+
+   if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
+     return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
+   }
 
    //check if patient exist
     const existingPatient = await prisma.patient.findUnique({
@@ -330,6 +338,10 @@ export const updatePatientProfile = async (req, res) => {
       return res.status(401).json({ error: "Unauthorized. Valid user session required." });
     }
     const { name, age, gender, contact, bloodGroup, medicalNotes } = req.body;
+
+    if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
+      return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
+    }
 
     const existingPatient = await prisma.patient.findUnique({
       where: { userId },

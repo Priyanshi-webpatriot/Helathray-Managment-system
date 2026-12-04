@@ -71,6 +71,10 @@ export default function PatientProfile() {
 
   const handleSave = async (e) => {
     e?.preventDefault();
+    if (!/^\d{10}$/.test(String(form.contact || "").trim())) {
+      toast.warning("Contact number must be exactly 10 digits.");
+      return;
+    }
     try {
       setSaving(true);
       const res = await API.put(

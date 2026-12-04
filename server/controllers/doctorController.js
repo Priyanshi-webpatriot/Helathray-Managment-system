@@ -7,8 +7,15 @@ export const createDoctor = async (req, res) => {
   try {
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
 
+    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
+      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    }
+
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password required" });
+    }
+    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
+      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
     }
     const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -181,6 +188,10 @@ export const updateDoctor = async (req, res) => {
     const { id } = req.params;
     const numId = Number(id);
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
+
+    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
+      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    }
 
     // find doctor by uuid, id, OR userId
     let doctor = await prisma.doctor.findFirst({

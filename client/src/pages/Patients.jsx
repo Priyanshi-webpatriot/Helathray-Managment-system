@@ -68,7 +68,11 @@ export default function Patients() {
     if (!form.name) newErrors.name = "Name is required";
     if (!form.age) newErrors.age = "Age is required";
     if (!form.gender) newErrors.gender = "Gender is required";
-    if (!form.contact) newErrors.contact = "Contact is required";
+    if (!form.contact) {
+      newErrors.contact = "Contact is required";
+    } else if (!/^\d{10}$/.test(String(form.contact).trim())) {
+      newErrors.contact = "Contact must be exactly 10 digits";
+    }
     if (!form.bloodGroup) newErrors.bloodGroup = "Blood group is required";
     if (!form.status) newErrors.status = "Status is required";
 

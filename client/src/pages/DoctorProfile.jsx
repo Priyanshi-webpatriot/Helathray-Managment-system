@@ -106,6 +106,10 @@ export default function DoctorProfile() {
       toast.error("Doctor profile ID not found.");
       return;
     }
+    if (editForm.mobile && !/^\d{10}$/.test(String(editForm.mobile).trim())) {
+      toast.warning("Mobile number must be exactly 10 digits.");
+      return;
+    }
 
     try {
       setSaving(true);
