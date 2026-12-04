@@ -37,7 +37,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret123\",\n  \"role\": \"doctor\"\n}"
+              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\"\n}"
             },
             "url": "{{baseUrl}}/auth/register"
           }
@@ -65,9 +65,16 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret123\"\n}"
+              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\"\n}"
             },
             "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
           }
         },
         {
@@ -104,7 +111,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewSecret456\"\n}"
+              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewSecret@456\"\n}"
             },
             "url": "{{baseUrl}}/auth/reset-password"
           }
@@ -142,13 +149,13 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Aisha Khan\",\n  \"age\": 34,\n  \"gender\": \"Female\",\n  \"contact\": \"9876543210\",\n  \"bloodGroup\": \"B+\",\n  \"status\": \"ACTIVE\",\n  \"email\": \"aisha.new@gmail.com\",\n  \"password\": \"123456\"\n}"
+              "raw": "{\n  \"name\": \"Aisha Khan\",\n  \"age\": 34,\n  \"gender\": \"Female\",\n  \"contact\": \"9876543210\",\n  \"bloodGroup\": \"B+\",\n  \"status\": \"ACTIVE\",\n  \"email\": \"aisha.new@gmail.com\",\n  \"password\": \"Patient@123\"\n}"
             },
             "url": "{{baseUrl}}/patients"
           }
         },
         {
-          "name": "Update Patient (Admin / Doctor)",
+          "name": "Update Patient (Admin / Assigned Doctor)",
           "request": {
             "method": "PUT",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -207,6 +214,7 @@
             }
           ],
           "request": {
+            "auth": { "type": "noauth" },
             "method": "GET",
             "url": "{{baseUrl}}/doctors"
           }
@@ -225,7 +233,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Dr. Priya Mehta\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"8 Years\",\n  \"mobile\": \"9988776655\",\n  \"email\": \"priya@hospital.com\",\n  \"password\": \"Secret123\",\n  \"clinicName\": \"Heart Care Clinic\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"address\": \"MG Road\",\n  \"timing\": \"09:00 AM - 06:00 PM\"\n}"
+              "raw": "{\n  \"name\": \"Dr. Priya Mehta\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"8 Years\",\n  \"mobile\": \"9988776655\",\n  \"email\": \"priya@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"clinicName\": \"Heart Care Clinic\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"address\": \"MG Road\",\n  \"timing\": \"09:00 AM - 06:00 PM\"\n}"
             },
             "url": "{{baseUrl}}/doctors"
           }
@@ -277,13 +285,13 @@
           }
         },
         {
-          "name": "Create Appointment (Admin / Doctor)",
+          "name": "Create Appointment (Admin / Doctor Self Only)",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"date\": \"2026-12-05\",\n  \"time\": \"10:00\"\n}"
+              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"date\": \"2026-12-25\",\n  \"time\": \"10:00\"\n}"
             },
             "url": "{{baseUrl}}/appointments"
           }
@@ -295,7 +303,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"date\": \"2026-12-10\",\n  \"time\": \"15:30\"\n}"
+              "raw": "{\n  \"date\": \"2026-12-26\",\n  \"time\": \"15:30\"\n}"
             },
             "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule"
           }
@@ -315,8 +323,9 @@
         {
           "name": "Get Doctor Booked Slots",
           "request": {
+            "auth": { "type": "noauth" },
             "method": "GET",
-            "url": "{{baseUrl}}/patient-appointments/booked-slots?doctorId={{doctorId}}&date=2026-12-01"
+            "url": "{{baseUrl}}/patient-appointments/booked-slots?doctorId={{doctorId}}&date=2026-12-25"
           }
         },
         {
@@ -326,7 +335,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"doctorId\": 24,\n  \"date\": \"2026-12-02\",\n  \"time\": \"11:30\"\n}"
+              "raw": "{\n  \"doctorId\": 24,\n  \"date\": \"2026-12-25\",\n  \"time\": \"11:30\"\n}"
             },
             "url": "{{baseUrl}}/patient-appointments/book"
           }
@@ -391,7 +400,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"transcript\": \"Patient: Fever since 3 days.\",\n  \"soapNote\": \"S: Fever 3 days...\",\n  \"template\": \"SOAP\"\n}"
+              "raw": "{\n  \"patientId\": 28,\n  \"transcript\": \"Patient: Fever since 3 days.\",\n  \"soapNote\": \"S: Fever 3 days...\",\n  \"template\": \"SOAP\"\n}"
             },
             "url": "{{baseUrl}}/consultation-notes/save-draft"
           }

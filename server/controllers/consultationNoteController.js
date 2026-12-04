@@ -1051,7 +1051,6 @@ Write the requested clinical document. Return ONLY the valid JSON object.
     console.error("❌ [SOAP] SOAP generation error:", errorMsg);
     return res.status(500).json({
       error: "SOAP note generation failed",
-      detail: errorMsg,
     });
   }
 };
@@ -1068,9 +1067,28 @@ export const saveConsultationDraft = async (req, res) => {
 
     console.log(`[Save Draft] PatientId: ${patientId}, UserId: ${userId}`);
 
-    if (!patientId) {
-      console.warn("⚠️ [Save Draft] Missing patientId");
-      return res.status(400).json({ error: "Patient ID required" });
+    const numericPatientId = Number(patientId);
+    if (!Number.isInteger(numericPatientId) || numericPatientId <= 0) {
+      console.warn("⚠️ [Save Draft] Invalid or missing patientId");
+      return res.status(400).json({ error: "Valid patient ID is required" });
+    }
+
+    if (transcript !== undefined && transcript !== null && (typeof transcript !== "string" || transcript.length > 100000)) {
+      return res.status(400).json({ error: "Transcript must be a string within 100,000 characters" });
+    }
+
+    let serializedSoapNote = null;
+    if (soapNote !== undefined && soapNote !== null) {
+      if (typeof soapNote === "string") {
+        serializedSoapNote = soapNote;
+      } else if (typeof soapNote === "object" && !Array.isArray(soapNote)) {
+        serializedSoapNote = JSON.stringify(soapNote);
+      } else {
+        return res.status(400).json({ error: "soapNote must be a string or JSON object" });
+      }
+      if (serializedSoapNote.length > 100000) {
+        return res.status(400).json({ error: "soapNote exceeds maximum allowed size" });
+      }
     }
 
     let doctorId = null;
@@ -1084,10 +1102,10 @@ export const saveConsultationDraft = async (req, res) => {
 
     const note = await prisma.consultationNote.create({
       data: {
-        patientId: Number(patientId),
+        patientId: numericPatientId,
         doctorId,
-        transcript: encrypt(transcript),
-        soapNote: encrypt(soapNote),
+        transcript: transcript ? encrypt(transcript) : null,
+        soapNote: serializedSoapNote ? encrypt(serializedSoapNote) : null,
         status: "DRAFT",
       },
     });
@@ -1096,7 +1114,7 @@ export const saveConsultationDraft = async (req, res) => {
     return res.json({ note: decryptNote(note) });
   } catch (err) {
     console.error("❌ [Save Draft] Error:", err.message);
-    return res.status(500).json({ error: "Failed to save draft note", detail: err.message });
+    return res.status(500).json({ error: "Failed to save draft note" });
   }
 };
 
@@ -1175,7 +1193,7 @@ export const updateConsultationDraft = async (req, res) => {
     return res.json({ note: decryptNote(updated), message: "Draft updated successfully" });
   } catch (err) {
     console.error("❌ [Update Draft] Error:", err.message);
-    return res.status(500).json({ error: "Failed to update draft note", detail: err.message });
+    return res.status(500).json({ error: "Failed to update draft note" });
   }
 };
 
@@ -1362,7 +1380,7 @@ Rewrite this as a friendly, reassuring summary for the patient. Return plain tex
     });
   } catch (err) {
     console.error("❌ [Approve Note] Error:", err.message);
-    return res.status(500).json({ error: "Failed to approve note", detail: err.message });
+    return res.status(500).json({ error: "Failed to approve note" });
   }
 };
 

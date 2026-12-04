@@ -410,7 +410,26 @@ ${conversation || "No chat history"}
       return res.status(500).json({ error: "Invalid AI response format" });
     }
 
-    const report = JSON.parse(raw.substring(start, end + 1));
+    const parsedReport = JSON.parse(raw.substring(start, end + 1));
+    if (!parsedReport || typeof parsedReport !== "object" || Array.isArray(parsedReport)) {
+      return res.status(500).json({ error: "Invalid AI response structure" });
+    }
+
+    const asStr = (val, fallback = "") => (typeof val === "string" ? val : val != null ? String(val) : fallback);
+    const ALLOWED_RISKS = new Set(["LOW", "MEDIUM", "HIGH", "CRITICAL"]);
+    const rawRisk = asStr(parsedReport.risk_level, "MEDIUM").toUpperCase();
+    const report = {
+      symptoms: asStr(parsedReport.symptoms, "Not specified"),
+      diagnosis: asStr(parsedReport.diagnosis, "Clinical evaluation required"),
+      risk_level: ALLOWED_RISKS.has(rawRisk) ? rawRisk : "MEDIUM",
+      vitals: asStr(parsedReport.vitals, "Not recorded"),
+      prescription: asStr(parsedReport.prescription, "As advised by physician"),
+      red_flags: Array.isArray(parsedReport.red_flags)
+        ? parsedReport.red_flags.map((item) => asStr(item)).filter(Boolean).slice(0, 20)
+        : [],
+      recommendations: asStr(parsedReport.recommendations, "Follow up as scheduled"),
+      notes: asStr(parsedReport.notes, ""),
+    };
 
     // SAVE INTO DATABASE
     await prisma.medicalRecord.create({

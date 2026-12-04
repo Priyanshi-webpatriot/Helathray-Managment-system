@@ -13,8 +13,20 @@ export const createPatient = async (req, res) => {
     const { name, age, gender, contact, email, password, bloodGroup, status, medicalNotes } = req.body;
 
     //required filed
-        if (!email || !password) {
+    if (!email || !password) {
       return res.status(400).json({ error: "Email and password are required" });
+    }
+
+    if (typeof password !== "string" || password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password) || !/[^A-Za-z0-9]/.test(password)) {
+      return res.status(400).json({
+        error: "Password must be at least 8 characters long and include uppercase, lowercase, a number, and a special character.",
+      });
+    }
+
+    const ALLOWED_STATUSES = ["ACTIVE", "CRITICAL", "DISCHARGED"];
+    const normalizedStatus = status ? String(status).trim().toUpperCase() : undefined;
+    if (normalizedStatus && !ALLOWED_STATUSES.includes(normalizedStatus)) {
+      return res.status(400).json({ error: "Invalid patient status" });
     }
 
     //Check if user already exists
@@ -48,7 +60,7 @@ export const createPatient = async (req, res) => {
         gender,
         contact,
         bloodGroup: bloodGroup || null,
-        status: status ? status.toUpperCase() : undefined,
+        status: normalizedStatus,
         userId: user.id,
         medicalNotes: medicalNotes ? encrypt(medicalNotes) : null,
       },

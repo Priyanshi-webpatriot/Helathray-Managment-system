@@ -1,5 +1,6 @@
 import express from "express";
 import { createRateLimiter } from "../middleware/rateLimiter.js";
+import { verifyToken } from "../middleware/roleMiddleware.js";
 
 import {
   registerUser,
@@ -7,6 +8,7 @@ import {
   forgotPassword,
   verifyResetOtp,
   resetPassword,
+  getCurrentUser,
 } from "../controllers/authController.js";
 
 const router = express.Router();
@@ -49,6 +51,9 @@ router.post("/register", authLimiter, validateEmailField, registerUser);
 
 // Login
 router.post("/login", authLimiter, validateEmailField, loginUser);
+
+// Current authenticated user from verified JWT
+router.get("/me", verifyToken, getCurrentUser);
 
 // Forgot & Reset Password
 router.post("/forgot-password", otpLimiter, validateEmailField, forgotPassword);

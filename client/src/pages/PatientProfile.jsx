@@ -36,9 +36,7 @@ export default function PatientProfile() {
     try {
       if (!user?.id) return;
 
-      const resProfile = await API.get("/patients/profile", {
-        headers: { userid: user.id, role: user.role },
-      });
+      const resProfile = await API.get("/patients/profile");
       setPatient(resProfile.data);
       setForm({
         name: resProfile.data.name || "",
@@ -51,18 +49,14 @@ export default function PatientProfile() {
       });
 
       try {
-        const resAppts = await API.get("/patient-appointments/my", {
-          headers: { userid: user.id, role: user.role },
-        });
+        const resAppts = await API.get("/patient-appointments/my");
         if (Array.isArray(resAppts.data)) setAppointments(resAppts.data);
       } catch (err) {
         console.warn("Could not fetch patient appointments:", err);
       }
 
       try {
-        const resNotes = await API.get("/consultation-notes/my-notes", {
-          headers: { userid: user.id, role: user.role },
-        });
+        const resNotes = await API.get("/consultation-notes/my-notes");
         if (Array.isArray(resNotes.data)) setConsultationNotes(resNotes.data);
       } catch (err) {
         console.warn("Could not fetch consultation notes:", err);
@@ -88,8 +82,7 @@ export default function PatientProfile() {
           contact: form.contact.trim(),
           bloodGroup: form.bloodGroup || null,
           medicalNotes: form.medicalNotes.trim() || null
-        },
-        { headers: { role: user.role, userid: user.id } }
+        }
       );
 
       setPatient(res.data);

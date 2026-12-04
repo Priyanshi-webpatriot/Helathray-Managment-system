@@ -11,17 +11,23 @@ export const getDoctorBookedSlots = async (req, res) => {
       return res.json({ bookedSlots: [] });
     }
 
-    const dayStart = new Date(date);
+    const numericDoctorId = Number(doctorId);
+    const parsedDate = new Date(date);
+    if (!Number.isInteger(numericDoctorId) || numericDoctorId <= 0 || Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ error: "Invalid doctorId or date", bookedSlots: [] });
+    }
+
+    const dayStart = new Date(parsedDate);
     dayStart.setUTCHours(0, 0, 0, 0);
-    const dayEnd = new Date(date);
+    const dayEnd = new Date(parsedDate);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
     const appointments = await prisma.appointment.findMany({
       where: {
-        doctorId: Number(doctorId),
+        doctorId: numericDoctorId,
         status: { not: "CANCELLED" },
         OR: [
-          { date: new Date(date) },
+          { date: parsedDate },
           {
             date: {
               gte: dayStart,
@@ -47,7 +53,7 @@ export const getDoctorBookedSlots = async (req, res) => {
 
     res.json({ bookedSlots: Array.from(bookedSet) });
   } catch (error) {
-    console.error("Error fetching doctor booked slots:", error);
+    console.error("Error fetching doctor booked slots:", error?.message || "Unknown error");
     res.status(500).json({ error: "Failed to fetch booked slots", bookedSlots: [] });
   }
 };
@@ -56,6 +62,17 @@ export const getDoctorBookedSlots = async (req, res) => {
 export const bookAppointmentByPatient = async (req, res) => {
   try {
     const { doctorId, date, time } = req.body;
+
+    const numericDoctorId = Number(doctorId);
+    if (!Number.isInteger(numericDoctorId) || numericDoctorId <= 0) {
+      return res.status(400).json({ error: "Valid doctorId is required" });
+    }
+    if (typeof date !== "string" || Number.isNaN(new Date(date).getTime())) {
+      return res.status(400).json({ error: "Valid appointment date is required" });
+    }
+    if (typeof time !== "string" || !time.trim() || time.length > 30) {
+      return res.status(400).json({ error: "Valid appointment time is required" });
+    }
 
     // Validate that appointment date/time is not in the past
     const check = validateAppointmentDateTime(date, time);
@@ -186,7 +203,7 @@ export const bookAppointmentByPatient = async (req, res) => {
     processReminders().catch((e) => console.error("Immediate reminder trigger error:", e.message));
 
   } catch (error) {
-    console.log(error);
+    console.error("Book appointment error:", error?.message || "Unknown error");
     res.status(500).json({ error: "Failed to book appointment" });
   }
 };
@@ -231,7 +248,7 @@ export const getPatientAppointments = async (req, res) => {
     });
     res.json(appointments);
   } catch (error) {
-    console.log(error);
+    console.error("Fetch patient appointments error:", error?.message || "Unknown error");
     res.status(500).json({ error: "Failed to fetch patient appointments" });
   }
 }

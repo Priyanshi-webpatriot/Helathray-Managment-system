@@ -31,8 +31,40 @@ import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+  const [user, setUser] = useState(() => {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+    try {
+      return JSON.parse(localStorage.getItem("user") || "null");
+    } catch {
+      return null;
+    }
+  });
   const [guestPortal, setGuestPortal] = useState(() => localStorage.getItem("guestPortal") || "patient");
+
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      setUser(null);
+      return;
+    }
+    let cancelled = false;
+    API.get("/auth/me")
+      .then((res) => {
+        if (!cancelled && res.data?.role) {
+          setUser(res.data);
+          localStorage.setItem("user", JSON.stringify(res.data));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setUser(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const syncPortal = () => setGuestPortal(localStorage.getItem("guestPortal") || "patient");

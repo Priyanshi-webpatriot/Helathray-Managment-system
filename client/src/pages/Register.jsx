@@ -28,6 +28,17 @@ export default function Register() {
         toast.warning("Please fill in all required primary fields");
         return;
       }
+      const pwd = form.password;
+      if (
+        pwd.length < 8 ||
+        !/[A-Z]/.test(pwd) ||
+        !/[a-z]/.test(pwd) ||
+        !/[0-9]/.test(pwd) ||
+        !/[^A-Za-z0-9]/.test(pwd)
+      ) {
+        toast.warning("Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.");
+        return;
+      }
       setLoading(true);
       await API.post("/auth/register", form);
       toast.success("Registration successful. Please sign in.");
