@@ -1,0 +1,392 @@
+import { useEffect, useState, useMemo } from "react";
+import { Link } from "react-router-dom";
+import API from "../api";
+import "../styles/appointment.css";
+import { BsCalendar2Check, BsCalendarCheck, BsClock, BsInbox } from "react-icons/bs";
+import { FaChevronLeft, FaChevronRight, FaTimes, FaUserMd } from "react-icons/fa";
+import { toast } from "react-toastify";
+import {
+  generateDoctorSlots,
+  isSlotPastForToday,
+  formatTimeTo12Hour,
+  formatDateToDDMMYYYY,
+  getTodayDateStr,
+} from "../utils/slotHelper";
+
+export default function PatientAppointments() {
+  const [appointments, setAppointments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("ALL");
+  const [page, setPage] = useState(1);
+  const limit = 5;
+
+  const [rescheduleAppt, setRescheduleAppt] = useState(null);
+  const [rescheduleDate, setRescheduleDate] = useState("");
+  const [rescheduleTime, setRescheduleTime] = useState("");
+  const [rescheduleBookedSlots, setRescheduleBookedSlots] = useState([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [actionLoading, setActionLoading] = useState(false);
+
+  const fetchMyAppointments = async () => {
+    try {
+      const res = await API.get("/patient-appointments/my");
+      setAppointments(Array.isArray(res.data) ? res.data : []);
+    } catch (error) {
+      console.error("Failed to fetch appointments:", error);
+      toast.error("Failed to load your appointments");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchMyAppointments();
+  }, []);
+
+  useEffect(() => {
+    if (!rescheduleAppt?.doctorId || !rescheduleDate) {
+      setRescheduleBookedSlots([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingSlots(true);
+    API.get(`/patient-appointments/booked-slots?doctorId=${rescheduleAppt.doctorId}&date=${rescheduleDate}`)
+      .then((res) => {
+        if (!cancelled) setRescheduleBookedSlots(res.data?.bookedSlots || []);
+      })
+      .catch(() => {
+        if (!cancelled) setRescheduleBookedSlots([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingSlots(false);
+      });
+    return () => { cancelled = true; };
+  }, [rescheduleAppt, rescheduleDate]);
+
+  const handleCancel = async (appt) => {
+    try {
+      setActionLoading(true);
+      await API.patch(`/appointments/${appt.uuid || appt.id}/cancel`);
+      toast.success("Appointment cancelled successfully!");
+      fetchMyAppointments();
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Failed to cancel appointment");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const openReschedule = (appt) => {
+    const isoDate = appt.date ? new Date(appt.date).toISOString().split("T")[0] : getTodayDateStr();
+    setRescheduleAppt(appt);
+    setRescheduleDate(isoDate >= getTodayDateStr() ? isoDate : getTodayDateStr());
+    setRescheduleTime("");
+  };
+
+  const handleRescheduleSubmit = async () => {
+    if (!rescheduleAppt) return;
+    if (!rescheduleDate || rescheduleDate < getTodayDateStr()) {
+      toast.warning("Please select today or a future date");
+      return;
+    }
+    if (!rescheduleTime || isSlotPastForToday(rescheduleDate, rescheduleTime)) {
+      toast.warning("Please select a valid future time slot");
+      return;
+    }
+    try {
+      setActionLoading(true);
+      await API.put(`/appointments/${rescheduleAppt.uuid || rescheduleAppt.id}/reschedule`, {
+        date: rescheduleDate,
+        time: rescheduleTime,
+      });
+      toast.success("Appointment rescheduled successfully!");
+      setRescheduleAppt(null);
+      fetchMyAppointments();
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Failed to reschedule appointment");
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const filteredAppointments = useMemo(() => {
+    if (filter === "ALL") return appointments;
+    return appointments.filter((a) => (a.status || "SCHEDULED").toUpperCase() === filter);
+  }, [appointments, filter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / limit));
+  const paginatedAppointments = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    return filteredAppointments.slice(start, start + limit);
+  }, [filteredAppointments, page, totalPages]);
+
+  const rescheduleSlots = rescheduleAppt?.doctor?.timing
+    ? generateDoctorSlots(rescheduleAppt.doctor.timing)
+    : generateDoctorSlots();
+
+  return (
+    <div className="appt-page" style={{ maxWidth: 1120, margin: "0 auto", paddingTop: 28 }}>
+      <div className="appt-page-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
+        <div className="appt-header-left">
+          <div className="appt-header-icon">
+            <BsCalendar2Check />
+          </div>
+          <div>
+            <h1 className="appt-page-title">My Appointments</h1>
+            <p className="appt-page-subtitle">View, reschedule, or cancel your scheduled doctor visits</p>
+          </div>
+        </div>
+
+        <Link to="/patient-doctors" className="appt-book-btn" style={{ textDecoration: "none" }}>
+          <FaUserMd />
+          <span>Book New Appointment</span>
+        </Link>
+      </div>
+
+      {/* Filter Pills */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
+        {[
+          { key: "ALL", label: "All" },
+          { key: "SCHEDULED", label: "Scheduled" },
+          { key: "RESCHEDULED", label: "Rescheduled" },
+          { key: "CANCELLED", label: "Cancelled" },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            className="appt-page-btn"
+            style={{
+              background: filter === tab.key ? "#0284c7" : "#ffffff",
+              color: filter === tab.key ? "#ffffff" : "#475569",
+              borderColor: filter === tab.key ? "#0284c7" : "#e2e8f0",
+            }}
+            onClick={() => {
+              setFilter(tab.key);
+              setPage(1);
+            }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="appt-list-card">
+        <div className="appt-list-header">
+          <h3 className="appt-list-title">
+            <BsCalendar2Check />
+            Appointment History
+          </h3>
+          <span className="appt-list-count">{filteredAppointments.length} total</span>
+        </div>
+
+        {loading ? (
+          <div className="appt-empty">
+            <p className="appt-empty-desc">Loading your appointments...</p>
+          </div>
+        ) : filteredAppointments.length === 0 ? (
+          <div className="appt-empty">
+            <BsInbox className="appt-empty-icon" />
+            <h4 className="appt-empty-title">No appointments found</h4>
+            <p className="appt-empty-desc">Book a consultation with any verified specialist.</p>
+          </div>
+        ) : (
+          <div className="appt-table-wrap">
+            <table className="appt-table">
+              <thead>
+                <tr>
+                  <th>Doctor</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedAppointments.map((a) => {
+                  const st = (a.status || "SCHEDULED").toUpperCase();
+                  const statusClass =
+                    st === "CANCELLED"
+                      ? "appt-status-badge cancelled"
+                      : st === "RESCHEDULED"
+                      ? "appt-status-badge rescheduled"
+                      : "appt-status-badge";
+                  const label =
+                    st === "CANCELLED" ? "Cancelled" : st === "RESCHEDULED" ? "Rescheduled" : "Scheduled";
+                  return (
+                    <tr key={a.id}>
+                      <td>
+                        <div className="appt-doctor-row">
+                          <div className="appt-doctor-avatar">
+                            {a.doctor?.name?.[0]?.toUpperCase() || "D"}
+                          </div>
+                          <div>
+                            <div className="appt-cell-primary">Dr. {a.doctor?.name || "Doctor"}</div>
+                            {a.doctor?.specialty && (
+                              <span className="appt-spec-chip">{a.doctor.specialty}</span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="appt-date-cell">
+                          <BsCalendarCheck />
+                          {formatDateToDDMMYYYY(a.date)}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="appt-date-cell">
+                          <BsClock />
+                          {formatTimeTo12Hour(a.time) || "—"}
+                        </div>
+                      </td>
+                      <td>
+                        <span className={statusClass}>
+                          <span className="appt-status-dot" />
+                          {label}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="appt-actions-cell">
+                          <button
+                            type="button"
+                            className="appt-action-btn reschedule"
+                            disabled={actionLoading || st === "CANCELLED"}
+                            onClick={() => openReschedule(a)}
+                          >
+                            Reschedule
+                          </button>
+                          <button
+                            type="button"
+                            className="appt-action-btn cancel"
+                            disabled={actionLoading || st === "CANCELLED"}
+                            onClick={() => handleCancel(a)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Pagination */}
+        <div className="appt-pagination">
+          <button
+            type="button"
+            className="appt-page-btn"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+          >
+            <FaChevronLeft /> Prev
+          </button>
+
+          <span className="appt-page-info">
+            Page {Math.min(page, totalPages)} of {totalPages}
+          </span>
+
+          <button
+            type="button"
+            className="appt-page-btn"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+          >
+            Next <FaChevronRight />
+          </button>
+        </div>
+      </div>
+
+      {/* ── RESCHEDULE MODAL ── */}
+      {rescheduleAppt && (
+        <div className="appt-modal-backdrop" onClick={() => !actionLoading && setRescheduleAppt(null)}>
+          <div className="appt-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="appt-modal-header">
+              <div>
+                <h3 className="appt-modal-title">Reschedule Appointment</h3>
+                <p className="appt-modal-sub">
+                  Dr. {rescheduleAppt.doctor?.name} ({rescheduleAppt.doctor?.specialty})
+                </p>
+              </div>
+              <button
+                type="button"
+                className="appt-modal-close"
+                onClick={() => setRescheduleAppt(null)}
+                disabled={actionLoading}
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="appt-modal-body">
+              <div className="appt-field">
+                <label className="appt-label">New Date</label>
+                <input
+                  type="date"
+                  className="appt-input"
+                  min={getTodayDateStr()}
+                  value={rescheduleDate}
+                  onChange={(e) => {
+                    setRescheduleDate(e.target.value);
+                    setRescheduleTime("");
+                  }}
+                />
+              </div>
+
+              <div className="appt-field" style={{ marginTop: 14 }}>
+                <label className="appt-label">New Time Slot</label>
+                {loadingSlots ? (
+                  <p className="appt-cell-muted">Loading available slots...</p>
+                ) : (
+                  <div className="appt-modal-slots">
+                    {rescheduleSlots.map((slot) => {
+                      const isBooked =
+                        rescheduleBookedSlots.includes(slot.value) ||
+                        rescheduleBookedSlots.includes(slot.label);
+                      const isPast = isSlotPastForToday(rescheduleDate, slot.value);
+                      const disabled = isBooked || isPast;
+                      return (
+                        <button
+                          key={slot.value}
+                          type="button"
+                          disabled={disabled}
+                          className={`appt-slot-chip ${rescheduleTime === slot.value ? "selected" : ""}`}
+                          onClick={() => setRescheduleTime(slot.value)}
+                        >
+                          {slot.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="appt-modal-footer">
+              <button
+                type="button"
+                className="appt-page-btn"
+                onClick={() => setRescheduleAppt(null)}
+                disabled={actionLoading}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="appt-book-btn"
+                disabled={actionLoading || !rescheduleDate || !rescheduleTime}
+                onClick={handleRescheduleSubmit}
+              >
+                {actionLoading ? "Saving..." : "Confirm Reschedule"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+

@@ -14,6 +14,7 @@ generator client {
 
 model User {
   id       Int      @id @default(autoincrement())
+  uuid     String?  @unique @default(uuid())
   name     String
   email    String   @unique
   password String
@@ -30,6 +31,7 @@ enum PatientStatus {
 
 model Patient {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   age        Int
   gender     String
@@ -50,10 +52,18 @@ model Patient {
 
 model Doctor {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   specialty  String
   experience String?
   mobile     String?
+  clinicName String?
+  city       String?
+  state      String?
+  address    String?
+  timing     String?
+  rating     Float?  @default(4.8)
+  image      String?
 
   userId            Int?          @unique
   user              User?         @relation(fields: [userId], references: [id])
@@ -64,11 +74,16 @@ model Doctor {
 
 model Appointment {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int
   date      DateTime
 
   time      String?
+  status    String   @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
+
+  patientReminderSent Boolean @default(false)
+  doctorReminderSent  Boolean @default(false)
 
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
@@ -104,6 +119,7 @@ model DoctorChat {
 
 model MedicalRecord {
   id        Int @id @default(autoincrement())
+  uuid      String? @unique @default(uuid())
   patientId Int
 
   symptoms        String? @db.Text
@@ -120,17 +136,9 @@ model MedicalRecord {
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 }
 
-model MedicalReport {
-  id        Int    @id @default(autoincrement())
-  patientId Int
-  doctorId  Int?
-  report    String @db.Text
-
-  createdAt DateTime @default(now())
-}
-
 model ConsultationNote {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int?
 
@@ -149,6 +157,7 @@ model ConsultationNote {
 
 model Reminder {
   id Int @id @default(autoincrement())
+  uuid String? @unique @default(uuid())
 
   appointmentId Int
   appointment   Appointment @relation(fields: [appointmentId], references: [id])
@@ -162,4 +171,28 @@ model Reminder {
   sent Boolean @default(false)
 
   createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  userRole   String?
+  userName   String?
+  action     String   // e.g. "VIEW_CONSULTATION", "APPROVE_NOTE", "PRINT_NOTE", "COPY_NOTE", "DELETE_NOTE"
+  resource   String   // e.g. "ConsultationNote", "Patient", "Appointment"
+  resourceId Int?
+  patientId  Int?
+  ipAddress  String?
+  userAgent  String?
+  details    String?  @db.Text
+  createdAt  DateTime @default(now())
+}
+
+model PasswordResetOtp {
+  email       String    @id
+  otpHash     String
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
 }
