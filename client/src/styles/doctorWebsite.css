@@ -2199,60 +2199,200 @@
 }
 
 .gfp-block-header {
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+}
+
+.gfp-header-center {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto 26px;
 }
 
 .gfp-block-title {
-  font-size: 24px;
+  font-size: 26px;
   font-weight: 850;
   color: #0f172a;
-  margin: 8px 0 0;
+  margin: 8px 0 6px;
 }
 
-.gfp-grid-3 {
+.gfp-block-sub {
+  font-size: 14.5px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.gfp-grid-3,
+.gfp-timeline-grid {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 20px;
+}
+
+.gfp-timeline-grid::before {
+  content: "";
+  position: absolute;
+  top: 40px;
+  left: 14%;
+  right: 14%;
+  height: 2px;
+  background: repeating-linear-gradient(
+    to right,
+    #bae6fd 0,
+    #bae6fd 8px,
+    transparent 8px,
+    transparent 16px
+  );
+  z-index: 0;
 }
 
 .gfp-step-card,
 .gfp-cap-card {
+  position: relative;
+  z-index: 1;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  padding: 22px;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.045);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.gfp-step-card:hover,
+.gfp-cap-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 34px rgba(2, 132, 199, 0.1);
+  border-color: #bae6fd;
+}
+
+.gfp-step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
 }
 
 .gfp-step-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: #e0f2fe;
-  color: #0284c7;
-  font-size: 13px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0284c7, #0ea5e9);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 850;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.28);
+}
+
+.gfp-step-tag {
+  font-size: 11px;
   font-weight: 800;
-  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.gfp-step-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  margin-top: 16px;
+  border-top: 1px dashed #e2e8f0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.gfp-step-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+/* Color-coded Bento Capability Cards */
+.gfp-cap-card {
+  overflow: hidden;
+  border-top: 4px solid #0284c7;
+}
+
+.gfp-cap-card.gfp-cap-blue {
+  border-top-color: #0284c7;
+}
+.gfp-cap-card.gfp-cap-teal {
+  border-top-color: #10b981;
+}
+.gfp-cap-card.gfp-cap-indigo {
+  border-top-color: #6366f1;
+}
+
+.gfp-cap-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
 }
 
 .gfp-cap-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #e0f2fe;
+  color: #0284c7;
+  font-size: 18px;
+}
+
+.gfp-cap-teal .gfp-cap-icon {
   background: #ecfdf5;
   color: #10b981;
-  font-size: 17px;
-  margin-bottom: 12px;
+}
+
+.gfp-cap-indigo .gfp-cap-icon {
+  background: #eef2ff;
+  color: #6366f1;
+}
+
+.gfp-cap-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+
+.gfp-cap-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  margin-top: 16px;
+  border-top: 1px solid #f1f5f9;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 750;
+  color: #0f766e;
 }
 
 .gfp-card-title {
-  font-size: 16px;
+  font-size: 16.5px;
   font-weight: 800;
   color: #0f172a;
   margin: 0 0 8px;
@@ -2260,7 +2400,7 @@
 
 .gfp-card-desc {
   font-size: 13.5px;
-  line-height: 1.55;
+  line-height: 1.6;
   color: #475569;
   margin: 0;
 }
@@ -2358,8 +2498,12 @@
 }
 
 @media (max-width: 900px) {
-  .gfp-grid-3 {
+  .gfp-grid-3,
+  .gfp-timeline-grid {
     grid-template-columns: 1fr;
+  }
+  .gfp-timeline-grid::before {
+    display: none;
   }
   .gfp-hero-title {
     font-size: 25px;

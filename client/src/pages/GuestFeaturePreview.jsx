@@ -345,39 +345,64 @@ export default function GuestFeaturePreview() {
             </div>
           </div>
 
-          {/* ── 3. HOW IT WORKS (3-STEP WORKFLOW) ── */}
+          {/* ── 3. HOW IT WORKS (CONNECTED TIMELINE WORKFLOW) ── */}
           <div className="gfp-block">
-            <div className="gfp-block-header">
-              <span className="doc-preview-eyebrow">Simple Workflow</span>
+            <div className="gfp-block-header gfp-header-center">
+              <span className="doc-preview-eyebrow">Simple 3-Step Flow</span>
               <h2 className="gfp-block-title">How It Works</h2>
+              <p className="gfp-block-sub">Get started in under a minute with a guided, zero-friction clinical workflow.</p>
             </div>
-            <div className="gfp-grid-3">
+            <div className="gfp-timeline-grid">
               {active.steps.map((st, idx) => (
                 <div key={idx} className="gfp-step-card">
-                  <span className="gfp-step-num">0{idx + 1}</span>
+                  <div className="gfp-step-top">
+                    <span className="gfp-step-num">{idx + 1}</span>
+                    <span className="gfp-step-tag">Step 0{idx + 1}</span>
+                  </div>
                   <h3 className="gfp-card-title">{st.title}</h3>
                   <p className="gfp-card-desc">{st.desc}</p>
+                  <div className="gfp-step-footer">
+                    <span className="gfp-step-dot" />
+                    <span>{idx === 0 ? "Quick Setup" : idx === 1 ? "Real-Time Processing" : "Instant Delivery"}</span>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* ── 4. KEY CAPABILITIES ── */}
+          {/* ── 4. KEY CAPABILITIES (COLOR-CODED BENTO CARDS) ── */}
           <div className="gfp-block">
-            <div className="gfp-block-header">
+            <div className="gfp-block-header gfp-header-center">
               <span className="doc-preview-eyebrow">Built for Clinical Trust</span>
               <h2 className="gfp-block-title">Key Capabilities</h2>
+              <p className="gfp-block-sub">Designed for speed, accuracy, and complete patient privacy.</p>
             </div>
             <div className="gfp-grid-3">
-              {active.capabilities.map((cap, idx) => (
-                <div key={idx} className="gfp-cap-card">
-                  <div className="gfp-cap-icon">
-                    <BsCheckCircleFill />
+              {active.capabilities.map((cap, idx) => {
+                const variants = [
+                  { cls: "gfp-cap-blue", tag: "SMART WORKFLOW", Icon: BsLightningChargeFill, badge: "Real-Time" },
+                  { cls: "gfp-cap-teal", tag: "PRIVACY & SAFETY", Icon: BsShieldLock, badge: "AES-256 Protected" },
+                  { cls: "gfp-cap-indigo", tag: "SEAMLESS SYNC", Icon: BsCheckCircleFill, badge: "1-Click Ready" },
+                ];
+                const v = variants[idx % variants.length];
+                const CapIcon = v.Icon;
+                return (
+                  <div key={idx} className={`gfp-cap-card ${v.cls}`}>
+                    <div className="gfp-cap-top">
+                      <div className="gfp-cap-icon">
+                        <CapIcon />
+                      </div>
+                      <span className="gfp-cap-tag">{v.tag}</span>
+                    </div>
+                    <h3 className="gfp-card-title">{cap.title}</h3>
+                    <p className="gfp-card-desc">{cap.desc}</p>
+                    <div className="gfp-cap-footer">
+                      <BsCheckCircleFill />
+                      <span>{v.badge}</span>
+                    </div>
                   </div>
-                  <h3 className="gfp-card-title">{cap.title}</h3>
-                  <p className="gfp-card-desc">{cap.desc}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
