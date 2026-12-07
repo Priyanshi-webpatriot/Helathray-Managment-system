@@ -2,6 +2,42 @@ import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt"; 
 import { encrypt, decrypt, decryptPatient, decryptPatientsList } from "../utils/cryptoUtil.js"; 
 import { idOrUuidWhere } from "../utils/resolveId.js";
+
+const ALLOWED_PATIENT_STATUSES = ["ACTIVE", "CRITICAL", "DISCHARGED"];
+const ALLOWED_GENDERS = ["Male", "Female", "Other"];
+const ALLOWED_BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
+
+/**
+ * Validates common patient fields for create/update endpoints.
+ * Returns an error string if invalid, or null if valid.
+ */
+const validatePatientFields = ({ name, age, gender, contact, bloodGroup, status, medicalNotes }, { allowEmptyName = false } = {}) => {
+  if (name !== undefined && (!allowEmptyName || name !== "")) {
+    if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
+      return "Patient name must be between 2 and 100 characters.";
+    }
+  }
+  if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
+    return "Age must be a whole number between 0 and 150.";
+  }
+  if (gender !== undefined && gender !== "" && !ALLOWED_GENDERS.includes(String(gender).trim())) {
+    return "Gender must be Male, Female, or Other.";
+  }
+  if (bloodGroup !== undefined && bloodGroup !== null && bloodGroup !== "" && !ALLOWED_BLOOD_GROUPS.includes(String(bloodGroup).trim().toUpperCase())) {
+    return "Invalid blood group.";
+  }
+  if (status !== undefined && status !== "" && !ALLOWED_PATIENT_STATUSES.includes(String(status).trim().toUpperCase())) {
+    return "Invalid patient status.";
+  }
+  if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
+    return "Contact number must be exactly 10 digits.";
+  }
+  if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
+    return "Medical notes must be a string within 2000 characters.";
+  }
+  return null;
+};
+
 // create patient
 export const createPatient = async (req, res) => {
   try {
@@ -23,23 +59,10 @@ export const createPatient = async (req, res) => {
       });
     }
 
-    const ALLOWED_STATUSES = ["ACTIVE", "CRITICAL", "DISCHARGED"];
     const normalizedStatus = status ? String(status).trim().toUpperCase() : undefined;
-    if (normalizedStatus && !ALLOWED_STATUSES.includes(normalizedStatus)) {
-      return res.status(400).json({ error: "Invalid patient status" });
-    }
-
-    if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
-      return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
-    }
-    if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
-      return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
-    }
-    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
-      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
-    }
-    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
-      return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
+    const validationError = validatePatientFields({ name, age, gender, contact, bloodGroup, status: normalizedStatus, medicalNotes });
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
     }
 
     //Check if user already exists
@@ -179,20 +202,9 @@ export const updatePatient = async (req, res) => {
    }
    const { name, age,gender,contact, email, bloodGroup, status, medicalNotes } = req.body;
 
-   if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
-     return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
-   }
-   if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
-     return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
-   }
-   if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
-     return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
-   }
-   if (status !== undefined && status !== "" && !["ACTIVE", "CRITICAL", "DISCHARGED"].includes(String(status).trim().toUpperCase())) {
-     return res.status(400).json({ error: "Invalid patient status." });
-   }
-   if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
-     return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
+   const validationError = validatePatientFields({ name, age, gender, contact, bloodGroup, status, medicalNotes });
+   if (validationError) {
+     return res.status(400).json({ error: validationError });
    }
 
    //check if patient exist
@@ -360,32 +372,12 @@ export const updatePatientProfile = async (req, res) => {
     }
     const { name, age, gender, contact, bloodGroup, medicalNotes } = req.body;
 
-    if (name !== undefined && name !== "" && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
-      return res.status(400).json({ error: "Name must be between 2 and 100 characters." });
-    }
-    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
-      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
-    }
-    if (gender !== undefined && gender !== "" && !["Male", "Female", "Other"].includes(String(gender).trim())) {
-      return res.status(400).json({ error: "Gender must be Male, Female, or Other." });
-    }
-    if (bloodGroup !== undefined && bloodGroup !== null && bloodGroup !== "" && !["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].includes(String(bloodGroup).trim().toUpperCase())) {
-      return res.status(400).json({ error: "Invalid blood group." });
-    }
-    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
-      return res.status(400).json({ error: "Medical notes must be within 2000 characters." });
-    }
-    if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
-      return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
-    }
-    if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
-      return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
-    }
-    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
-      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
-    }
-    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
-      return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
+    const validationError = validatePatientFields(
+      { name, age, gender, contact, bloodGroup, medicalNotes },
+      { allowEmptyName: true }
+    );
+    if (validationError) {
+      return res.status(400).json({ error: validationError });
     }
 
     const existingPatient = await prisma.patient.findUnique({
