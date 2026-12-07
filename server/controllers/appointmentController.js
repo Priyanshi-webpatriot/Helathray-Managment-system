@@ -2,6 +2,7 @@ import prisma from "../prisma/client.js";
 import { processReminders } from "../utils/reminderCron.js";
 import { validateAppointmentDateTime, normalizeTimeTo24Hour } from "../utils/dateTimeValidator.js";
 import { idOrUuidWhere } from "../utils/resolveId.js";
+import { encrypt } from "../utils/cryptoUtil.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import {
   getAppointmentDateTimes,
@@ -412,7 +413,7 @@ const notifyAppointmentChange = async (existing, updated, type, actorRole = "") 
       .create({
         data: {
           appointmentId: existing.id,
-          message: docMsg,
+          message: encrypt(docMsg),
           receiverType: "doctor",
           receiverId: existing.doctorId,
           sent: true,

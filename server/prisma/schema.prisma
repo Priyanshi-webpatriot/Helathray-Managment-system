@@ -162,7 +162,7 @@ model Reminder {
   appointmentId Int
   appointment   Appointment @relation(fields: [appointmentId], references: [id])
 
-  message String
+  message String @db.Text
 
   receiverType String?
 

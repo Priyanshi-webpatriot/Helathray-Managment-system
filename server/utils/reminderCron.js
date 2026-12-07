@@ -2,6 +2,7 @@ import cron from "node-cron";
 import prisma from "../prisma/client.js";
 import axios from "axios";
 import { sendEmail } from "./sendEmail.js";
+import { encrypt } from "./cryptoUtil.js";
 import {
     getAppointmentDateTimes,
     buildIcsCalendarEvent,
@@ -121,7 +122,7 @@ export const processReminders = async () => {
                         const created = await prisma.reminder.create({
                             data: {
                                 appointmentId: appointment.id,
-                                message: patientMessage,
+                                message: encrypt(patientMessage),
                                 receiverType: "patient",
                                 receiverId: appointment.patient.id,
                                 sent: false,
@@ -266,7 +267,7 @@ export const processReminders = async () => {
                         const created = await prisma.reminder.create({
                             data: {
                                 appointmentId: appointment.id,
-                                message: doctorMessage,
+                                message: encrypt(doctorMessage),
                                 receiverType: "doctor",
                                 receiverId: appointment.doctor.id,
                                 sent: false,

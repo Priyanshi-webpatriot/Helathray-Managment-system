@@ -1,5 +1,6 @@
 import prisma from "../prisma/client.js";
 import { idOrUuidWhere } from "../utils/resolveId.js";
+import { decrypt } from "../utils/cryptoUtil.js";
 
 // ===============================
 // PATIENT REMINDERS
@@ -63,7 +64,12 @@ export const getPatientReminders = async (req, res) => {
             },
         });
 
-        res.json(reminders);
+        res.json(
+            reminders.map((r) => ({
+                ...r,
+                message: decrypt(r.message),
+            }))
+        );
 
     } catch (error) {
 
@@ -138,7 +144,12 @@ export const getDoctorReminders = async (req, res) => {
             },
         });
 
-        res.json(reminders);
+        res.json(
+            reminders.map((r) => ({
+                ...r,
+                message: decrypt(r.message),
+            }))
+        );
 
     } catch (error) {
         console.error("Error in getDoctorReminders:", error?.message || "Unknown error");
