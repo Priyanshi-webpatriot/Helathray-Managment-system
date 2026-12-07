@@ -64,17 +64,32 @@ export default function Patients() {
   // Validation
   const validate = () => {
     let newErrors = {};
+    const trimmedName = String(form.name || "").trim();
+    const numericAge = Number(form.age);
 
-    if (!form.name) newErrors.name = "Name is required";
-    if (!form.age) newErrors.age = "Age is required";
-    if (!form.gender) newErrors.gender = "Gender is required";
+    if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 100) {
+      newErrors.name = "Name must be between 2 and 100 characters";
+    }
+    if (!form.age || !Number.isInteger(numericAge) || numericAge < 0 || numericAge > 150) {
+      newErrors.age = "Age must be a whole number between 0 and 150";
+    }
+    if (!["Male", "Female", "Other"].includes(String(form.gender || ""))) {
+      newErrors.gender = "Valid gender is required";
+    }
     if (!form.contact) {
       newErrors.contact = "Contact is required";
     } else if (!/^\d{10}$/.test(String(form.contact).trim())) {
       newErrors.contact = "Contact must be exactly 10 digits";
     }
-    if (!form.bloodGroup) newErrors.bloodGroup = "Blood group is required";
-    if (!form.status) newErrors.status = "Status is required";
+    if (!["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].includes(String(form.bloodGroup || ""))) {
+      newErrors.bloodGroup = "Valid blood group is required";
+    }
+    if (!["ACTIVE", "CRITICAL", "DISCHARGED"].includes(String(form.status || "").toUpperCase())) {
+      newErrors.status = "Valid status is required";
+    }
+    if (form.medicalNotes && String(form.medicalNotes).length > 2000) {
+      newErrors.medicalNotes = "Medical notes cannot exceed 2000 characters";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;

@@ -51,10 +51,17 @@ export default function Doctors() {
   // Validation
   const validate = () => {
     let newErrors = {};
+    const trimmedName = String(form.name || "").trim();
 
-    if (!form.name) newErrors.name = "Name is required";
-    if (!form.specialty) newErrors.specialty = "Specialty is required";
-    if (!form.experience) newErrors.experience = "Experience is required";
+    if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 100) {
+      newErrors.name = "Name must be between 2 and 100 characters";
+    }
+    if (!form.specialty || String(form.specialty).trim().length > 100) {
+      newErrors.specialty = "Valid specialty is required (max 100 chars)";
+    }
+    if (!form.experience || String(form.experience).trim().length > 50) {
+      newErrors.experience = "Valid experience is required (max 50 chars)";
+    }
     if (!form.mobile) {
       newErrors.mobile = "Mobile is required";
     } else if (!/^\d{10}$/.test(String(form.mobile).trim())) {

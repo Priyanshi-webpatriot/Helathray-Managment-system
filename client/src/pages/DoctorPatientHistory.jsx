@@ -707,12 +707,7 @@ export default function DoctorPatientHistory() {
 
   const handleDelete = async (noteId) => {
     try {
-      await API.delete(`/consultation-notes/${noteId}`, {
-        headers: {
-          role: user.role || "doctor",
-          userid: user.id,
-        },
-      });
+      await API.delete(`/consultation-notes/${noteId}`);
       toast.success("Consultation note deleted successfully");
       setNotes((prev) => prev.filter((n) => n.id !== noteId));
       if (selectedNote?.id === noteId) {
@@ -772,9 +767,6 @@ export default function DoctorPatientHistory() {
         {
           soapNote: editFormData,
           finalNote: editFormData,
-        },
-        {
-          headers: { role: user.role || "doctor", userid: user.id },
         }
       );
 
@@ -811,9 +803,6 @@ export default function DoctorPatientHistory() {
         {
           noteId: activeNote.id,
           finalNote: JSON.stringify(editFormData),
-        },
-        {
-          headers: { role: user.role || "doctor", userid: user.id },
         }
       );
 

@@ -58,26 +58,23 @@ export const getMedicalRecordsByPatient = async (req, res) => {
       return res.status(400).json({ error: "Invalid patient ID or UUID" });
     }
 
+    const role = (req.user?.role || "").toLowerCase();
+    const requesterId = Number(req.user?.id);
+    const validRoles = ["patient", "doctor", "admin"];
+    if (!validRoles.includes(role) || !requesterId || isNaN(requesterId)) {
+      return res.status(403).json({ error: "Access denied: Invalid role or session" });
+    }
+
     const patient = await prisma.patient.findUnique({
       where: whereClause,
       select: { id: true, userId: true },
     });
-    if (!patient) {
-      return res.status(404).json({ error: "Patient not found" });
-    }
 
-    const role = (req.user?.role || "").toLowerCase();
-    const requesterId = Number(req.user?.id);
-    const validRoles = ["patient", "doctor", "admin"];
-    if (!validRoles.includes(role)) {
-      return res.status(403).json({ error: "Access denied: Invalid role" });
-    }
-
-    if (role === "patient" && patient.userId !== requesterId) {
-      return res.status(403).json({ error: "Access denied: You can only view your own medical records" });
-    }
-
-    if (role === "doctor") {
+    if (role === "patient") {
+      if (!patient || patient.userId !== requesterId) {
+        return res.status(403).json({ error: "Access denied: You can only view your own medical records" });
+      }
+    } else if (role === "doctor") {
       const doctor = await prisma.doctor.findUnique({
         where: { userId: requesterId },
         select: { id: true },
@@ -85,13 +82,17 @@ export const getMedicalRecordsByPatient = async (req, res) => {
       if (!doctor) {
         return res.status(403).json({ error: "Doctor profile not found" });
       }
-      const hasAssignment = await prisma.appointment.findFirst({
-        where: { doctorId: doctor.id, patientId: patient.id },
-        select: { id: true },
-      });
+      const hasAssignment = patient
+        ? await prisma.appointment.findFirst({
+            where: { doctorId: doctor.id, patientId: patient.id },
+            select: { id: true },
+          })
+        : null;
       if (!hasAssignment) {
         return res.status(403).json({ error: "Access denied: Patient is not assigned to you" });
       }
+    } else if (!patient) {
+      return res.status(404).json({ error: "Patient not found" });
     }
 
     const records = await prisma.medicalRecord.findMany({

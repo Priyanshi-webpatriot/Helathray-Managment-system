@@ -21,7 +21,7 @@ const authLimiter = createRateLimiter({
 
 const otpLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 5,
   message: "Too many password reset requests. Please wait 15 minutes and try again.",
 });
 

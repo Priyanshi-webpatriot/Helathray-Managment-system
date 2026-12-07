@@ -100,6 +100,10 @@ export const bookAppointmentByPatient = async (req, res) => {
       return res.status(403).json({ error: "Access denied" });
     }
 
+    if (req.body.patientId !== undefined && Number(req.body.patientId) !== patient.id) {
+      return res.status(403).json({ error: "Access denied: You can only book appointments for yourself" });
+    }
+
     // Verify doctor exists and validate against their OPD / Hospital timing
     const doctor = await prisma.doctor.findUnique({
       where: { id: Number(doctorId) },

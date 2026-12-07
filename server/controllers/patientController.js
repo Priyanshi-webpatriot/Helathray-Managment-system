@@ -32,6 +32,15 @@ export const createPatient = async (req, res) => {
     if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
       return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
     }
+    if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
+      return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
+    }
+    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
+      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
+    }
+    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
+      return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
+    }
 
     //Check if user already exists
      const existingUser = await prisma.user.findUnique({
@@ -172,6 +181,18 @@ export const updatePatient = async (req, res) => {
 
    if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
      return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
+   }
+   if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
+     return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
+   }
+   if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
+     return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
+   }
+   if (status !== undefined && status !== "" && !["ACTIVE", "CRITICAL", "DISCHARGED"].includes(String(status).trim().toUpperCase())) {
+     return res.status(400).json({ error: "Invalid patient status." });
+   }
+   if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
+     return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
    }
 
    //check if patient exist
@@ -341,6 +362,15 @@ export const updatePatientProfile = async (req, res) => {
 
     if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
       return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
+    }
+    if (name !== undefined && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
+      return res.status(400).json({ error: "Patient name must be between 2 and 100 characters." });
+    }
+    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
+      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
+    }
+    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
+      return res.status(400).json({ error: "Medical notes must be a string within 2000 characters." });
     }
 
     const existingPatient = await prisma.patient.findUnique({

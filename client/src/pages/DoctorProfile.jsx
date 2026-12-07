@@ -46,24 +46,26 @@ export default function DoctorProfile() {
   const [editForm, setEditForm] = useState({ ...form });
 
   const fetchDoctorProfile = async () => {
-    if (!user || (user.role?.toLowerCase() !== "doctor" && user.role?.toLowerCase() !== "admin")) {
-      toast.error("Access denied. Doctor profile is only accessible to logged-in doctors.", {
-        toastId: "doctor-profile-access-error",
-      });
-      navigate("/");
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login");
       return;
     }
 
-    const doctorIdToFetch = user.id || user.userId || 1;
-
     try {
       setLoading(true);
-      const res = await API.get(`/doctors/profile/${doctorIdToFetch}`, {
-        headers: {
-          role: user.role,
-          userid: doctorIdToFetch,
-        },
-      });
+      const meRes = await API.get("/auth/me");
+      const verifiedUser = meRes.data;
+      if (!verifiedUser || !["doctor", "admin"].includes(String(verifiedUser.role || "").toLowerCase())) {
+        toast.error("Access denied. Doctor profile is only accessible to logged-in doctors.", {
+          toastId: "doctor-profile-access-error",
+        });
+        navigate("/");
+        return;
+      }
+
+      const doctorIdToFetch = verifiedUser.id;
+      const res = await API.get(`/doctors/profile/${doctorIdToFetch}`);
       const doc = res.data;
 
       setDoctorId(doc.id);
@@ -113,9 +115,7 @@ export default function DoctorProfile() {
 
     try {
       setSaving(true);
-      await API.put(`/doctors/${doctorId}`, editForm, {
-        headers: { role: user.role },
-      });
+      await API.put(`/doctors/${doctorId}`, editForm);
 
       // Update localStorage user name if changed
       if (editForm.name && user) {

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import API from "../api";
 import "../styles/chatbox.css";
 import ReactMarkdown from "react-markdown";
+import DOMPurify from "dompurify";
 import { FaTimes, FaClipboardList, FaPills, FaExclamationTriangle } from "react-icons/fa";
 import { FaUserDoctor } from "react-icons/fa6";
 import { toast } from "react-toastify";
@@ -263,11 +264,19 @@ export default function DoctorChatBox({ patient }) {
                 className={`msg ${c.type}`}
               >
                 <ReactMarkdown
+                  skipHtml={true}
                   disallowedElements={["script", "iframe", "object", "embed", "form", "input", "style"]}
                   unwrapDisallowed={true}
-                  urlTransform={(url) => (/^(https?:|mailto:|tel:|\/|#)/i.test(url) ? url : "")}
+                  urlTransform={(url) => (/^(https?:|mailto:|tel:|\/|#)/i.test(String(url || "").trim()) ? url : "")}
+                  components={{
+                    a: ({ href, children }) => (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {children}
+                      </a>
+                    ),
+                  }}
                 >
-                  {c.text}
+                  {DOMPurify.sanitize(String(c.text || ""), { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })}
                 </ReactMarkdown>
               </div>
             ))}

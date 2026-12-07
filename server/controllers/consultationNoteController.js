@@ -78,6 +78,10 @@ async function uploadMediaToGeminiFiles(audioBuffer, mimeType, apiKey) {
   if (!uploadUrl) {
     throw new Error("Failed to obtain Gemini File API upload URL");
   }
+  const parsedUploadUrl = new URL(uploadUrl);
+  if (parsedUploadUrl.protocol !== "https:" || parsedUploadUrl.hostname !== "generativelanguage.googleapis.com") {
+    throw new Error("Untrusted Gemini File API upload URL");
+  }
 
   const uploadRes = await axios.post(uploadUrl, audioBuffer, {
     headers: {
@@ -1073,6 +1077,11 @@ export const saveConsultationDraft = async (req, res) => {
       return res.status(400).json({ error: "Valid patient ID is required" });
     }
 
+    const access = await verifyNoteOwnership(req, { patientId: numericPatientId, doctorId: null });
+    if (!access.allowed) {
+      return res.status(access.status).json({ error: access.error });
+    }
+
     if (transcript !== undefined && transcript !== null && (typeof transcript !== "string" || transcript.length > 100000)) {
       return res.status(400).json({ error: "Transcript must be a string within 100,000 characters" });
     }
@@ -1121,7 +1130,7 @@ export const saveConsultationDraft = async (req, res) => {
 /**
  * Verifies that the authenticated admin or doctor owns/is assigned to the consultation note.
  */
-const verifyNoteOwnership = async (req, note) => {
+const verifyNoteOwnership = async (req, note, { requireAuthor = false } = {}) => {
   const role = (req.user?.role || "").toLowerCase();
   const userId = Number(req.user?.id);
 
@@ -1141,6 +1150,9 @@ const verifyNoteOwnership = async (req, note) => {
     }
     if (note.doctorId === doctor.id) {
       return { allowed: true };
+    }
+    if (requireAuthor && note.doctorId) {
+      return { allowed: false, status: 403, error: "Access denied: Only the authoring doctor can modify or delete this consultation note" };
     }
     const hasAppointment = await prisma.appointment.findFirst({
       where: { doctorId: doctor.id, patientId: note.patientId },
@@ -1172,7 +1184,7 @@ export const updateConsultationDraft = async (req, res) => {
       return res.status(404).json({ error: "Consultation note not found" });
     }
 
-    const access = await verifyNoteOwnership(req, existingNote);
+    const access = await verifyNoteOwnership(req, existingNote, { requireAuthor: true });
     if (!access.allowed) {
       return res.status(access.status).json({ error: access.error });
     }
@@ -1469,7 +1481,7 @@ export const getConsultationNotes = async (req, res) => {
     return res.json(decryptNotesList(notes));
   } catch (err) {
     console.error("❌ [Get Notes] Error:", err.message);
-    return res.status(500).json({ error: "Failed to fetch consultation notes", detail: err.message });
+    return res.status(500).json({ error: "Failed to fetch consultation notes" });
   }
 };
 
@@ -1515,7 +1527,7 @@ export const getMyPatientNotes = async (req, res) => {
     return res.json(decryptNotesList(notes));
   } catch (err) {
     console.error("❌ [Get My Patient Notes] Error:", err.message);
-    return res.status(500).json({ error: "Failed to fetch your consultation notes", detail: err.message });
+    return res.status(500).json({ error: "Failed to fetch your consultation notes" });
   }
 };
 
@@ -1539,7 +1551,7 @@ export const deleteConsultationNote = async (req, res) => {
       return res.status(404).json({ error: "Consultation note not found" });
     }
 
-    const access = await verifyNoteOwnership(req, note);
+    const access = await verifyNoteOwnership(req, note, { requireAuthor: true });
     if (!access.allowed) {
       return res.status(access.status).json({ error: access.error });
     }
