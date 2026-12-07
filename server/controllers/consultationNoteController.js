@@ -1151,7 +1151,7 @@ const verifyNoteOwnership = async (req, note, { requireAuthor = false } = {}) =>
     if (note.doctorId === doctor.id) {
       return { allowed: true };
     }
-    if (requireAuthor && note.doctorId) {
+    if (requireAuthor) {
       return { allowed: false, status: 403, error: "Access denied: Only the authoring doctor can modify or delete this consultation note" };
     }
     const hasAppointment = await prisma.appointment.findFirst({

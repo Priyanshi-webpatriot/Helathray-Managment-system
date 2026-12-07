@@ -232,16 +232,17 @@ export const chatWithAI = async (req, res) => {
       });
     }
 
-    // Fast working models list
+    // Fast working models list (strictly validated model names to prevent SSRF/path injection)
+    const SAFE_MODEL_REGEX = /^[a-z0-9][a-z0-9._-]{1,63}$/i;
     const CANDIDATE_MODELS = [
       process.env.GEMINI_MODEL,
       "gemini-3.5-flash-lite",
       "gemini-3.5-flash",
       "gemini-3.6-flash",
       "gemini-3.8-flash",
-    ].filter(Boolean);
+    ].filter((m) => typeof m === "string" && SAFE_MODEL_REGEX.test(m.trim()));
 
-    const modelsToTry = [...new Set(CANDIDATE_MODELS)];
+    const modelsToTry = [...new Set(CANDIDATE_MODELS.map((m) => m.trim()))];
     const GEMINI_NATIVE_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
     const apiKey = process.env.GEMINI_API_KEY;
 
@@ -294,8 +295,12 @@ RETURN ONLY A VALID JSON OBJECT:
         console.log(`🚀 [Chat Controller] [Attempt ${i + 1}/${modelsToTry.length}] Querying model: "${currentModel}"...`);
 
         try {
+          const targetUrl = new URL(`${GEMINI_NATIVE_BASE}/${encodeURIComponent(currentModel)}:generateContent?key=${encodeURIComponent(apiKey)}`);
+          if (targetUrl.protocol !== "https:" || targetUrl.hostname !== "generativelanguage.googleapis.com") {
+            throw new Error("Blocked untrusted AI endpoint");
+          }
           const response = await axios.post(
-            `${GEMINI_NATIVE_BASE}/${currentModel}:generateContent?key=${apiKey}`,
+            targetUrl.toString(),
             {
               contents: [{ parts: [{ text: promptText }] }],
               generationConfig: {
@@ -413,9 +418,13 @@ export const getChats = async (req, res) => {
   console.log("\n📜 [Get Chats] Fetching patient chat history...");
   try {
     const userId = Number(req.user?.id);
+    const role = String(req.user?.role || "").toLowerCase();
 
     if (!userId || isNaN(userId)) {
       return res.status(401).json({ error: "Unauthorized. Valid session required." });
+    }
+    if (!["admin", "patient"].includes(role)) {
+      return res.status(403).json({ error: "Forbidden. Patient or admin role required." });
     }
 
     const patient = await prisma.patient.findUnique({
@@ -456,9 +465,13 @@ export const clearChats = async (req, res) => {
   console.log("\n🗑️ [Clear Chats] Clearing patient chat history...");
   try {
     const userId = Number(req.user?.id);
+    const role = String(req.user?.role || "").toLowerCase();
 
     if (!userId || isNaN(userId)) {
       return res.status(401).json({ error: "Unauthorized. Valid session required." });
+    }
+    if (!["admin", "patient"].includes(role)) {
+      return res.status(403).json({ error: "Forbidden. Patient or admin role required." });
     }
 
     const patient = await prisma.patient.findUnique({
