@@ -32,7 +32,7 @@ export default function ReminderChatBox() {
       setReminders(
         list.filter((r) => {
           const ymd = getApptYMD(r.appointment?.date);
-          return ymd ? ymd >= todayYMD : true;
+          return ymd === todayYMD;
         })
       );
 

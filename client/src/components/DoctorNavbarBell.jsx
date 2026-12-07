@@ -58,30 +58,15 @@ export default function DoctorNavbarBell() {
   const todayYMD = getTodayYMD();
 
   const sortedReminders = useMemo(() => {
-    const upcomingOnly = reminders.filter((r) => {
+    const todayOnly = reminders.filter((r) => {
       const ymd = getApptYMD(r.appointment?.date);
-      return ymd ? ymd >= todayYMD : true;
+      return ymd === todayYMD;
     });
 
-    const getPriority = (r) => {
-      const ymd = getApptYMD(r.appointment?.date);
-      if (!ymd) return 3;
-      if (ymd === todayYMD) return 0; // Today's appointments first
-      return 1;                       // Upcoming appointments next (nearest date first)
-    };
-
-    return upcomingOnly.sort((a, b) => {
-      const pA = getPriority(a);
-      const pB = getPriority(b);
-      if (pA !== pB) return pA - pB;
-
-      const dateA = getApptYMD(a.appointment?.date);
-      const dateB = getApptYMD(b.appointment?.date);
-      if (pA <= 1 && dateA !== dateB) return dateA.localeCompare(dateB);
-
+    return todayOnly.sort((a, b) => {
       const timeA = String(a.appointment?.time || "");
       const timeB = String(b.appointment?.time || "");
-      if (pA <= 1 && timeA !== timeB) return timeA.localeCompare(timeB);
+      if (timeA !== timeB) return timeA.localeCompare(timeB);
 
       return new Date(b.createdAt) - new Date(a.createdAt);
     });
@@ -184,15 +169,14 @@ export default function DoctorNavbarBell() {
           <div style={{ overflowY: "auto", maxHeight: "340px", padding: "8px" }}>
             {sortedReminders.length === 0 ? (
               <div style={{ padding: "28px 16px", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>
-                No new appointment notifications
+                No appointment notifications for today
               </div>
             ) : (
               sortedReminders.map((r) => {
                 const msg = r.message || "";
-                const isToday = getApptYMD(r.appointment?.date) === todayYMD;
                 const isCancel = msg.toLowerCase().startsWith("cancelled");
                 const isReschedule = msg.toLowerCase().startsWith("rescheduled");
-                const accent = isCancel ? "#ef4444" : isReschedule ? "#f59e0b" : isToday ? "#10b981" : "#0284c7";
+                const accent = isCancel ? "#ef4444" : isReschedule ? "#f59e0b" : "#0284c7";
                 return (
                   <div
                     key={r.id}
@@ -201,8 +185,8 @@ export default function DoctorNavbarBell() {
                       padding: "10px 28px 10px 12px",
                       marginBottom: "6px",
                       borderRadius: "10px",
-                      background: isToday ? "#f0fdf4" : "#f8fafc",
-                      border: isToday ? "1px solid #bbf7d0" : "1px solid #e2e8f0",
+                      background: "#f8fafc",
+                      border: "1px solid #e2e8f0",
                       borderLeft: `3.5px solid ${accent}`,
                     }}
                   >
@@ -224,23 +208,6 @@ export default function DoctorNavbarBell() {
                     >
                       <FaTimes />
                     </button>
-                    {isToday && (
-                      <span
-                        style={{
-                          display: "inline-block",
-                          fontSize: "10px",
-                          fontWeight: "800",
-                          color: "#15803d",
-                          background: "#dcfce7",
-                          padding: "1px 7px",
-                          borderRadius: "999px",
-                          marginBottom: "4px",
-                          letterSpacing: "0.4px",
-                        }}
-                      >
-                        TODAY
-                      </span>
-                    )}
                     <p style={{ margin: 0, fontSize: "12.5px", color: "#1e293b", lineHeight: "1.45" }}>
                       {msg}
                     </p>
