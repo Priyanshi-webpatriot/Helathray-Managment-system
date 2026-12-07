@@ -111,7 +111,7 @@ app.use((req, res, next) => {
 
 const apiRateLimiter = createRateLimiter({
   windowMs: 15 * 60 * 1000,
-  max: 300,
+  max: 1000,
   message: "Too many API requests from this IP. Please try again later.",
 });
 app.use("/api", apiRateLimiter);
