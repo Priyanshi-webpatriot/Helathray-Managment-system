@@ -8,11 +8,37 @@ import { idOrUuidWhere, isUuid } from "../utils/resolveId.js";
  */
 export const createMedicalRecord = async (req, res) => {
   try {
+    const userId = Number(req.user?.id);
+    const role = String(req.user?.role || "").toLowerCase();
+    if (!userId || isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid session required." });
+    }
+    if (!["doctor", "admin"].includes(role)) {
+      return res.status(403).json({ error: "Access denied. Doctor or admin role required." });
+    }
+
     const { patientId, symptoms, diagnosis, vitals, prescription, notes, riskLevel, redFlags, recommendations } = req.body;
 
     const numericPatientId = Number(patientId);
     if (!Number.isInteger(numericPatientId) || numericPatientId <= 0) {
       return res.status(400).json({ error: "Valid patientId is required" });
+    }
+
+    if (role === "doctor") {
+      const doctor = await prisma.doctor.findUnique({
+        where: { userId },
+        select: { id: true },
+      });
+      if (!doctor) {
+        return res.status(403).json({ error: "Doctor profile not found" });
+      }
+      const hasAssignment = await prisma.appointment.findFirst({
+        where: { doctorId: doctor.id, patientId: numericPatientId },
+        select: { id: true },
+      });
+      if (!hasAssignment) {
+        return res.status(403).json({ error: "Access denied: Patient is not assigned to you" });
+      }
     }
 
     const stringFields = { symptoms, diagnosis, vitals, prescription, notes, riskLevel, recommendations };

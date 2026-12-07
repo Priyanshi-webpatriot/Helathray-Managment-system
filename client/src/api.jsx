@@ -1,21 +1,7 @@
 import axios from "axios";
 
-const resolveSafeBaseUrl = () => {
-    const raw = import.meta.env.VITE_API_URL || "http://localhost:3360/api";
-    try {
-        const parsed = new URL(raw, window.location.origin);
-        const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
-        if (parsed.protocol === "https:" || (parsed.protocol === "http:" && isLocal) || parsed.origin === window.location.origin) {
-            return parsed.toString().replace(/\/$/, "");
-        }
-    } catch {
-        // Fallback to localhost dev API
-    }
-    return "http://localhost:3360/api";
-};
-
 const API = axios.create({
-    baseURL: resolveSafeBaseUrl(),
+    baseURL: "http://localhost:3360/api",
 });
 
 // ── FRONTEND REQUEST INTERCEPTOR ──

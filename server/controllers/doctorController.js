@@ -96,10 +96,29 @@ export const getDoctorProfile = async (req, res) => {
     const { userId } = req.params;
     const numId = Number(userId);
     const headerUserId = Number(req.user?.id);
+    const callerRole = String(req.user?.role || "").toLowerCase();
+
+    if (!headerUserId || isNaN(headerUserId) || !["admin", "doctor"].includes(callerRole)) {
+      return res.status(403).json({ error: "Access denied. Doctor or admin role required." });
+    }
 
     let doctor = null;
 
-    if (isUuid(userId)) {
+    if (callerRole !== "admin") {
+      doctor = await prisma.doctor.findUnique({
+        where: { userId: headerUserId },
+        select: doctorSafeSelect,
+      });
+      if (doctor && userId) {
+        const cleanParam = userId.trim();
+        const matchesOwn =
+          (!isNaN(numId) && (numId === headerUserId || numId === doctor.id)) ||
+          (isUuid(cleanParam) && (cleanParam === doctor.uuid || cleanParam === doctor.user?.uuid));
+        if (!matchesOwn) {
+          return res.status(403).json({ error: "Access denied. You can only view your own doctor profile." });
+        }
+      }
+    } else if (isUuid(userId)) {
       const cleanUuid = userId.trim();
       doctor = await prisma.doctor.findFirst({
         where: {
@@ -122,7 +141,7 @@ export const getDoctorProfile = async (req, res) => {
       });
     }
 
-    if (!doctor && !isNaN(headerUserId) && headerUserId > 0) {
+    if (!doctor && callerRole === "admin" && !isNaN(headerUserId) && headerUserId > 0) {
       doctor = await prisma.doctor.findFirst({
         where: {
           OR: [
@@ -136,7 +155,7 @@ export const getDoctorProfile = async (req, res) => {
 
     // Auto-heal: If doctor record doesn't exist yet, check if User exists safely
     if (!doctor) {
-      const targetUserId = (!isNaN(numId) && numId > 0) ? numId : ((!isNaN(headerUserId) && headerUserId > 0) ? headerUserId : null);
+      const targetUserId = callerRole === "admin" && !isNaN(numId) && numId > 0 ? numId : headerUserId;
       if (targetUserId) {
         try {
           const existingUser = await prisma.user.findUnique({
@@ -170,7 +189,6 @@ export const getDoctorProfile = async (req, res) => {
       return res.status(404).json({ error: "Doctor profile not found in database" });
     }
 
-    const callerRole = String(req.user?.role || "").toLowerCase();
     if (callerRole !== "admin" && doctor.userId !== headerUserId) {
       return res.status(403).json({ error: "Access denied. You can only view your own doctor profile." });
     }

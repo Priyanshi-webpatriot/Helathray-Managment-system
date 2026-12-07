@@ -1,4 +1,5 @@
 import PDFDocument from "pdfkit";
+import prisma from "../prisma/client.js";
 
 export const generateMedicalPDFController = async (req, res) => {
   try {
@@ -16,7 +17,37 @@ export const generateMedicalPDFController = async (req, res) => {
       return res.status(400).json({ error: "Invalid report payload" });
     }
 
-    const safeName = String(report.patientName || "patient")
+    const rawPatientId = report.patientId || report.patient?.id;
+    const numericPatientId = rawPatientId !== undefined ? Number(rawPatientId) : null;
+    if (role === "doctor") {
+      if (!numericPatientId || !Number.isInteger(numericPatientId) || numericPatientId <= 0) {
+        return res.status(400).json({ error: "Valid patientId is required" });
+      }
+      const doctor = await prisma.doctor.findUnique({
+        where: { userId },
+        select: { id: true },
+      });
+      if (!doctor) {
+        return res.status(403).json({ error: "Doctor profile not found" });
+      }
+      const hasAssignment = await prisma.appointment.findFirst({
+        where: { doctorId: doctor.id, patientId: numericPatientId },
+        select: { id: true },
+      });
+      if (!hasAssignment) {
+        return res.status(403).json({ error: "Access denied: Patient is not assigned to you" });
+      }
+    }
+
+    let dbPatient = null;
+    if (numericPatientId && Number.isInteger(numericPatientId) && numericPatientId > 0) {
+      dbPatient = await prisma.patient.findUnique({
+        where: { id: numericPatientId },
+        select: { name: true },
+      });
+    }
+
+    const safeName = String(dbPatient?.name || report.patientName || "patient")
       .replace(/[^a-zA-Z0-9_-]/g, "_")
       .slice(0, 80);
     const fileName = `medical-report-${safeName}.pdf`;

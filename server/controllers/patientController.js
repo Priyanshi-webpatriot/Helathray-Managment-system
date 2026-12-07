@@ -360,6 +360,21 @@ export const updatePatientProfile = async (req, res) => {
     }
     const { name, age, gender, contact, bloodGroup, medicalNotes } = req.body;
 
+    if (name !== undefined && name !== "" && (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100)) {
+      return res.status(400).json({ error: "Name must be between 2 and 100 characters." });
+    }
+    if (age !== undefined && age !== "" && (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150)) {
+      return res.status(400).json({ error: "Age must be a whole number between 0 and 150." });
+    }
+    if (gender !== undefined && gender !== "" && !["Male", "Female", "Other"].includes(String(gender).trim())) {
+      return res.status(400).json({ error: "Gender must be Male, Female, or Other." });
+    }
+    if (bloodGroup !== undefined && bloodGroup !== null && bloodGroup !== "" && !["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].includes(String(bloodGroup).trim().toUpperCase())) {
+      return res.status(400).json({ error: "Invalid blood group." });
+    }
+    if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
+      return res.status(400).json({ error: "Medical notes must be within 2000 characters." });
+    }
     if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
       return res.status(400).json({ error: "Contact number must be exactly 10 digits." });
     }

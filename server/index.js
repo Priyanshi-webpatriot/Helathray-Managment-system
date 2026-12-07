@@ -33,10 +33,9 @@ app.use((req, res, next) => {
 });
 
 const allowedOrigins = [
-  process.env.FRONTEND_URL,
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-].filter(Boolean);
+];
 
 app.use(
   cors({
@@ -132,11 +131,9 @@ app.use((err, req, res, next) => {
   const time = new Date().toLocaleTimeString();
   console.error(`\n💥 [SERVER UNCAUGHT ERROR] [${time}] ${req.method} ${req.originalUrl}:`, err);
   if (!res.headersSent) {
-    const isProd = process.env.NODE_ENV === "production";
-    res.status(err.status || 500).json({
-      error: isProd ? "Internal Server Error" : (err.message || "Internal Server Error"),
-      ...(isProd ? {} : { detail: err.detail || (err.response?.data ? JSON.stringify(err.response.data) : err.stack) }),
-    });
+    const statusCode = err.status || 500;
+    const safeMessage = statusCode < 500 ? (err.message || "Bad Request") : "Internal Server Error";
+    res.status(statusCode).json({ error: safeMessage });
   }
 });
 

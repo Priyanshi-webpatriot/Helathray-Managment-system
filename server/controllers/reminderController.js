@@ -165,25 +165,35 @@ export const deleteReminder = async (req, res) => {
             return res.status(400).json({ error: "Invalid reminder ID or UUID" });
         }
 
+        if (role !== "admin") {
+            if (!["patient", "doctor"].includes(role)) {
+                return res.status(403).json({ error: "Access denied." });
+            }
+            const owner = role === "patient"
+                ? await prisma.patient.findUnique({ where: { userId }, select: { id: true } })
+                : await prisma.doctor.findUnique({ where: { userId }, select: { id: true } });
+            if (!owner) {
+                return res.status(403).json({ error: "Access denied." });
+            }
+            const scopedReminder = await prisma.reminder.findFirst({
+                where: {
+                    ...whereClause,
+                    receiverType: role,
+                    receiverId: owner.id,
+                },
+            });
+            if (!scopedReminder) {
+                return res.status(403).json({ error: "Access denied. You can only delete your own reminders." });
+            }
+            await prisma.reminder.delete({ where: { id: scopedReminder.id } });
+            return res.json({ message: "Reminder deleted successfully" });
+        }
+
         const reminder = await prisma.reminder.findUnique({
             where: whereClause,
         });
         if (!reminder) {
             return res.status(404).json({ error: "Reminder not found" });
-        }
-
-        if (role !== "admin") {
-            let isOwner = false;
-            if (reminder.receiverType === "patient" && role === "patient") {
-                const patient = await prisma.patient.findUnique({ where: { userId }, select: { id: true } });
-                isOwner = Boolean(patient && reminder.receiverId === patient.id);
-            } else if (reminder.receiverType === "doctor" && role === "doctor") {
-                const doctor = await prisma.doctor.findUnique({ where: { userId }, select: { id: true } });
-                isOwner = Boolean(doctor && reminder.receiverId === doctor.id);
-            }
-            if (!isOwner) {
-                return res.status(403).json({ error: "Access denied. You can only delete your own reminders." });
-            }
         }
 
         await prisma.reminder.delete({

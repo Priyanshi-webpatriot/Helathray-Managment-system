@@ -22,13 +22,26 @@ export const createAppointment = async (req, res) => {
     }
 
     const { patientId, doctorId, date, time } = req.body;
+    const numericPatientId = Number(patientId);
+    const numericDoctorId = Number(doctorId);
+    if (!Number.isInteger(numericPatientId) || numericPatientId <= 0 || !Number.isInteger(numericDoctorId) || numericDoctorId <= 0) {
+      return res.status(400).json({ error: "Valid patientId and doctorId are required." });
+    }
+
+    const targetPatient = await prisma.patient.findUnique({
+      where: { id: numericPatientId },
+      select: { id: true },
+    });
+    if (!targetPatient) {
+      return res.status(404).json({ error: "Patient not found." });
+    }
 
     if (callerRole === "doctor") {
       const callerDoctor = await prisma.doctor.findUnique({
         where: { userId: callerUserId },
         select: { id: true },
       });
-      if (!callerDoctor || callerDoctor.id !== Number(doctorId)) {
+      if (!callerDoctor || callerDoctor.id !== numericDoctorId) {
         return res.status(403).json({ error: "Access denied. Doctors can only create appointments for themselves." });
       }
     }

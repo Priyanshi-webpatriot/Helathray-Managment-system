@@ -39,14 +39,15 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: passwordError });
     }
 
+    const normalizedRole = typeof role === "string" ? role.trim().toLowerCase() : "";
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+
     const phoneToCheck = normalizedRole === "doctor" ? (mobile || contact) : contact;
     if (phoneToCheck !== undefined && phoneToCheck !== null && String(phoneToCheck).trim() !== "") {
       if (!/^\d{10}$/.test(String(phoneToCheck).trim())) {
         return res.status(400).json({ error: "Phone number must be exactly 10 digits." });
       }
     }
-
-    const normalizedRole = typeof role === "string" ? role.trim().toLowerCase() : "";
 
     // Block admin registration through public endpoint
     if (normalizedRole === "admin") {
@@ -59,7 +60,7 @@ export const registerUser = async (req, res) => {
     }
 
     const existingUser = await prisma.user.findUnique({
-      where: { email }
+      where: { email: normalizedEmail }
     });
 
     if (existingUser) {
@@ -74,7 +75,7 @@ export const registerUser = async (req, res) => {
     const user = await prisma.user.create({
       data: {
         name,
-        email,
+        email: normalizedEmail,
         password: hashedPassword,
         role: normalizedRole
       }
