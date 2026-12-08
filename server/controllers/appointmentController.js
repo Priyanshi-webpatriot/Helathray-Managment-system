@@ -558,6 +558,7 @@ export const rescheduleAppointment = async (req, res) => {
           status: "RESCHEDULED",
           patientReminderSent: false,
           doctorReminderSent: false,
+          patientSameDayEmailSent: false,
         },
       });
     });

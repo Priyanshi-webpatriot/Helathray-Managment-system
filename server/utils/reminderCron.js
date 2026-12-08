@@ -34,6 +34,7 @@ export const processReminders = async () => {
                 OR: [
                     { patientReminderSent: false },
                     { doctorReminderSent: false },
+                    { patientSameDayEmailSent: false },
                 ],
             },
             include: {
@@ -49,6 +50,9 @@ export const processReminders = async () => {
                 },
             },
         });
+
+        const now = new Date();
+        const todayDateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
         for (const appointment of appointments) {
             const appointmentDateStr = appointment.date instanceof Date
@@ -307,6 +311,84 @@ export const processReminders = async () => {
                     console.error(`❌ [Reminder] Doctor error for appointment #${appointment.id}:`, err.message);
                 } finally {
                     activeProcessingKeys.delete(doctorKey);
+                }
+            }
+
+            // ====================================
+            // 3. PATIENT SAME-DAY MORNING EMAIL (8:00 AM+)
+            // ====================================
+            const sameDayKey = `${appointment.id}-patient-sameday`;
+
+            if (
+                !appointment.patientSameDayEmailSent &&
+                appointmentDateStr === todayDateStr &&
+                now.getHours() >= 8 &&
+                !activeProcessingKeys.has(sameDayKey)
+            ) {
+                activeProcessingKeys.add(sameDayKey);
+
+                try {
+                    const patientName = appointment.patient?.name || "Patient";
+                    const doctorName = appointment.doctor?.name || "Doctor";
+                    const specialty = appointment.doctor?.specialty || "General Healthcare";
+                    const time = appointment.time || "Scheduled Time";
+                    const { startDate, endDate } = getAppointmentDateTimes(appointment.date, time, 30);
+                    const msUntilAppointment = startDate.getTime() - now.getTime();
+                    const isBookedWithinTwoHours = !appointment.patientReminderSent && msUntilAppointment <= 2 * 60 * 60 * 1000;
+
+                    if (msUntilAppointment <= 0 || isBookedWithinTwoHours) {
+                        // Appointment already passed or was just booked < 2 hours before the slot — skip duplicate email
+                        await prisma.appointment.update({
+                            where: { id: appointment.id },
+                            data: { patientSameDayEmailSent: true },
+                        });
+                    } else if (appointment.patient?.user?.email) {
+                        await prisma.appointment.update({
+                            where: { id: appointment.id },
+                            data: { patientSameDayEmailSent: true },
+                        });
+
+                        const patientEmail = appointment.patient.user.email;
+                        const clinicName = appointment.doctor?.clinicName || "CareScribe Clinic";
+                        const clinicLocation = appointment.doctor?.address || appointment.doctor?.city || "Consultation Clinic";
+                        const fullLocation = `${clinicName}, ${clinicLocation}`;
+                        const cleanDoctorName = doctorName.replace(/^Dr\.\s*/i, "");
+
+                        const googleCalendarUrl = buildGoogleCalendarLink({
+                            title: `Doctor Appointment - Dr. ${cleanDoctorName} (${specialty})`,
+                            description: `In-clinic doctor consultation scheduled via CareScribe.\nDoctor: Dr. ${cleanDoctorName}\nSpecialty: ${specialty}\nClinic: ${fullLocation}\nTime: ${time}`,
+                            location: fullLocation,
+                            startDate,
+                            endDate,
+                        });
+
+                        const sameDayMessage = `Good morning ${patientName}! Today is your appointment with Dr. ${cleanDoctorName} (${specialty}) at ${time} at ${fullLocation}. Please arrive 10 minutes early.`;
+
+                        await sendEmail({
+                            to: patientEmail,
+                            subject: "Today is Your Appointment - CareScribe",
+                            text: sameDayMessage,
+                            recipientName: patientName,
+                            role: "patient",
+                            details: {
+                                "Patient Name": patientName,
+                                "Doctor": `Dr. ${cleanDoctorName}`,
+                                "Specialty / Dept": specialty,
+                                "Appointment Date": `${appointmentDateStr} (Today)`,
+                                "Appointment Time": time,
+                                "Clinic / Hospital": clinicName,
+                                "Location": clinicLocation,
+                                "Status": "Scheduled Today",
+                            },
+                            googleCalendarUrl,
+                        });
+
+                        console.log(`✅ [Reminder] Sent same-day morning email for appointment #${appointment.id}`);
+                    }
+                } catch (err) {
+                    console.error(`❌ [Reminder] Same-day email error for appointment #${appointment.id}:`, err.message);
+                } finally {
+                    activeProcessingKeys.delete(sameDayKey);
                 }
             }
         }

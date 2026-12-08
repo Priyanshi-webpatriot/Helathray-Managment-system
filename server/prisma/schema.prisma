@@ -82,8 +82,9 @@ model Appointment {
   time      String?
   status    String   @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
 
-  patientReminderSent Boolean @default(false)
-  doctorReminderSent  Boolean @default(false)
+  patientReminderSent     Boolean @default(false)
+  doctorReminderSent      Boolean @default(false)
+  patientSameDayEmailSent Boolean @default(false)
 
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
