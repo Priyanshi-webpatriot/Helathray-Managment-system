@@ -108,8 +108,12 @@ export default function DoctorProfile() {
       toast.error("Doctor profile ID not found.");
       return;
     }
-    if (editForm.mobile && !/^\d{10}$/.test(String(editForm.mobile).trim())) {
+    if (editForm.mobile && String(editForm.mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(editForm.mobile).trim())) {
       toast.warning("Mobile number must be exactly 10 digits.");
+      return;
+    }
+    if (editForm.experience && String(editForm.experience).trim() !== "" && String(editForm.experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(editForm.experience).trim())) {
+      toast.warning("Experience (Years) must be a valid number (e.g. 2 or 0.5).");
       return;
     }
 
@@ -173,11 +177,11 @@ export default function DoctorProfile() {
             <div className="doctor-hero-tags-row">
               <span className="doctor-spec-tag">
                 <FaStethoscope className="hero-tag-icon" />
-                {form.specialty || "General Medicine"}
+                {form.specialty || "N/A"}
               </span>
               <span className="doctor-exp-tag">
                 <FaAward className="hero-tag-icon" />
-                {form.experience ? `${form.experience} Experience` : "5+ Years Experience"}
+                {form.experience && form.experience !== "N/A" ? `${form.experience} Years Experience` : "N/A"}
               </span>
               {form.clinicName && (
                 <span className="doctor-clinic-tag">
@@ -221,19 +225,19 @@ export default function DoctorProfile() {
 
             <div className="doctor-info-row">
               <span className="doctor-info-label">Medical Specialty</span>
-              <strong className="doctor-info-value">{form.specialty || "General Medicine"}</strong>
+              <strong className="doctor-info-value">{form.specialty || "N/A"}</strong>
             </div>
 
             <div className="doctor-info-row">
               <span className="doctor-info-label">Clinical Experience</span>
-              <strong className="doctor-info-value">{form.experience ? `${form.experience}` : "5+ Years"}</strong>
+              <strong className="doctor-info-value">{form.experience && form.experience !== "N/A" ? `${form.experience} Years` : "N/A"}</strong>
             </div>
 
             <div className="doctor-info-row">
               <span className="doctor-info-label">OPD Timings</span>
               <strong className="doctor-info-value">
                 <FaClock style={{ marginRight: 6, color: "#0284c7" }} />
-                {form.timing || "09:00 AM - 08:00 PM"}
+                {form.timing || "N/A"}
               </strong>
             </div>
           </div>
@@ -254,14 +258,14 @@ export default function DoctorProfile() {
           <div className="doctor-card-fields-list">
             <div className="doctor-info-row">
               <span className="doctor-info-label">Hospital / Clinic</span>
-              <strong className="doctor-info-value">{form.clinicName || "CareScribe Clinic"}</strong>
+              <strong className="doctor-info-value">{form.clinicName || "N/A"}</strong>
             </div>
 
             <div className="doctor-info-row">
               <span className="doctor-info-label">Contact Phone</span>
               <strong className="doctor-info-value">
                 <FaPhoneAlt style={{ marginRight: 6, color: "#10b981" }} />
-                {form.mobile || "Not specified"}
+                {form.mobile || "N/A"}
               </strong>
             </div>
 
@@ -277,7 +281,7 @@ export default function DoctorProfile() {
               <span className="doctor-info-label">City &amp; State</span>
               <strong className="doctor-info-value">
                 <FaBuilding style={{ marginRight: 6, color: "#0284c7" }} />
-                {form.city || "Ahmedabad"}{form.state ? `, ${form.state}` : ""}
+                {form.city || "N/A"}{form.state && form.state !== "N/A" ? `, ${form.state}` : ""}
               </strong>
             </div>
 
@@ -285,7 +289,7 @@ export default function DoctorProfile() {
               <span className="doctor-info-label">Clinic Address</span>
               <p className="doctor-address-block">
                 <FaMapMarkerAlt style={{ marginRight: 6, color: "#e11d48", flexShrink: 0, marginTop: 2 }} />
-                <span>{form.address || "Address not provided"}</span>
+                <span>{form.address || "N/A"}</span>
               </p>
             </div>
           </div>
@@ -343,9 +347,15 @@ export default function DoctorProfile() {
                     <label>Experience (Years)</label>
                     <input
                       type="text"
-                      value={editForm.experience}
-                      onChange={(e) => setEditForm({ ...editForm, experience: e.target.value })}
-                      placeholder="e.g. 7 Years"
+                      inputMode="decimal"
+                      value={editForm.experience === "N/A" ? "" : editForm.experience}
+                      onChange={(e) => {
+                        const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+                        const parts = cleaned.split(".");
+                        const val = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+                        setEditForm({ ...editForm, experience: val });
+                      }}
+                      placeholder="e.g. 7 or 0.5"
                     />
                   </div>
 

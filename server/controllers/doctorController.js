@@ -7,17 +7,19 @@ export const createDoctor = async (req, res) => {
   try {
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
 
-    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
+    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && String(mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(mobile).trim())) {
       return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    }
+    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
+      return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
     }
 
     if (!email || !password) {
       return res.status(400).json({ error: "Email and password required" });
     }
-    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
-      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
-    }
     const hashedPassword = await bcrypt.hash(password, 10);
+    const cleanOpt = (val) =>
+      val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : "N/A";
 
     // Create user first
     const user = await prisma.user.create({
@@ -31,15 +33,15 @@ export const createDoctor = async (req, res) => {
     const doctor = await prisma.doctor.create({
       data: {
         name,
-        specialty,
+        specialty: cleanOpt(specialty),
         userId: user.id,
-        experience,
-        mobile,
-        clinicName: clinicName || `${name.replace(/^Dr\.?\s*/i, "")} Clinic`,
-        city: city || "Ahmedabad",
-        state: state || "Gujarat",
-        address: address || "Main Hospital Road, City Center",
-        timing: timing || "09:00 AM - 08:00 PM",
+        experience: cleanOpt(experience),
+        mobile: cleanOpt(mobile),
+        clinicName: cleanOpt(clinicName),
+        city: cleanOpt(city),
+        state: cleanOpt(state),
+        address: cleanOpt(address),
+        timing: cleanOpt(timing),
         rating: rating ? parseFloat(rating) : 4.8,
         image: image || null
       },
@@ -166,14 +168,14 @@ export const getDoctorProfile = async (req, res) => {
             doctor = await prisma.doctor.create({
               data: {
                 name: existingUser.name,
-                specialty: "General Medicine",
-                experience: "5+",
-                mobile: "Direct Contact",
-                clinicName: `${existingUser.name.replace(/^Dr\.?\s*/i, "")}'s Clinic`,
-                city: "Ahmedabad",
-                state: "Gujarat",
-                address: "Main OPD Center",
-                timing: "09:00 AM - 08:00 PM",
+                specialty: "N/A",
+                experience: "N/A",
+                mobile: "N/A",
+                clinicName: "N/A",
+                city: "N/A",
+                state: "N/A",
+                address: "N/A",
+                timing: "N/A",
                 userId: existingUser.id
               },
               select: doctorSafeSelect
@@ -207,8 +209,11 @@ export const updateDoctor = async (req, res) => {
     const numId = Number(id);
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
 
-    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && !/^\d{10}$/.test(String(mobile).trim())) {
+    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && String(mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(mobile).trim())) {
       return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    }
+    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
+      return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
     }
 
     // find doctor by uuid, id, OR userId

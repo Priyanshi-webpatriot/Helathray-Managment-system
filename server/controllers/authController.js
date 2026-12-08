@@ -49,6 +49,12 @@ export const registerUser = async (req, res) => {
       }
     }
 
+    if (normalizedRole === "doctor" && experience !== undefined && experience !== null && String(experience).trim() !== "") {
+      if (!/^\d+(\.\d+)?$/.test(String(experience).trim())) {
+        return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
+      }
+    }
+
     // Block admin registration through public endpoint
     if (normalizedRole === "admin") {
       return res.status(403).json({ error: "Admin accounts cannot be created through registration." });
@@ -94,18 +100,20 @@ export const registerUser = async (req, res) => {
       });
     }
     if (normalizedRole === "doctor") {
+      const cleanOpt = (val) =>
+        val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : "N/A";
       await prisma.doctor.create({
         data: {
           name,
-          specialty: specialty || "General Medicine",
+          specialty: cleanOpt(specialty),
           userId: user.id,
-          experience: experience || "5+",
-          mobile: mobile || contact,
-          clinicName: clinicName || `${name.replace(/^Dr\.?\s*/i, "")} Clinic`,
-          city: city || "Ahmedabad",
-          state: state || "Gujarat",
-          address: address || "Main Hospital Road",
-          timing: timing || "09:00 AM - 08:00 PM"
+          experience: cleanOpt(experience),
+          mobile: cleanOpt(mobile || contact),
+          clinicName: cleanOpt(clinicName),
+          city: cleanOpt(city),
+          state: cleanOpt(state),
+          address: cleanOpt(address),
+          timing: cleanOpt(timing)
         }
       });
     }

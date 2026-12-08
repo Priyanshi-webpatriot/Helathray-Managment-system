@@ -393,18 +393,22 @@ export default function PatientDoctors() {
     }
   };
 
-  // EXPORT EXCEL
+  // EXPORT EXCEL (respects active filters)
   const exportToExcel = () => {
-    const excelData = doctors.map((d) => {
+    if (filteredDoctors.length === 0) {
+      toast.info("No doctors match the current filters to export.");
+      return;
+    }
+    const excelData = filteredDoctors.map((d) => {
       const activeAppointment = getActiveDoctorBooking(d.id);
       const pastAppointment = getPastDoctorBooking(d.id);
       return {
         Name: `Dr. ${d.name}`,
-        Specialty: d.specialty || "General Medicine",
-        Experience: d.experience ? `${d.experience} Years` : "—",
-        Clinic: d.clinicName || "CareScribe Clinic",
-        City: d.city || "—",
-        Mobile: d.mobile || "—",
+        Specialty: d.specialty || "N/A",
+        Experience: d.experience && d.experience !== "N/A" ? `${d.experience} Years` : "N/A",
+        Clinic: d.clinicName || "N/A",
+        City: d.city || "N/A",
+        Mobile: d.mobile || "N/A",
         Status: activeAppointment ? "Booked" : "Available",
         AppointmentDate: activeAppointment
           ? activeAppointment.date.split("T")[0]
@@ -431,8 +435,12 @@ export default function PatientDoctors() {
     saveAs(fileData, "Doctors_List.xlsx");
   };
 
-  // EXPORT PDF
+  // EXPORT PDF (respects active filters)
   const downloadPDF = () => {
+    if (filteredDoctors.length === 0) {
+      toast.info("No doctors match the current filters to export.");
+      return;
+    }
     const doc = new jsPDF();
     doc.setFontSize(16);
     doc.text("CareScribe — Available Doctors Directory", 14, 18);
@@ -441,14 +449,14 @@ export default function PatientDoctors() {
 
     const tableColumn = ["Doctor Name", "Specialty", "Experience", "Clinic / City", "Contact", "Status"];
 
-    const tableRows = doctors.map((d) => {
+    const tableRows = filteredDoctors.map((d) => {
       const activeAppointment = getActiveDoctorBooking(d.id);
       return [
         `Dr. ${d.name}`,
-        d.specialty || "General Medicine",
-        d.experience ? `${d.experience} Yrs` : "—",
-        `${d.clinicName || "Clinic"}, ${d.city || ""}`,
-        d.mobile || "—",
+        d.specialty || "N/A",
+        d.experience && d.experience !== "N/A" ? `${d.experience} Yrs` : "N/A",
+        `${d.clinicName || "N/A"}, ${d.city || "N/A"}`,
+        d.mobile || "N/A",
         activeAppointment ? "Booked" : "Available",
       ];
     });
@@ -1430,13 +1438,13 @@ export default function PatientDoctors() {
               <div className="pd-modal-doc-info">
                 <h4>Dr. {modalDoctor.name}</h4>
                 <span className="pd-modal-spec">
-                  {modalDoctor.specialty || "General Medicine"}
+                  {modalDoctor.specialty || "N/A"}
                 </span>
                 <p className="pd-modal-clinic">
-                  <FaMapMarkerAlt /> {modalDoctor.clinicName || "CareScribe Clinic"}, {modalDoctor.city || "Ahmedabad"}
+                  <FaMapMarkerAlt /> {modalDoctor.clinicName || "N/A"}, {modalDoctor.city || "N/A"}
                 </p>
                 <p className="pd-modal-clinic" style={{ marginTop: "4px", color: "#0284c7" }}>
-                  <FaClock /> OPD Timing: <strong>{modalDoctor.timing || "09:00 AM - 08:00 PM"}</strong>
+                  <FaClock /> OPD Timing: <strong>{modalDoctor.timing || "N/A"}</strong>
                 </p>
               </div>
             </div>

@@ -633,14 +633,26 @@ export default function FindClinics() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  className="modal-confirm-booking-btn"
-                  onClick={handleBookAppointment}
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? "Confirming Slot..." : "Confirm & Book In-Clinic Visit"}
-                </button>
+                <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
+                  <button
+                    type="button"
+                    className="modal-cancel-btn"
+                    onClick={() => setActiveClinic(null)}
+                    disabled={isSubmitting}
+                    style={{ flex: "1 1 120px" }}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    className="modal-confirm-booking-btn"
+                    onClick={handleBookAppointment}
+                    disabled={isSubmitting}
+                    style={{ flex: "2 1 200px" }}
+                  >
+                    {isSubmitting ? "Confirming Slot..." : "Confirm & Book In-Clinic Visit"}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -57,6 +57,10 @@ export default function Register() {
         toast.warning("Phone number must be exactly 10 digits.");
         return;
       }
+      if (form.role === "doctor" && form.experience && form.experience.trim() && !/^\d+(\.\d+)?$/.test(form.experience.trim())) {
+        toast.warning("Experience (Years) must be a valid number (e.g. 2 or 0.5).");
+        return;
+      }
       setLoading(true);
       await API.post("/auth/register", form);
       toast.success("Registration successful. Please sign in.");
@@ -254,10 +258,16 @@ export default function Register() {
                     <label>Experience (Years)</label>
                     <input
                       className="auth-input"
-                      placeholder="e.g. 12+"
+                      placeholder="e.g. 12 or 0.5"
                       type="text"
+                      inputMode="decimal"
                       value={form.experience || ""}
-                      onChange={e => setForm({ ...form, experience: e.target.value })}
+                      onChange={e => {
+                        const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+                        const parts = cleaned.split(".");
+                        const val = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+                        setForm({ ...form, experience: val });
+                      }}
                     />
                   </div>
                 </div>

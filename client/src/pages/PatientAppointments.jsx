@@ -372,7 +372,7 @@ export default function PatientAppointments() {
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
               >
-                Close
+                Cancel
               </button>
               <button
                 type="button"

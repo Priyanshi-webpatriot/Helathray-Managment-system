@@ -2691,4 +2691,141 @@
   }
 }
 
+/* ── UNIFIED POPUP / MODAL DESIGN ACROSS ALL PAGES ── */
+.patient-modal-overlay,
+.pp-modal-overlay,
+.appt-modal-backdrop,
+.clinic-modal-overlay,
+.pd-modal-overlay {
+  background: rgba(15, 23, 42, 0.55) !important;
+  backdrop-filter: blur(5px);
+}
+
+.patient-modal-overlay .patient-modal-card,
+.pp-modal-overlay .pp-modal-card,
+.appt-modal-backdrop .appt-modal,
+.clinic-modal-overlay .clinic-modal-card,
+.pd-modal-overlay .pd-modal-content {
+  border-radius: 20px !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important;
+  background: #ffffff !important;
+}
+
+.patient-modal-card .patient-modal-header,
+.pp-modal-card .pp-modal-header,
+.appt-modal .appt-modal-header,
+.clinic-modal-card .clinic-modal-header,
+.pd-modal-content .pd-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.patient-modal-card .patient-modal-close-btn,
+.pp-modal-card .pp-modal-close-btn,
+.appt-modal .appt-modal-close,
+.clinic-modal-card .modal-close-btn,
+.pd-modal-content .pd-modal-close-btn {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px;
+  border-radius: 50% !important;
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 15px !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s ease !important;
+  padding: 0 !important;
+}
+
+.patient-modal-card .patient-modal-close-btn:hover,
+.pp-modal-card .pp-modal-close-btn:hover,
+.appt-modal .appt-modal-close:hover,
+.clinic-modal-card .modal-close-btn:hover,
+.pd-modal-content .pd-modal-close-btn:hover {
+  background: #fee2e2 !important;
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+  transform: rotate(90deg);
+}
+
+.patient-modal-card .modal-cancel-btn,
+.pp-modal-card .pp-btn-cancel,
+.appt-modal .appt-modal-footer .appt-page-btn,
+.clinic-modal-card .modal-cancel-btn,
+.pd-modal-content .pd-modal-cancel-btn {
+  padding: 10px 20px !important;
+  border-radius: 10px !important;
+  border: 1px solid #cbd5e1 !important;
+  background: #f8fafc !important;
+  color: #475569 !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  cursor: pointer;
+  transition: all 0.18s ease !important;
+}
+
+.patient-modal-card .modal-cancel-btn:hover,
+.pp-modal-card .pp-btn-cancel:hover,
+.appt-modal .appt-modal-footer .appt-page-btn:hover,
+.clinic-modal-card .modal-cancel-btn:hover,
+.pd-modal-content .pd-modal-cancel-btn:hover {
+  background: #f1f5f9 !important;
+  color: #0f172a !important;
+  border-color: #94a3b8 !important;
+}
+
+/* ── GLOBAL MODERN USER-FRIENDLY DROPDOWN (<select>) DESIGN ── */
+select,
+.pp-form-select,
+.modal-time-picker,
+select.pd-modal-input,
+select.appt-input,
+select.auth-input,
+select.filter-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: #f8fafc;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 16px 16px;
+  padding: 10px 38px 10px 14px;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  line-height: 1.4;
+}
+
+select:hover:not(:disabled) {
+  border-color: #0284c7;
+  background-color: #ffffff;
+}
+
+select:focus {
+  outline: none;
+  border-color: #0284c7;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+}
+
+select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  background-color: #f1f5f9;
+}
+
 
