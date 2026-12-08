@@ -1012,7 +1012,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     className="doc-guest-btn-secondary"
-                    onClick={() => navigate("/register")}
+                    onClick={() => navigate("/register?role=doctor")}
                   >
                     Register Your Clinic
                   </button>

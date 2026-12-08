@@ -2366,4 +2366,295 @@
   box-shadow: 0 6px 20px rgba(2, 132, 199, 0.4);
 }
 
+/* ── UNIFIED RESPONSIVE HEADER (MOBILE & TABLET) ── */
+.mobile-menu-toggle,
+.mobile-doc-controls,
+.mobile-nav-drawer {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .practo-navbar-container,
+  .doctor-navbar-container {
+    height: 60px;
+    padding: 0 16px;
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .practo-header-center,
+  .practo-nav-actions,
+  .doctor-nav-actions {
+    display: none !important;
+  }
+
+  .mobile-doc-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+  }
+
+  .mobile-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 18px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .mobile-doc-controls .mobile-menu-toggle {
+    margin-left: 0;
+  }
+
+  .mobile-nav-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    background: #ffffff;
+    border-top: 1px solid #e2e8f0;
+    box-shadow: 0 14px 28px rgba(15, 23, 42, 0.08);
+  }
+
+  .mobile-drawer-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mobile-drawer-label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
+  }
+
+  .mobile-portal-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #f1f5f9;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+
+  .mobile-portal-toggle button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: none;
+    background: transparent;
+    color: #475569;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-portal-toggle button.active {
+    background: #0284c7;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+  }
+
+  .mobile-drawer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mobile-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    text-decoration: none;
+    color: #334155;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mobile-drawer-link.active {
+    background: #f0f9ff;
+    color: #0284c7;
+    font-weight: 700;
+  }
+
+  .mobile-drawer-auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .mobile-auth-btn {
+    padding: 11px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .mobile-auth-btn.secondary {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0284c7;
+  }
+
+  .mobile-auth-btn.primary {
+    background: #0284c7;
+    border: 1px solid #0284c7;
+    color: #ffffff;
+  }
+
+  .mobile-drawer-user-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .mobile-drawer-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    cursor: pointer;
+  }
+
+  .mobile-logout-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid #fecaca;
+    background: #fef2f2;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-sub-practo {
+    display: none;
+  }
+}
+
+/* ── MOBILE & TABLET RESPONSIVE LAYOUT (PATIENT PORTAL) ── */
+@media (max-width: 960px) {
+  .patient-web-main {
+    padding: 0 0 32px;
+  }
+
+  .patient-web-container {
+    padding: 0 16px !important;
+  }
+
+  .practo-services-grid,
+  .practo-concerns-grid,
+  .practo-specialties-grid,
+  .practo-doctors-grid,
+  .practo-stories-grid,
+  .practo-guarantee-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .practo-footer-container {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+  }
+}
+
+@media (max-width: 640px) {
+  .practo-hero-heading {
+    font-size: 24px;
+  }
+
+  .practo-hero-subheading {
+    font-size: 13.5px;
+  }
+
+  .practo-search-container {
+    flex-direction: column;
+    align-items: stretch;
+    border-radius: 16px;
+  }
+
+  .practo-search-location {
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 12px 14px;
+    box-sizing: border-box;
+  }
+
+  .practo-search-doctor {
+    padding: 12px 14px;
+  }
+
+  .practo-search-submit-btn {
+    width: calc(100% - 16px);
+    margin: 0 8px 10px;
+    text-align: center;
+  }
+
+  .home-section-spacious {
+    padding: 34px 0;
+  }
+
+  .practo-services-grid,
+  .practo-concerns-grid,
+  .practo-specialties-grid,
+  .practo-doctors-grid,
+  .practo-stories-grid,
+  .practo-guarantee-grid,
+  .practo-footer-container,
+  .modal-slot-inputs {
+    grid-template-columns: 1fr !important;
+  }
+
+  .practo-specialties-container {
+    padding: 16px;
+  }
+
+  .practo-guarantee-banner {
+    padding: 22px 16px !important;
+  }
+
+  .footer-bottom-inner {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+
+  .patient-modal-card {
+    padding: 18px 14px !important;
+    margin: 12px;
+  }
+}
+
 

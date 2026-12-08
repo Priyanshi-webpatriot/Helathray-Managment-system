@@ -4,7 +4,7 @@ import "../styles/layout.css";
 import "../styles/patientWebsite.css";
 import "../styles/doctorWebsite.css";
 import { BsHospital, BsCalendar2Check, BsPeople, BsActivity, BsShieldLock, BsFileEarmarkMedical, BsCheckCircleFill, BsClockHistory } from "react-icons/bs";
-import { FaUserMd, FaUserInjured, FaSignOutAlt, FaPhoneAlt, FaMapMarkerAlt, FaLock, FaShieldAlt, FaStethoscope } from "react-icons/fa";
+import { FaUserMd, FaUserInjured, FaSignOutAlt, FaPhoneAlt, FaMapMarkerAlt, FaLock, FaShieldAlt, FaStethoscope, FaBars, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import ChatBox from "../components/ChatBox";
 import DoctorNavbarBell from "../components/DoctorNavbarBell";
@@ -13,10 +13,13 @@ export default function Layout() {
   const user = JSON.parse(localStorage.getItem("user"));
   const navigate = useNavigate();
   const [guestRole, setGuestRole] = useState(() => localStorage.getItem("guestPortal") || "patient");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
   const switchGuestPortal = (nextRole) => {
     localStorage.setItem("guestPortal", nextRole);
     setGuestRole(nextRole);
     window.dispatchEvent(new Event("guestPortalChanged"));
+    setMobileMenuOpen(false);
     navigate("/");
   };
 
@@ -98,9 +101,10 @@ export default function Layout() {
               </nav>
             </div>
 
-            <div className="practo-nav-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div className="practo-nav-actions portal-header-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               {/* Portal Switcher: Choose Patient or Doctor */}
               <div
+                className="portal-switcher"
                 role="group"
                 aria-label="Choose Portal"
                 style={{
@@ -151,7 +155,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="doctor-logout-btn"
+                className="doctor-logout-btn portal-auth-btn"
                 style={{
                   borderColor: "#bae6fd",
                   background: "#f0f9ff",
@@ -162,8 +166,8 @@ export default function Layout() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate("/register")}
-                className="doctor-logout-btn"
+                onClick={() => navigate(isDocGuest ? "/register?role=doctor" : "/register")}
+                className="doctor-logout-btn portal-auth-btn"
                 style={{
                   borderColor: "#0284c7",
                   background: "#0284c7",
@@ -173,7 +177,85 @@ export default function Layout() {
                 <span>Sign Up</span>
               </button>
       </div>
+
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              {mobileMenuOpen ? <FaTimes /> : <FaBars />}
+            </button>
       </div>
+
+          {mobileMenuOpen && (
+            <div className="mobile-nav-drawer">
+              <div className="mobile-drawer-section">
+                <span className="mobile-drawer-label">Portal Mode</span>
+                <div className="mobile-portal-toggle" role="group" aria-label="Choose Portal">
+                  <button
+                    type="button"
+                    className={!isDocGuest ? "active" : ""}
+                    onClick={() => switchGuestPortal("patient")}
+                  >
+                    <FaUserInjured /> Patient
+                  </button>
+                  <button
+                    type="button"
+                    className={isDocGuest ? "active" : ""}
+                    onClick={() => switchGuestPortal("doctor")}
+                  >
+                    <FaUserMd /> Doctor
+                  </button>
+                </div>
+              </div>
+
+              <div className="mobile-drawer-links">
+                {isDocGuest ? (
+                  <>
+                    <NavLink to="/preview/doctor/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <BsCalendar2Check /> <span>Appointments</span>
+                    </NavLink>
+                    <NavLink to="/preview/doctor/ehr" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <FaUserInjured /> <span>Patient EHR</span>
+                    </NavLink>
+                    <NavLink to="/preview/doctor/history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <BsClockHistory /> <span>Patient History</span>
+                    </NavLink>
+                  </>
+                ) : (
+                  <>
+                    <NavLink to="/preview/patient/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <BsCalendar2Check /> <span>Appointments</span>
+                    </NavLink>
+                    <NavLink to="/preview/patient/notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <BsFileEarmarkMedical /> <span>Health Notes</span>
+                    </NavLink>
+                    <NavLink to="/preview/patient/profile" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                      <FaUserInjured /> <span>Health Profile</span>
+                    </NavLink>
+                  </>
+                )}
+              </div>
+
+              <div className="mobile-drawer-auth">
+                <button
+                  type="button"
+                  className="mobile-auth-btn secondary"
+                  onClick={() => { setMobileMenuOpen(false); navigate("/login"); }}
+                >
+                  Login
+                </button>
+                <button
+                  type="button"
+                  className="mobile-auth-btn primary"
+                  onClick={() => { setMobileMenuOpen(false); navigate(isDocGuest ? "/register?role=doctor" : "/register"); }}
+                >
+                  Sign Up
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
         <main className={isDocGuest ? "doctor-web-main" : "patient-web-main"}>
@@ -266,7 +348,42 @@ export default function Layout() {
                 <span>Log out</span>
               </button>
       </div>
+
+            <button
+              type="button"
+              className="mobile-menu-toggle"
+              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              {mobileMenuOpen ? <FaTimes /> : <FaBars />}
+            </button>
       </div>
+
+          {mobileMenuOpen && (
+            <div className="mobile-nav-drawer">
+              <div className="mobile-drawer-links">
+                <NavLink to="/my-appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsCalendar2Check /> <span>My Appointments</span>
+                </NavLink>
+                <NavLink to="/patient-notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsFileEarmarkMedical /> <span>Consultation Notes</span>
+                </NavLink>
+                <NavLink to="/patient-profile" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsActivity /> <span>Health Records</span>
+                </NavLink>
+              </div>
+
+              <div className="mobile-drawer-user-row">
+                <div className="mobile-drawer-user" onClick={() => { setMobileMenuOpen(false); navigate("/patient-profile"); }}>
+                  <div className="practo-user-avatar">{user?.name?.[0]?.toUpperCase() || "P"}</div>
+                  <span>{user?.name || "Patient"}</span>
+                </div>
+                <button type="button" className="mobile-logout-btn" onClick={() => { setMobileMenuOpen(false); logout(); }}>
+                  <FaSignOutAlt /> <span>Log out</span>
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* Main Viewport */}
@@ -382,31 +499,33 @@ export default function Layout() {
       </div>
 
             {/* Doctor Navigation Menu */}
-            <nav className="doctor-nav-menu">
-              <NavLink 
-                to="/appointments" 
-                className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
-              >
-                <BsCalendar2Check className="nav-icon" />
-                <span>Appointments</span>
-              </NavLink>
+            <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
+              <nav className="doctor-nav-menu">
+                <NavLink 
+                  to="/appointments" 
+                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                >
+                  <BsCalendar2Check className="nav-icon" />
+                  <span>Appointments</span>
+                </NavLink>
 
-              <NavLink 
-                to="/patients-details" 
-                className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
-              >
-                <FaUserInjured className="nav-icon" />
-                <span>Patient EHR &amp; Analysis</span>
-              </NavLink>
+                <NavLink 
+                  to="/patients-details" 
+                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                >
+                  <FaUserInjured className="nav-icon" />
+                  <span>Patient EHR &amp; Analysis</span>
+                </NavLink>
 
-              <NavLink 
-                to="/patient-history" 
-                className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
-              >
-                <BsClockHistory className="nav-icon" />
-                <span>Patient History</span>
-              </NavLink>
-            </nav>
+                <NavLink 
+                  to="/patient-history" 
+                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                >
+                  <BsClockHistory className="nav-icon" />
+                  <span>Patient History</span>
+                </NavLink>
+              </nav>
+            </div>
 
             {/* Right Actions: Notifications Bell, Doctor Profile Pill & Sign Out */}
             <div className="doctor-nav-actions">
@@ -434,7 +553,45 @@ export default function Layout() {
                 <span>Log out</span>
               </button>
       </div>
+
+            <div className="mobile-doc-controls">
+              <DoctorNavbarBell />
+              <button
+                type="button"
+                className="mobile-menu-toggle"
+                aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+              >
+                {mobileMenuOpen ? <FaTimes /> : <FaBars />}
+              </button>
+            </div>
       </div>
+
+          {mobileMenuOpen && (
+            <div className="mobile-nav-drawer">
+              <div className="mobile-drawer-links">
+                <NavLink to="/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsCalendar2Check /> <span>Appointments</span>
+                </NavLink>
+                <NavLink to="/patients-details" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <FaUserInjured /> <span>Patient EHR &amp; Analysis</span>
+                </NavLink>
+                <NavLink to="/patient-history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsClockHistory /> <span>Patient History</span>
+                </NavLink>
+              </div>
+
+              <div className="mobile-drawer-user-row">
+                <div className="mobile-drawer-user" onClick={() => { setMobileMenuOpen(false); navigate("/doctor-profile"); }}>
+                  <div className="doctor-user-avatar">{user?.name?.[0]?.toUpperCase() || "D"}</div>
+                  <span>Dr. {user?.name || "Doctor"}</span>
+                </div>
+                <button type="button" className="mobile-logout-btn" onClick={() => { setMobileMenuOpen(false); logout(); }}>
+                  <FaSignOutAlt /> <span>Log out</span>
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* Main Viewport for Doctor */}

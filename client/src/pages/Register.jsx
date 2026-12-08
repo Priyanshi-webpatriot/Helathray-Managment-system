@@ -1,18 +1,24 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import API from "../api";
 import "../styles/auth.css";
 import { BsHospital, BsShieldLock } from "react-icons/bs";
 import { FaUserPlus, FaUserMd, FaUserInjured } from "react-icons/fa";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 
 export default function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialRole =
+    searchParams.get("role") === "doctor" ||
+    (!searchParams.get("role") && localStorage.getItem("guestPortal") === "doctor")
+      ? "doctor"
+      : "patient";
   const [form, setForm] = useState({
     name: "",
     email: "",
     password: "",
-    role: "patient",
+    role: initialRole,
     age: "",
     gender: "",
     contact: "",
@@ -21,6 +27,13 @@ export default function Register() {
     mobile: ""
   });
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const paramRole = searchParams.get("role");
+    if (paramRole === "doctor" || paramRole === "patient") {
+      setForm((prev) => ({ ...prev, role: paramRole }));
+    }
+  }, [searchParams]);
 
   const handleRegister = async () => {
     try {

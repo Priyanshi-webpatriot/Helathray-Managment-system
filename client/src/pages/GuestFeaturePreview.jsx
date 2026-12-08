@@ -337,7 +337,7 @@ export default function GuestFeaturePreview() {
                 <button
                   type="button"
                   className="doc-guest-btn-secondary"
-                  onClick={() => navigate("/register")}
+                  onClick={() => navigate(isDoctor ? "/register?role=doctor" : "/register?role=patient")}
                 >
                   {isDoctor ? "Register Your Clinic" : "Create Patient Account"}
                 </button>
