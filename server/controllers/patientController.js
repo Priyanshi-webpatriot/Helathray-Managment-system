@@ -2,6 +2,7 @@ import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt"; 
 import { encrypt, decrypt, decryptPatient, decryptPatientsList } from "../utils/cryptoUtil.js"; 
 import { idOrUuidWhere } from "../utils/resolveId.js";
+import { validatePhoneNumber } from "../utils/phoneValidator.js";
 
 const ALLOWED_PATIENT_STATUSES = ["ACTIVE", "CRITICAL", "DISCHARGED"];
 const ALLOWED_GENDERS = ["Male", "Female", "Other"];
@@ -29,8 +30,11 @@ const validatePatientFields = ({ name, age, gender, contact, bloodGroup, status,
   if (status !== undefined && status !== "" && !ALLOWED_PATIENT_STATUSES.includes(String(status).trim().toUpperCase())) {
     return "Invalid patient status.";
   }
-  if (contact !== undefined && contact !== null && String(contact).trim() !== "" && !/^\d{10}$/.test(String(contact).trim())) {
-    return "Contact number must be exactly 10 digits.";
+  if (contact !== undefined && contact !== null && String(contact).trim() !== "") {
+    const phoneCheck = validatePhoneNumber(contact);
+    if (!phoneCheck.valid) {
+      return phoneCheck.error;
+    }
   }
   if (medicalNotes !== undefined && medicalNotes !== null && (typeof medicalNotes !== "string" || medicalNotes.length > 2000)) {
     return "Medical notes must be a string within 2000 characters.";

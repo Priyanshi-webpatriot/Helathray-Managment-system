@@ -5,6 +5,7 @@ import prisma from "../prisma/client.js";
 import { sendEmail } from "../utils/sendEmail.js";
 import { saveResetOtp, verifyStoredOtp, clearStoredOtp } from "../utils/passwordResetStore.js";
 import { logAuditEvent } from "../utils/auditLogger.js";
+import { validatePhoneNumber } from "../utils/phoneValidator.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
@@ -28,7 +29,27 @@ export const validatePasswordStrength = (password) => {
 // REGISTER
 export const registerUser = async (req, res) => {
   try {
-    const { name, email, password, role, age, gender, contact, specialty, experience, mobile, clinicName, city, state, address, timing } = req.body;
+    const {
+      name,
+      email,
+      password,
+      role,
+      age,
+      gender,
+      contact,
+      specialty,
+      experience,
+      mobile,
+      clinicName,
+      city,
+      state,
+      address,
+      timing,
+      orgAction,
+      organizationName,
+      organizationType,
+      organizationId,
+    } = req.body;
 
     if (!name || !email || !password) {
       return res.status(400).json({ error: "Name, email, and password are required." });
@@ -43,10 +64,9 @@ export const registerUser = async (req, res) => {
     const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
 
     const phoneToCheck = normalizedRole === "doctor" ? (mobile || contact) : contact;
-    if (phoneToCheck !== undefined && phoneToCheck !== null && String(phoneToCheck).trim() !== "") {
-      if (!/^\d{10}$/.test(String(phoneToCheck).trim())) {
-        return res.status(400).json({ error: "Phone number must be exactly 10 digits." });
-      }
+    const phoneValidation = validatePhoneNumber(phoneToCheck);
+    if (!phoneValidation.valid) {
+      return res.status(400).json({ error: phoneValidation.error });
     }
 
     if (normalizedRole === "doctor" && experience !== undefined && experience !== null && String(experience).trim() !== "") {
@@ -65,6 +85,32 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: "Invalid role. Only 'patient' or 'doctor' are allowed." });
     }
 
+    const ALLOWED_ORG_TYPES = ["CLINIC", "HOSPITAL", "MULTI_SPECIALTY_CLINIC", "SPECIALTY_CLINIC"];
+    let resolvedJoinOrg = null;
+
+    if (normalizedRole === "doctor") {
+      if (orgAction === "create") {
+        if (!organizationName || String(organizationName).trim().length < 2) {
+          return res.status(400).json({ error: "Organization name is required when creating a new organization." });
+        }
+        const normalizedOrgType = String(organizationType || "CLINIC").trim().toUpperCase();
+        if (!ALLOWED_ORG_TYPES.includes(normalizedOrgType)) {
+          return res.status(400).json({ error: "Invalid organization type." });
+        }
+      } else if (orgAction === "join") {
+        if (organizationId) {
+          resolvedJoinOrg = await prisma.organization.findUnique({
+            where: { id: Number(organizationId) },
+          });
+          if (!resolvedJoinOrg) {
+            return res.status(404).json({ error: "Selected organization not found." });
+          }
+        } else {
+          return res.status(400).json({ error: "Please select an organization to join." });
+        }
+      }
+    }
+
     const existingUser = await prisma.user.findUnique({
       where: { email: normalizedEmail }
     });
@@ -77,46 +123,95 @@ export const registerUser = async (req, res) => {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create User
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email: normalizedEmail,
-        password: hashedPassword,
-        role: normalizedRole
+    // Create User + Profile (+ Organization/Membership if doctor) atomically
+    await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          name,
+          email: normalizedEmail,
+          password: hashedPassword,
+          role: normalizedRole
+        }
+      });
+
+      if (normalizedRole === "patient") {
+        await tx.patient.create({
+          data: {
+            name,
+            age: Number(age),
+            gender,
+            contact,
+            userId: user.id
+          }
+        });
+      }
+
+      if (normalizedRole === "doctor") {
+        const cleanOpt = (val) =>
+          val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : "N/A";
+
+        let targetOrgId = null;
+        let resolvedClinicName = cleanOpt(clinicName);
+
+        if (orgAction === "create") {
+          const normalizedOrgType = String(organizationType || "CLINIC").trim().toUpperCase();
+          const newOrg = await tx.organization.create({
+            data: {
+              name: String(organizationName).trim(),
+              type: normalizedOrgType,
+              city: cleanOpt(city) === "N/A" ? null : cleanOpt(city),
+              state: cleanOpt(state) === "N/A" ? null : cleanOpt(state),
+              address: cleanOpt(address) === "N/A" ? null : cleanOpt(address),
+              phone: cleanOpt(mobile || contact) === "N/A" ? null : cleanOpt(mobile || contact),
+              createdByUserId: user.id,
+            },
+          });
+          targetOrgId = newOrg.id;
+          resolvedClinicName = newOrg.name;
+        } else if (orgAction === "join" && resolvedJoinOrg) {
+          targetOrgId = resolvedJoinOrg.id;
+          resolvedClinicName = resolvedJoinOrg.name;
+        }
+
+        const doctor = await tx.doctor.create({
+          data: {
+            name,
+            specialty: cleanOpt(specialty),
+            userId: user.id,
+            organizationId: targetOrgId,
+            experience: cleanOpt(experience),
+            mobile: cleanOpt(mobile || contact),
+            clinicName: resolvedClinicName,
+            city: cleanOpt(city),
+            state: cleanOpt(state),
+            address: cleanOpt(address),
+            timing: cleanOpt(timing),
+          }
+        });
+
+        if (orgAction === "create" && targetOrgId) {
+          await tx.organizationMember.create({
+            data: {
+              organizationId: targetOrgId,
+              doctorId: doctor.id,
+              userId: user.id,
+              role: "ORG_ADMIN",
+              status: "APPROVED",
+            },
+          });
+        } else if (orgAction === "join" && targetOrgId) {
+          await tx.organizationMember.create({
+            data: {
+              organizationId: targetOrgId,
+              doctorId: doctor.id,
+              userId: user.id,
+              role: "DOCTOR",
+              status: "PENDING",
+            },
+          });
+        }
       }
     });
-
-    // Create related profile
-    if (normalizedRole === "patient") {
-      await prisma.patient.create({
-        data: {
-          name,
-          age: Number(age),
-          gender,
-          contact,
-          userId: user.id
-        }
-      });
-    }
-    if (normalizedRole === "doctor") {
-      const cleanOpt = (val) =>
-        val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : "N/A";
-      await prisma.doctor.create({
-        data: {
-          name,
-          specialty: cleanOpt(specialty),
-          userId: user.id,
-          experience: cleanOpt(experience),
-          mobile: cleanOpt(mobile || contact),
-          clinicName: cleanOpt(clinicName),
-          city: cleanOpt(city),
-          state: cleanOpt(state),
-          address: cleanOpt(address),
-          timing: cleanOpt(timing)
-        }
-      });
-    }
 
     res.status(201).json({
       message: "Registration processed. If this email is new, your account has been created. Please proceed to login.",

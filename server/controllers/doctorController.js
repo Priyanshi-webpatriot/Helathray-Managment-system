@@ -1,14 +1,16 @@
 import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt";
 import { idOrUuidWhere, isUuid } from "../utils/resolveId.js";
+import { validatePhoneNumber } from "../utils/phoneValidator.js";
 
 // Create doctor
 export const createDoctor = async (req, res) => {
   try {
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
 
-    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && String(mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(mobile).trim())) {
-      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    const mobileCheck = validatePhoneNumber(mobile);
+    if (!mobileCheck.valid) {
+      return res.status(400).json({ error: mobileCheck.error });
     }
     if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
       return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
@@ -209,41 +211,63 @@ export const updateDoctor = async (req, res) => {
     const numId = Number(id);
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
 
-    if (mobile !== undefined && mobile !== null && String(mobile).trim() !== "" && String(mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(mobile).trim())) {
-      return res.status(400).json({ error: "Mobile number must be exactly 10 digits." });
+    const mobileCheck = validatePhoneNumber(mobile);
+    if (!mobileCheck.valid) {
+      return res.status(400).json({ error: mobileCheck.error });
     }
     if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
       return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
     }
 
-    // find doctor by uuid, id, OR userId
-    let doctor = await prisma.doctor.findFirst({
-      where: isUuid(id)
-        ? { OR: [{ uuid: id.trim() }, { user: { uuid: id.trim() } }] }
-        : { OR: [{ id: numId }, { userId: numId }] },
-    });
-
-    if (!doctor) {
-      return res.status(404).json({ error: "Doctor not found" });
-    }
-
     const callerRole = String(req.user?.role || "").toLowerCase();
     const callerUserId = Number(req.user?.id);
-    if (callerRole !== "admin" && doctor.userId !== callerUserId) {
-      return res.status(403).json({ error: "Access denied. You can only update your own doctor profile." });
+
+    let doctor = null;
+    if (callerRole !== "admin") {
+      // Always scope non-admin updates directly to the authenticated doctor's userId
+      // to avoid id vs userId collisions in OR queries.
+      doctor = await prisma.doctor.findUnique({
+        where: { userId: callerUserId },
+        include: { user: { select: { uuid: true } } },
+      });
+      if (!doctor) {
+        return res.status(404).json({ error: "Doctor not found" });
+      }
+      const cleanParam = String(id || "").trim();
+      const matchesOwn =
+        (!isNaN(numId) && (numId === doctor.id || numId === doctor.userId)) ||
+        (isUuid(cleanParam) && (cleanParam === doctor.uuid || cleanParam === doctor.user?.uuid));
+      if (!matchesOwn) {
+        return res.status(403).json({ error: "Access denied. You can only update your own doctor profile." });
+      }
+    } else {
+      doctor = await prisma.doctor.findFirst({
+        where: isUuid(id)
+          ? { OR: [{ uuid: id.trim() }, { user: { uuid: id.trim() } }] }
+          : { id: numId },
+      });
+      if (!doctor && !isNaN(numId)) {
+        doctor = await prisma.doctor.findFirst({ where: { userId: numId } });
+      }
+      if (!doctor) {
+        return res.status(404).json({ error: "Doctor not found" });
+      }
     }
 
+    const cleanOpt = (val) =>
+      val !== undefined && val !== null && String(val).trim() !== "" ? String(val).trim() : "N/A";
+
     const updatedData = {
-      name,
-      specialty,
-      experience,
-      mobile,
+      name: name ? String(name).trim() : doctor.name,
+      specialty: specialty !== undefined ? cleanOpt(specialty) : doctor.specialty,
+      experience: experience !== undefined ? cleanOpt(experience) : doctor.experience,
+      mobile: mobile !== undefined ? cleanOpt(mobile) : doctor.mobile,
     };
-    if (clinicName !== undefined) updatedData.clinicName = clinicName;
-    if (city !== undefined) updatedData.city = city;
-    if (state !== undefined) updatedData.state = state;
-    if (address !== undefined) updatedData.address = address;
-    if (timing !== undefined) updatedData.timing = timing;
+    if (clinicName !== undefined) updatedData.clinicName = cleanOpt(clinicName);
+    if (city !== undefined) updatedData.city = cleanOpt(city);
+    if (state !== undefined) updatedData.state = cleanOpt(state);
+    if (address !== undefined) updatedData.address = cleanOpt(address);
+    if (timing !== undefined) updatedData.timing = cleanOpt(timing);
     if (rating !== undefined) updatedData.rating = parseFloat(rating);
     if (image !== undefined) updatedData.image = image;
 
@@ -252,18 +276,19 @@ export const updateDoctor = async (req, res) => {
       data: updatedData,
     });
 
-    // prepare user update
-    let userData = {
-      name,
-      email,
-    };
-
+    // prepare user update safely
+    const userData = {};
+    if (name && String(name).trim()) {
+      userData.name = String(name).trim();
+    }
+    if (email && String(email).trim()) {
+      userData.email = String(email).trim().toLowerCase();
+    }
     if (password) {
-      const hashedPassword = await bcrypt.hash(password, 10);
-      userData.password = hashedPassword;
+      userData.password = await bcrypt.hash(password, 10);
     }
 
-    if (doctor.userId) {
+    if (doctor.userId && Object.keys(userData).length > 0) {
       await prisma.user.update({
         where: { id: doctor.userId },
         data: userData,

@@ -23,21 +23,38 @@
     { "key": "appointmentId", "value": "", "type": "string" },
     { "key": "noteId", "value": "", "type": "string" },
     { "key": "reminderId", "value": "", "type": "string" },
-    { "key": "recordId", "value": "", "type": "string" }
+    { "key": "recordId", "value": "", "type": "string" },
+    { "key": "organizationId", "value": "", "type": "string" },
+    { "key": "departmentId", "value": "", "type": "string" },
+    { "key": "memberId", "value": "", "type": "string" },
+    { "key": "scheduleId", "value": "", "type": "string" }
   ],
   "item": [
     {
       "name": "1. Auth",
       "item": [
         {
-          "name": "Register User",
+          "name": "Register Doctor (Create New Organization)",
           "request": {
             "auth": { "type": "noauth" },
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\"\n}"
+              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"create\",\n  \"organizationName\": \"CareScribe Heart Institute\",\n  \"organizationType\": \"HOSPITAL\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"12\",\n  \"mobile\": \"+919876543210\",\n  \"city\": \"Ahmedabad\",\n  \"state\": \"Gujarat\",\n  \"address\": \"CG Road, Navrangpura\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Doctor (Join Existing Organization)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Neha Patel\",\n  \"email\": \"neha@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"join\",\n  \"organizationId\": \"{{organizationId}}\",\n  \"specialty\": \"Orthopedics\",\n  \"experience\": \"4.5\",\n  \"mobile\": \"+919876543211\"\n}"
             },
             "url": "{{baseUrl}}/auth/register"
           }
@@ -672,6 +689,146 @@
           "request": {
             "method": "GET",
             "url": "{{baseUrl}}/audit?limit=100"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Organizations",
+      "item": [
+        {
+          "name": "Get Public Organizations (Auto-saves {{organizationId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"organizationId\", String(list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/public"
+          }
+        },
+        {
+          "name": "Get My Organization (Auto-saves {{organizationId}}, {{departmentId}}, {{memberId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.organization?.id) pm.collectionVariables.set(\"organizationId\", String(data.organization.id));",
+                  "if (Array.isArray(data.departments) && data.departments.length > 0) {",
+                  "  pm.collectionVariables.set(\"departmentId\", String(data.departments[0].id));",
+                  "}",
+                  "if (Array.isArray(data.members) && data.members.length > 0) {",
+                  "  pm.collectionVariables.set(\"memberId\", String(data.members[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/my"
+          }
+        },
+        {
+          "name": "Create Department (ORG_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cardiology\",\n  \"description\": \"Heart & Vascular OPD Wing\"\n}"
+            },
+            "url": "{{baseUrl}}/organizations/departments"
+          }
+        },
+        {
+          "name": "Delete Department (ORG_ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/organizations/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Update Member Role / Status / Department (ORG_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"role\": \"DOCTOR\",\n  \"departmentId\": \"{{departmentId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/organizations/members/{{memberId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. OPD Management",
+      "item": [
+        {
+          "name": "Get OPD Schedules (Auto-saves {{scheduleId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"scheduleId\", String(list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/opd/schedules"
+          }
+        },
+        {
+          "name": "Create OPD Schedule / Shift",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"doctor\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"dayOfWeek\": \"ALL\",\n  \"shiftName\": \"Morning OPD\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"17:00\",\n  \"breakStart\": \"13:00\",\n  \"breakEnd\": \"14:00\",\n  \"slotDurationMinutes\": 30,\n  \"patientCapacity\": 25\n}"
+            },
+            "url": "{{baseUrl}}/opd/schedules"
+          }
+        },
+        {
+          "name": "Update OPD Schedule / Shift",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": \"MON\",\n  \"shiftName\": \"Morning OPD\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"16:00\",\n  \"breakStart\": \"13:00\",\n  \"breakEnd\": \"13:30\",\n  \"slotDurationMinutes\": 30,\n  \"patientCapacity\": 30,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/opd/schedules/{{scheduleId}}"
+          }
+        },
+        {
+          "name": "Delete OPD Schedule / Shift",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/opd/schedules/{{scheduleId}}"
           }
         }
       ]

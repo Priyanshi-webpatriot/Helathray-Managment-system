@@ -10,6 +10,8 @@
   --primary: #0284c7;          /* Clinical Blue */
   --primary-hover: #0369a1;
   --primary-light: #f0f9ff;
+  --primary-border: #bae6fd;
+  --primary-ring: rgba(2, 132, 199, 0.16);
   
   --teal: #0d9488;             /* Medical Teal */
   --teal-hover: #0f766e;
@@ -20,7 +22,9 @@
   --success-light: #ecfdf5;
   --warning: #f59e0b;          /* Orange alert badge */
   --danger: #f43f5e;           /* Rose critical badge */
-  --danger-light: #fff1f2;
+  --danger-text: #dc2626;
+  --danger-light: #fef2f2;
+  --danger-border: #fecaca;
   --danger-hover: #e11d48;
   
   /* Neutral Palette */
@@ -29,6 +33,7 @@
   --bg-page: #f8fafc;          /* Pale Blue-Grey background */
   --bg-panel: #ffffff;         /* Pure white surface */
   --border: #f1f5f9;           /* Hairline borders */
+  --border-subtle: #e2e8f0;    /* Standard card/input border */
   --border-light: #f8fafc;
   --border-dark: #cbd5e1;      /* Interactive border */
 
@@ -40,13 +45,18 @@
   /* Shadows */
   --shadow-flat: 0 1px 3px 0 rgba(0,0,0,0.05);
   --shadow-card: 0 4px 20px -2px rgba(148, 163, 184, 0.12), 0 2px 8px -1px rgba(148, 163, 184, 0.08);
+  --shadow-btn: 0 4px 14px rgba(2, 132, 199, 0.25);
+  --shadow-btn-hover: 0 8px 20px rgba(2, 132, 199, 0.34);
   --shadow-pop: 0 20px 25px -5px rgba(15, 23, 42, 0.15), 0 10px 10px -5px rgba(15, 23, 42, 0.04);
 
-  /* Radius */
+  /* Radius & Transitions */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
   --radius-circle: 50%;
+  --transition-base: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Dimensions */
   --sidebar-width: 260px;

@@ -28,6 +28,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import API from "../api";
 import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
+import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -141,8 +142,13 @@ export default function Dashboard() {
 
   const handleSaveProfile = async (e) => {
     e?.preventDefault();
-    if (!/^\d{10}$/.test(String(profileForm.contact || "").trim())) {
-      toast.warning("Contact number must be exactly 10 digits.");
+    if (!String(profileForm.contact || "").trim()) {
+      toast.warning("Contact phone number is required.");
+      return;
+    }
+    const phoneErr = validatePhoneByCountry(profileForm.contact);
+    if (phoneErr) {
+      toast.warning(phoneErr);
       return;
     }
     try {
@@ -856,12 +862,10 @@ export default function Dashboard() {
 
                     <div className="modal-form-field">
                       <label>Contact Phone *</label>
-                      <input
-                        type="text"
+                      <PhoneInput
                         required
                         value={profileForm.contact}
-                        onChange={(e) => setProfileForm({ ...profileForm, contact: e.target.value })}
-                        placeholder="e.g. 9876543210"
+                        onChange={(val) => setProfileForm({ ...profileForm, contact: val })}
                       />
                     </div>
 

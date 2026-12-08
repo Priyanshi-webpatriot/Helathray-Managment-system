@@ -1,6 +1,7 @@
 import prisma from "../prisma/client.js";
 import { processReminders } from "../utils/reminderCron.js";
 import { validateAppointmentDateTime, normalizeTimeTo24Hour } from "../utils/dateTimeValidator.js";
+import { validateAgainstOpdSchedule } from "../utils/opdValidator.js";
 import { idOrUuidWhere } from "../utils/resolveId.js";
 import { encrypt } from "../utils/cryptoUtil.js";
 import { sendEmail } from "../utils/sendEmail.js";
@@ -54,6 +55,16 @@ export const createAppointment = async (req, res) => {
     }
 
     const normalizedTime = normalizeTimeTo24Hour(time);
+    const requestedBookingType = String(req.body.bookingType || "ONLINE").toUpperCase() === "WALK_IN" ? "WALK_IN" : "ONLINE";
+    const opdCheck = await validateAgainstOpdSchedule(prisma, {
+      doctorId: numericDoctorId,
+      date,
+      time,
+      bookingType: requestedBookingType,
+    });
+    if (!opdCheck.valid) {
+      return res.status(opdCheck.status || 400).json({ error: opdCheck.error });
+    }
 
     const dayStart = new Date(date);
     dayStart.setUTCHours(0, 0, 0, 0);
@@ -518,6 +529,16 @@ export const rescheduleAppointment = async (req, res) => {
     }
 
     const normalizedTime = normalizeTimeTo24Hour(time);
+    const opdRescheduleCheck = await validateAgainstOpdSchedule(prisma, {
+      doctorId: existing.doctorId,
+      date,
+      time,
+      bookingType: existing.bookingType || "ONLINE",
+      excludeAppointmentId: existing.id,
+    });
+    if (!opdRescheduleCheck.valid) {
+      return res.status(opdRescheduleCheck.status || 400).json({ error: opdRescheduleCheck.error });
+    }
     const dayStart = new Date(date);
     dayStart.setUTCHours(0, 0, 0, 0);
     const dayEnd = new Date(date);

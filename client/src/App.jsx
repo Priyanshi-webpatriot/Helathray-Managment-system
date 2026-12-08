@@ -20,7 +20,9 @@ import FindClinics from "./pages/FindClinics";
 import DoctorProfile from "./pages/DoctorProfile";
 import DoctorPatientHistory from "./pages/DoctorPatientHistory";
 import GuestFeaturePreview from "./pages/GuestFeaturePreview";
+import OpdManagement from "./pages/OpdManagement";
 import CustomCursor from "./components/CustomCursor";
+import "./styles/designSystem.css";
 
 const RequireAuth = ({ children, roles }) => {
   const token = localStorage.getItem("token");
@@ -98,6 +100,7 @@ function App() {
           <Route path="/patient-notes" element={<RequireAuth roles={["patient"]}><PatientNotesPage /></RequireAuth>} />
           <Route path="/doctor-profile" element={<RequireAuth roles={["doctor", "admin"]}><DoctorProfile /></RequireAuth>} />
           <Route path="/patient-history" element={<RequireAuth roles={["doctor", "admin"]}><DoctorPatientHistory /></RequireAuth>} />
+          <Route path="/opd-management" element={<RequireAuth roles={["doctor", "admin"]}><OpdManagement /></RequireAuth>} />
         </Route>
       </Routes>
     </BrowserRouter>

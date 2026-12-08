@@ -65,11 +65,15 @@ model Doctor {
   rating     Float?  @default(4.8)
   image      String?
 
-  userId            Int?          @unique
-  user              User?         @relation(fields: [userId], references: [id])
+  userId            Int?                @unique
+  user              User?               @relation(fields: [userId], references: [id])
+  organizationId    Int?
+  organization      Organization?       @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   appointments      Appointment[]
   doctorChats       DoctorChat[]
   consultationNotes ConsultationNote[]
+  orgMemberships    OrganizationMember[]
+  opdSchedules      OpdSchedule[]
 }
 
 model Appointment {
@@ -80,7 +84,8 @@ model Appointment {
   date      DateTime
 
   time      String?
-  status    String   @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
+  status                  String           @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
+  bookingType             AppointmentType? @default(ONLINE)
 
   patientReminderSent     Boolean @default(false)
   doctorReminderSent      Boolean @default(false)
@@ -187,6 +192,104 @@ model AuditLog {
   userAgent  String?
   details    String?  @db.Text
   createdAt  DateTime @default(now())
+}
+
+enum OrganizationType {
+  CLINIC
+  HOSPITAL
+  MULTI_SPECIALTY_CLINIC
+  SPECIALTY_CLINIC
+}
+
+enum OrganizationRole {
+  ORG_ADMIN
+  DEPARTMENT_HEAD
+  DOCTOR
+}
+
+enum MembershipStatus {
+  APPROVED
+  PENDING
+  REJECTED
+}
+
+enum AppointmentType {
+  ONLINE
+  WALK_IN
+}
+
+model Organization {
+  id              Int              @id @default(autoincrement())
+  uuid            String?          @unique @default(uuid())
+  name            String
+  type            OrganizationType @default(CLINIC)
+  city            String?
+  state           String?
+  address         String?
+  phone           String?
+  createdByUserId Int?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  doctors      Doctor[]
+  departments  Department[]
+  members      OrganizationMember[]
+  opdSchedules OpdSchedule[]
+}
+
+model Department {
+  id             Int          @id @default(autoincrement())
+  uuid           String?      @unique @default(uuid())
+  organizationId Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  createdAt      DateTime     @default(now())
+
+  members      OrganizationMember[]
+  opdSchedules OpdSchedule[]
+}
+
+model OrganizationMember {
+  id             Int              @id @default(autoincrement())
+  uuid           String?          @unique @default(uuid())
+  organizationId Int
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  doctorId       Int
+  doctor         Doctor           @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  userId         Int
+  departmentId   Int?
+  department     Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  role           OrganizationRole @default(DOCTOR)
+  status         MembershipStatus @default(PENDING)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([organizationId, doctorId])
+}
+
+model OpdSchedule {
+  id                  Int          @id @default(autoincrement())
+  uuid                String?      @unique @default(uuid())
+  organizationId      Int?
+  organization        Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  departmentId        Int?
+  department          Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  doctorId            Int?
+  doctor              Doctor?      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek           String       @default("ALL") // ALL | MON | TUE | WED | THU | FRI | SAT | SUN
+  shiftName           String       @default("Morning OPD")
+  startTime           String       // e.g. "09:00"
+  endTime             String       // e.g. "13:00"
+  breakStart          String?      // e.g. "11:00"
+  breakEnd            String?      // e.g. "11:15"
+  slotDurationMinutes Int          @default(30)
+  patientCapacity     Int          @default(20)
+  allowOnline         Boolean      @default(true)
+  allowWalkIn         Boolean      @default(true)
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
 }
 
 model PasswordResetOtp {

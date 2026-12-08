@@ -1,0 +1,293 @@
+/* ==========================================================================
+   CARESCRIBE UNIFIED DESIGN SYSTEM
+   Clinical Blue (#0284c7) & Slate Light Healthcare Theme
+   Uses reusable CSS variables from src/index.css
+   ========================================================================== */
+
+/* ── 1. STANDARDIZED BUTTONS ── */
+.btn-primary,
+.auth-submit-btn,
+.doc-guest-btn-primary,
+.practo-search-submit-btn,
+.modal-save-btn,
+.pp-btn-save,
+.pd-modal-confirm-btn,
+.appt-book-btn,
+.modal-confirm-booking-btn,
+.doctor-hero-search-btn,
+.doctor-web-main .book-btn,
+.mobile-auth-btn.primary {
+  background: var(--primary);
+  color: var(--bg-panel);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 20px;
+  box-shadow: var(--shadow-btn);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.btn-primary:hover:not(:disabled),
+.auth-submit-btn:hover:not(:disabled),
+.doc-guest-btn-primary:hover:not(:disabled),
+.practo-search-submit-btn:hover:not(:disabled),
+.modal-save-btn:hover:not(:disabled),
+.pp-btn-save:hover:not(:disabled),
+.pd-modal-confirm-btn:hover:not(:disabled),
+.appt-book-btn:hover:not(:disabled),
+.modal-confirm-booking-btn:hover:not(:disabled),
+.doctor-hero-search-btn:hover:not(:disabled),
+.doctor-web-main .book-btn:hover:not(:disabled),
+.mobile-auth-btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  box-shadow: var(--shadow-btn-hover);
+  transform: translateY(-1px);
+}
+
+/* Keep Edit Practice Profile button crisp white inside the blue hero banner */
+.doctor-open-edit-btn {
+  background: var(--bg-panel) !important;
+  color: var(--primary) !important;
+  border: 1px solid var(--bg-panel) !important;
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-base);
+}
+
+.doctor-open-edit-btn:hover:not(:disabled) {
+  background: var(--primary-light) !important;
+  color: var(--primary-hover) !important;
+  transform: translateY(-1px);
+}
+
+.btn-secondary,
+.doc-guest-btn-secondary,
+.modal-cancel-btn,
+.pp-btn-cancel,
+.pd-modal-cancel-btn,
+.appt-page-btn,
+.pd-page-nav-btn,
+.doctor-profile-back-btn,
+.doctor-web-main .back-btn,
+.pd-back-action-btn,
+.gfp-other-link {
+  background: var(--bg-panel);
+  color: var(--text-body);
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: var(--transition-base);
+}
+
+.btn-secondary:hover:not(:disabled),
+.doc-guest-btn-secondary:hover:not(:disabled),
+.modal-cancel-btn:hover:not(:disabled),
+.pp-btn-cancel:hover:not(:disabled),
+.pd-modal-cancel-btn:hover:not(:disabled),
+.appt-page-btn:hover:not(:disabled),
+.pd-page-nav-btn:hover:not(:disabled),
+.doctor-profile-back-btn:hover:not(:disabled),
+.doctor-web-main .back-btn:hover:not(:disabled),
+.pd-back-action-btn:hover:not(:disabled),
+.gfp-other-link:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+.btn-danger,
+.doctor-logout-btn:not(.portal-auth-btn),
+.practo-logout-btn,
+.mobile-logout-btn,
+.pp-appt-btn.cancel,
+.appt-action-btn.cancel {
+  background: var(--danger-light);
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  transition: var(--transition-base);
+}
+
+.btn-danger:hover:not(:disabled),
+.doctor-logout-btn:not(.portal-auth-btn):hover:not(:disabled),
+.practo-logout-btn:hover:not(:disabled),
+.mobile-logout-btn:hover:not(:disabled),
+.pp-appt-btn.cancel:hover:not(:disabled),
+.appt-action-btn.cancel:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.btn-ghost,
+.pp-appt-btn.reschedule,
+.appt-action-btn.reschedule {
+  background: var(--primary-light);
+  color: var(--primary-hover);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: var(--transition-base);
+}
+
+.btn-ghost:hover:not(:disabled),
+.pp-appt-btn.reschedule:hover:not(:disabled),
+.appt-action-btn.reschedule:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: var(--primary);
+}
+
+/* ── 2. STANDARDIZED INPUTS, TEXTAREAS & DROPDOWNS ── */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.practo-search-input):not(.doctor-hero-search-input):not(.pd-search-input),
+textarea,
+select {
+  border: 1.5px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  font-size: 14px;
+  transition: var(--transition-base);
+}
+
+select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  background-color: var(--bg-panel) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 16px 16px !important;
+  padding: 10px 38px 10px 14px !important;
+  min-height: 42px;
+  font-weight: 600 !important;
+  box-shadow: var(--shadow-flat);
+  cursor: pointer;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.practo-search-input):not(.doctor-hero-search-input):not(.pd-search-input):hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--primary) !important;
+  background-color: var(--bg-panel) !important;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.practo-search-input):not(.doctor-hero-search-input):not(.pd-search-input):focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+  background-color: var(--bg-panel) !important;
+  box-shadow: 0 0 0 3px var(--primary-ring) !important;
+}
+
+/* ── 2B. UNIFIED BRAND, AVATAR & CHATBOT ICON COLORS ── */
+.practo-brand-icon-box,
+.doctor-brand-icon-box,
+.brand-badge-super,
+.brand-badge-doc,
+.practo-user-avatar,
+.doctor-user-avatar,
+.pp-avatar,
+.chat-icon,
+.doctor-ai-header {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%) !important;
+  color: var(--bg-panel) !important;
+}
+
+.chat-icon {
+  box-shadow: var(--shadow-btn-hover) !important;
+}
+
+.chat-icon:hover {
+  transform: translateY(-2px) scale(1.04);
+}
+
+/* ── 3. STANDARDIZED CARDS ── */
+.dashboard-kpi-card,
+.doctor-detail-card,
+.doctor-card-panel,
+.pp-card,
+.practo-service-card,
+.practo-concern-card,
+.practo-spec-card,
+.gfp-step-card,
+.gfp-cap-card {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  transition: var(--transition-base);
+}
+
+.practo-service-card:hover,
+.practo-concern-card:hover,
+.practo-spec-card:hover,
+.gfp-step-card:hover,
+.gfp-cap-card:hover,
+.dashboard-kpi-card:hover {
+  border-color: var(--primary-border);
+}
+
+/* ── 4. STANDARDIZED TABLES ── */
+.doctor-web-main .table-wrapper,
+.appt-table-wrap {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.doctor-web-main th,
+.appt-table th {
+  background: var(--bg-page);
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.doctor-web-main tbody tr:hover,
+.appt-table tbody tr:hover {
+  background: var(--primary-light);
+}
+
+/* ── 5. STANDARDIZED TABS & NAVIGATION PILLS ── */
+.doc-tour-tab-btn.active,
+.chart-filter-btn.active,
+.pd-spec-chip.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg-panel);
+}
+
+.practo-nav-link.active,
+.doctor-nav-link.active,
+.pd-toggle-btn.active {
+  background: var(--bg-panel);
+  color: var(--primary);
+  font-weight: 800;
+}
+

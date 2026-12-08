@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { FaUserInjured, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BsThreeDotsVertical, BsInbox } from "react-icons/bs";
 import { toast } from "react-toastify";
+import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function Patients() {
   const navigate = useNavigate();
@@ -78,8 +79,9 @@ export default function Patients() {
     }
     if (!form.contact) {
       newErrors.contact = "Contact is required";
-    } else if (!/^\d{10}$/.test(String(form.contact).trim())) {
-      newErrors.contact = "Contact must be exactly 10 digits";
+    } else {
+      const phoneErr = validatePhoneByCountry(form.contact);
+      if (phoneErr) newErrors.contact = phoneErr;
     }
     if (!["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"].includes(String(form.bloodGroup || ""))) {
       newErrors.bloodGroup = "Valid blood group is required";
@@ -301,11 +303,10 @@ export default function Patients() {
 
         <div className="form-group">
           <label className="form-label">Contact Phone</label>
-          <input
-            placeholder="Contact phone"
+          <PhoneInput
             value={form.contact}
-            onChange={(e) => {
-              setForm({ ...form, contact: e.target.value });
+            onChange={(val) => {
+              setForm({ ...form, contact: val });
               setErrors({ ...errors, contact: "" });
             }}
           />

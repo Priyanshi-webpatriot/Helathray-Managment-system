@@ -13,6 +13,8 @@ import "./utils/reminderCron.js";
 import reminderRoutes from "./routes/reminderRoutes.js";
 import consultationNoteRoutes from "./routes/consultationNoteRoutes.js";
 import auditRoutes from "./routes/auditRoutes.js";
+import organizationRoutes from "./routes/organizationRoutes.js";
+import opdRoutes from "./routes/opdRoutes.js";
 import { createRateLimiter } from "./middleware/rateLimiter.js";
 
 const app = express();
@@ -125,6 +127,8 @@ app.use("/api/medical-records", medicalRecordRoutes);
 app.use("/api/reminders", reminderRoutes);
 app.use("/api/consultation-notes", consultationNoteRoutes);
 app.use("/api/audit", auditRoutes);
+app.use("/api/organizations", organizationRoutes);
+app.use("/api/opd", opdRoutes);
 
 // ── GLOBAL BACKEND ERROR HANDLER ──
 app.use((err, req, res, next) => {

@@ -338,12 +338,6 @@
   color: #dc2626;
 }
 
-.doctor-logout-btn:hover {
-  background: #fef2f2;
-  border-color: #fca5a5;
-  color: #dc2626;
-}
-
 /* ── 3. MAIN VIEWPORT ── */
 .doctor-web-main {
   flex: 1;

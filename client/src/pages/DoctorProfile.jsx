@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import API from "../api";
 import { toast } from "react-toastify";
+import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 import { useNavigate } from "react-router-dom";
 import {
   FaUserMd,
@@ -98,7 +99,19 @@ export default function DoctorProfile() {
   }, []);
 
   const openEditModal = () => {
-    setEditForm({ ...form });
+    const cleanField = (val) => (val === "N/A" ? "" : val || "");
+    setEditForm({
+      name: cleanField(form.name),
+      specialty: cleanField(form.specialty),
+      experience: cleanField(form.experience),
+      mobile: cleanField(form.mobile),
+      email: cleanField(form.email),
+      clinicName: cleanField(form.clinicName),
+      city: cleanField(form.city),
+      state: cleanField(form.state),
+      address: cleanField(form.address),
+      timing: cleanField(form.timing),
+    });
     setIsEditModalOpen(true);
   };
 
@@ -108,8 +121,9 @@ export default function DoctorProfile() {
       toast.error("Doctor profile ID not found.");
       return;
     }
-    if (editForm.mobile && String(editForm.mobile).trim() !== "N/A" && !/^\d{10}$/.test(String(editForm.mobile).trim())) {
-      toast.warning("Mobile number must be exactly 10 digits.");
+    const mobileErr = validatePhoneByCountry(editForm.mobile);
+    if (mobileErr) {
+      toast.warning(mobileErr);
       return;
     }
     if (editForm.experience && String(editForm.experience).trim() !== "" && String(editForm.experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(editForm.experience).trim())) {
@@ -232,14 +246,6 @@ export default function DoctorProfile() {
               <span className="doctor-info-label">Clinical Experience</span>
               <strong className="doctor-info-value">{form.experience && form.experience !== "N/A" ? `${form.experience} Years` : "N/A"}</strong>
             </div>
-
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">OPD Timings</span>
-              <strong className="doctor-info-value">
-                <FaClock style={{ marginRight: 6, color: "#0284c7" }} />
-                {form.timing || "N/A"}
-              </strong>
-            </div>
           </div>
         </div>
 
@@ -333,10 +339,9 @@ export default function DoctorProfile() {
                   </div>
 
                   <div className="modal-form-field">
-                    <label>Medical Specialty *</label>
+                    <label>Medical Specialty</label>
                     <input
                       type="text"
-                      required
                       value={editForm.specialty}
                       onChange={(e) => setEditForm({ ...editForm, specialty: e.target.value })}
                       placeholder="e.g. Ophthalmology"
@@ -360,13 +365,10 @@ export default function DoctorProfile() {
                   </div>
 
                   <div className="modal-form-field">
-                    <label>Contact Phone *</label>
-                    <input
-                      type="text"
-                      required
+                    <label>Contact Phone</label>
+                    <PhoneInput
                       value={editForm.mobile}
-                      onChange={(e) => setEditForm({ ...editForm, mobile: e.target.value })}
-                      placeholder="e.g. 9876543210"
+                      onChange={(val) => setEditForm({ ...editForm, mobile: val })}
                     />
                   </div>
 
@@ -397,16 +399,6 @@ export default function DoctorProfile() {
                       value={editForm.state}
                       onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
                       placeholder="e.g. Gujarat"
-                    />
-                  </div>
-
-                  <div className="modal-form-field">
-                    <label>OPD Consultation Timings</label>
-                    <input
-                      type="text"
-                      value={editForm.timing}
-                      onChange={(e) => setEditForm({ ...editForm, timing: e.target.value })}
-                      placeholder="e.g. 09:00 AM - 08:00 PM"
                     />
                   </div>
 

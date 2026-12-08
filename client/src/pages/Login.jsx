@@ -507,7 +507,7 @@ export default function Login() {
                   <div className="auth-field" style={{ marginBottom: 16 }}>
                     <label>
                       <FaLock style={{ marginRight: 6, color: "#0284c7" }} />
-                      New Password (min. 6 characters)
+                      New Password (min. 8 characters)
                     </label>
                     <div style={{ position: "relative" }}>
                       <input

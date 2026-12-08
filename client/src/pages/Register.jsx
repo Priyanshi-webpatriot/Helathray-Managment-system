@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import API from "../api";
 import "../styles/auth.css";
 import { BsHospital, BsShieldLock } from "react-icons/bs";
-import { FaUserPlus, FaUserMd, FaUserInjured } from "react-icons/fa";
+import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck } from "react-icons/fa";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
+import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -24,9 +25,25 @@ export default function Register() {
     contact: "",
     specialty: "",
     experience: "",
-    mobile: ""
+    mobile: "",
+    city: "",
+    state: "",
+    address: "",
+    orgAction: "create",
+    organizationName: "",
+    organizationType: "CLINIC",
+    organizationId: "",
   });
+  const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    API.get("/organizations/public")
+      .then((res) => {
+        if (Array.isArray(res.data)) setOrganizations(res.data);
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     const paramRole = searchParams.get("role");
@@ -53,13 +70,24 @@ export default function Register() {
         return;
       }
       const phoneVal = form.role === "doctor" ? (form.mobile || form.contact) : form.contact;
-      if (phoneVal && phoneVal.trim() && !/^\d{10}$/.test(phoneVal.trim())) {
-        toast.warning("Phone number must be exactly 10 digits.");
+      const phoneErr = validatePhoneByCountry(phoneVal);
+      if (phoneErr) {
+        toast.warning(phoneErr);
         return;
       }
       if (form.role === "doctor" && form.experience && form.experience.trim() && !/^\d+(\.\d+)?$/.test(form.experience.trim())) {
         toast.warning("Experience (Years) must be a valid number (e.g. 2 or 0.5).");
         return;
+      }
+      if (form.role === "doctor") {
+        if (form.orgAction === "create" && !String(form.organizationName || "").trim()) {
+          toast.warning("Please enter your new organization name.");
+          return;
+        }
+        if (form.orgAction === "join" && !form.organizationId) {
+          toast.warning("Please select an organization to join.");
+          return;
+        }
       }
       setLoading(true);
       await API.post("/auth/register", form);
@@ -194,7 +222,7 @@ export default function Register() {
                 <span className="auth-section-label">Patient Details</span>
               </div>
               <div className="auth-fields-stack">
-                <div className="auth-fields-grid-3">
+                <div className="auth-fields-grid-2">
                   <div className="auth-field">
                     <label>Age</label>
                     <input
@@ -207,20 +235,24 @@ export default function Register() {
                   </div>
                   <div className="auth-field">
                     <label>Gender</label>
-                    <input
+                    <select
                       className="auth-input"
-                      placeholder="Male / Female / Other"
                       value={form.gender}
                       onChange={e => setForm({ ...form, gender: e.target.value })}
-                    />
+                    >
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
                   </div>
+                </div>
+                <div className="auth-fields-grid-2">
                   <div className="auth-field">
                     <label>Emergency Contact</label>
-                    <input
-                      className="auth-input"
-                      placeholder="+91 98765 43210"
+                    <PhoneInput
                       value={form.contact}
-                      onChange={e => setForm({ ...form, contact: e.target.value })}
+                      onChange={(val) => setForm({ ...form, contact: val })}
                     />
                   </div>
                 </div>
@@ -232,10 +264,83 @@ export default function Register() {
           {form.role === "doctor" && (
             <>
               <div className="auth-section-divider">
+                <span className="auth-section-label">Organization Setup</span>
+              </div>
+              <div className="auth-fields-stack">
+                <div className="auth-role-selector" style={{ marginBottom: "4px" }}>
+                  <button
+                    type="button"
+                    className={`auth-role-btn ${form.orgAction === "create" ? "active" : ""}`}
+                    onClick={() => setForm({ ...form, orgAction: "create" })}
+                  >
+                    <FaBuilding />
+                    Create New Organization
+                  </button>
+                  <button
+                    type="button"
+                    className={`auth-role-btn doctor ${form.orgAction === "join" ? "active" : ""}`}
+                    onClick={() => setForm({ ...form, orgAction: "join" })}
+                  >
+                    <FaUserCheck />
+                    Join Existing Organization
+                  </button>
+                </div>
+
+                {form.orgAction === "create" ? (
+                  <div className="auth-fields-grid-2">
+                    <div className="auth-field">
+                      <label>Organization Name *</label>
+                      <input
+                        className="auth-input"
+                        placeholder="e.g. CareScribe Heart Institute"
+                        value={form.organizationName || ""}
+                        onChange={e => setForm({ ...form, organizationName: e.target.value })}
+                      />
+                    </div>
+                    <div className="auth-field">
+                      <label>Organization Type *</label>
+                      <select
+                        className="auth-input"
+                        value={form.organizationType}
+                        onChange={e => setForm({ ...form, organizationType: e.target.value })}
+                      >
+                        <option value="CLINIC">Clinic</option>
+                        <option value="HOSPITAL">Hospital</option>
+                        <option value="MULTI_SPECIALTY_CLINIC">Multi-Specialty Clinic</option>
+                        <option value="SPECIALTY_CLINIC">Specialty Clinic</option>
+                      </select>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="auth-field">
+                    <label>Select Organization *</label>
+                    <select
+                      className="auth-input"
+                      value={form.organizationId || ""}
+                      onChange={e => setForm({ ...form, organizationId: e.target.value })}
+                    >
+                      <option value="">-- Choose Clinic or Hospital --</option>
+                      {organizations.map((org) => (
+                        <option key={org.id} value={org.id}>
+                          {org.name} ({org.type.replace(/_/g, " ")}{org.city ? ` • ${org.city}` : ""})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                <p style={{ fontSize: "12px", color: "#64748b", margin: "0 0 4px" }}>
+                  {form.orgAction === "create"
+                    ? "You will automatically receive Organization Admin permissions to manage departments, doctors, and OPD schedules."
+                    : "Select an existing clinic or hospital to send a join request for Organization Admin approval."}
+                </p>
+              </div>
+
+              <div className="auth-section-divider">
                 <span className="auth-section-label">Professional Details</span>
               </div>
               <div className="auth-fields-stack">
-                <div className="auth-fields-grid-3">
+                <div className="auth-fields-grid-2">
                   <div className="auth-field">
                     <label>Medical Specialty</label>
                     <input
@@ -243,15 +348,6 @@ export default function Register() {
                       placeholder="e.g. Cardiology"
                       value={form.specialty || ""}
                       onChange={e => setForm({ ...form, specialty: e.target.value })}
-                    />
-                  </div>
-                  <div className="auth-field">
-                    <label>Clinic / Hospital</label>
-                    <input
-                      className="auth-input"
-                      placeholder="e.g. ABC Clinic"
-                      value={form.clinicName || ""}
-                      onChange={e => setForm({ ...form, clinicName: e.target.value })}
                     />
                   </div>
                   <div className="auth-field">
@@ -271,8 +367,14 @@ export default function Register() {
                     />
                   </div>
                 </div>
-
-                <div className="auth-fields-grid-3">
+                <div className="auth-fields-grid-2">
+                  <div className="auth-field">
+                    <label>Mobile Number</label>
+                    <PhoneInput
+                      value={form.mobile || ""}
+                      onChange={(val) => setForm({ ...form, mobile: val })}
+                    />
+                  </div>
                   <div className="auth-field">
                     <label>City</label>
                     <input
@@ -282,6 +384,9 @@ export default function Register() {
                       onChange={e => setForm({ ...form, city: e.target.value })}
                     />
                   </div>
+                </div>
+
+                <div className="auth-fields-grid-2">
                   <div className="auth-field">
                     <label>State</label>
                     <input
@@ -292,33 +397,12 @@ export default function Register() {
                     />
                   </div>
                   <div className="auth-field">
-                    <label>Mobile Number</label>
-                    <input
-                      className="auth-input"
-                      placeholder="+91 98765 43210"
-                      value={form.mobile || ""}
-                      onChange={e => setForm({ ...form, mobile: e.target.value })}
-                    />
-                  </div>
-                </div>
-
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
                     <label>Full Address</label>
                     <input
                       className="auth-input"
                       placeholder="e.g. Khedi Road, Near Civil Lines"
                       value={form.address || ""}
                       onChange={e => setForm({ ...form, address: e.target.value })}
-                    />
-                  </div>
-                  <div className="auth-field">
-                    <label>OPD Timings</label>
-                    <input
-                      className="auth-input"
-                      placeholder="e.g. 09:00 AM – 08:00 PM"
-                      value={form.timing || ""}
-                      onChange={e => setForm({ ...form, timing: e.target.value })}
                     />
                   </div>
                 </div>

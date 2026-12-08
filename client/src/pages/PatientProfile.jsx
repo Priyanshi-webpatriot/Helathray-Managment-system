@@ -7,6 +7,7 @@ import {
   FaHeartbeat,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
+import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function PatientProfile() {
   const navigate = useNavigate();
@@ -71,8 +72,13 @@ export default function PatientProfile() {
 
   const handleSave = async (e) => {
     e?.preventDefault();
-    if (!/^\d{10}$/.test(String(form.contact || "").trim())) {
-      toast.warning("Contact number must be exactly 10 digits.");
+    if (!String(form.contact || "").trim()) {
+      toast.warning("Contact phone number is required.");
+      return;
+    }
+    const phoneErr = validatePhoneByCountry(form.contact);
+    if (phoneErr) {
+      toast.warning(phoneErr);
       return;
     }
     try {
@@ -323,12 +329,11 @@ export default function PatientProfile() {
 
                   <div className="pp-form-group">
                     <label>Contact Phone</label>
-                    <input
-                      type="text"
+                    <PhoneInput
                       required
                       className="pp-form-input"
                       value={form.contact}
-                      onChange={(e) => setForm({ ...form, contact: e.target.value })}
+                      onChange={(val) => setForm({ ...form, contact: val })}
                     />
                   </div>
 

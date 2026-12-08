@@ -1,6 +1,7 @@
 import prisma from "../prisma/client.js";
 import { processReminders } from "../utils/reminderCron.js";
 import { validateAppointmentDateTime, normalizeTimeTo24Hour, isTimeWithinDoctorTiming } from "../utils/dateTimeValidator.js";
+import { validateAgainstOpdSchedule } from "../utils/opdValidator.js";
 
 // GET BOOKED SLOTS FOR A SPECIFIC DOCTOR AND DATE
 export const getDoctorBookedSlots = async (req, res) => {
@@ -113,7 +114,17 @@ export const bookAppointmentByPatient = async (req, res) => {
       return res.status(404).json({ error: "Doctor not found" });
     }
 
-    if (doctor.timing && time) {
+    const opdCheck = await validateAgainstOpdSchedule(prisma, {
+      doctorId: Number(doctorId),
+      date,
+      time,
+      bookingType: "ONLINE",
+    });
+    if (!opdCheck.valid) {
+      return res.status(opdCheck.status || 400).json({ error: opdCheck.error });
+    }
+
+    if (!opdCheck.hasOpdSchedules && doctor.timing && doctor.timing !== "N/A" && time) {
       const withinTiming = isTimeWithinDoctorTiming(time, doctor.timing);
       if (!withinTiming) {
         return res.status(400).json({

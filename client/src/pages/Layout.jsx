@@ -313,14 +313,6 @@ export default function Layout() {
                   <BsFileEarmarkMedical className="nav-icon" />
                   <span>Consultation Notes</span>
                 </NavLink>
-
-                <NavLink 
-                  to="/patient-profile" 
-                  className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}
-                >
-                  <BsActivity className="nav-icon" />
-                  <span>Health Records</span>
-                </NavLink>
               </nav>
       </div>
 
@@ -367,9 +359,6 @@ export default function Layout() {
                 </NavLink>
                 <NavLink to="/patient-notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
                   <BsFileEarmarkMedical /> <span>Consultation Notes</span>
-                </NavLink>
-                <NavLink to="/patient-profile" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
-                  <BsActivity /> <span>Health Records</span>
                 </NavLink>
               </div>
 
@@ -524,6 +513,14 @@ export default function Layout() {
                   <BsClockHistory className="nav-icon" />
                   <span>Patient History</span>
                 </NavLink>
+
+                <NavLink 
+                  to="/opd-management" 
+                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                >
+                  <BsHospital className="nav-icon" />
+                  <span>OPD Management</span>
+                </NavLink>
               </nav>
             </div>
 
@@ -578,6 +575,9 @@ export default function Layout() {
                 </NavLink>
                 <NavLink to="/patient-history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
                   <BsClockHistory /> <span>Patient History</span>
+                </NavLink>
+                <NavLink to="/opd-management" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                  <BsHospital /> <span>OPD Management</span>
                 </NavLink>
               </div>
 
