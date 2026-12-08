@@ -796,3 +796,73 @@
   text-decoration: line-through;
   cursor: not-allowed;
 }
+
+/* ── MOBILE RESPONSIVE (PATIENT PROFILE) ── */
+@media (max-width: 768px) {
+  .pp-shell {
+    padding: 18px 12px 44px;
+  }
+
+  .pp-profile-header {
+    padding: 20px 16px;
+    gap: 16px;
+    border-radius: 16px;
+  }
+
+  .pp-profile-header-left {
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .pp-profile-info {
+    width: 100%;
+  }
+
+  .pp-meta-chip {
+    max-width: 100%;
+    font-size: 12px;
+    word-break: break-word;
+  }
+
+  .pp-quick-stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10px 6px;
+    box-sizing: border-box;
+  }
+
+  .pp-qs-item {
+    padding: 4px;
+    text-align: center;
+  }
+
+  .pp-qs-divider {
+    display: none;
+  }
+
+  .pp-qs-label {
+    font-size: 9.5px;
+    line-height: 1.25;
+  }
+
+  .pp-grid,
+  .pp-info-grid,
+  .pp-form-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pp-card {
+    padding: 18px 14px;
+  }
+
+  .pp-appt-meta {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pp-modal-slots {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

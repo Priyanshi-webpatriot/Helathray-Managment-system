@@ -521,17 +521,7 @@ export default function Dashboard() {
         {/* ── 2. SEPARATE DESIGN: DEDICATED CLINIC & OPD LOCATION DIRECTORY SECTION ── */}
         <section style={{ background: "linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%)", padding: "40px 0", borderBottom: "1px solid #e2e8f0" }}>
           <div className="patient-web-container">
-            <div style={{
-              background: "#ffffff",
-              border: "1px solid #bae6fd",
-              borderRadius: "24px",
-              padding: "36px",
-              boxShadow: "0 10px 30px rgba(2, 132, 199, 0.08)",
-              display: "grid",
-              gridTemplateColumns: "1fr 320px",
-              gap: "32px",
-              alignItems: "center"
-            }}>
+            <div className="clinic-directory-banner-card">
               <div>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#e0f2fe", color: "#0284c7", padding: "4px 14px", borderRadius: "20px", fontSize: "12px", fontWeight: "800", textTransform: "uppercase", marginBottom: "16px" }}>
                   <BsHospital /> Registered Clinic Directory
