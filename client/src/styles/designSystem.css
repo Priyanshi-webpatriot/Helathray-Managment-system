@@ -208,7 +208,7 @@ select:focus {
   box-shadow: 0 0 0 3px var(--primary-ring) !important;
 }
 
-/* ── 2B. UNIFIED BRAND, AVATAR & CHATBOT ICON COLORS ── */
+/* ── 2B. UNIFIED TWO-TONE (LIGHT + DARK) BRAND, AVATAR & ICON COLORS ── */
 .practo-brand-icon-box,
 .doctor-brand-icon-box,
 .brand-badge-super,
@@ -217,9 +217,64 @@ select:focus {
 .doctor-user-avatar,
 .pp-avatar,
 .chat-icon,
-.doctor-ai-header {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%) !important;
-  color: var(--bg-panel) !important;
+.doctor-ai-header,
+.doctor-profile-avatar-box,
+.modal-clinic-avatar,
+.brand-icon-box,
+.auth-logo-box,
+.auth-brand-icon,
+.appt-patient-avatar,
+.appt-doc-dropdown-avatar,
+.doc-agenda-avatar,
+.patient-avatar-circle,
+.soap-patient-avatar,
+.cn-brand-icon,
+.cn-patient-avatar,
+.cn-turn-avatar.doctor,
+.cn-turn-avatar.patient,
+.pnw-step-num,
+.clinic-check-badge {
+  background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%) !important;
+  color: #ffffff !important;
+}
+
+.appt-doctor-avatar,
+.cn-turn-avatar.caregiver,
+.kpi-icon-purple {
+  background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%) !important;
+  color: #ffffff !important;
+}
+
+.doctor-verified-badge,
+.gfp-security-icon {
+  background: linear-gradient(135deg, #059669 0%, #34d399 100%) !important;
+  color: #ffffff !important;
+}
+
+.kpi-icon-blue,
+.kpi-icon-teal,
+.doctor-card-icon-box.blue,
+.doctor-card-icon-box.teal,
+.pp-section-icon,
+.appt-form-icon,
+.stat-icon-blue,
+.stat-icon-teal,
+.info-card-icon,
+.spec-icon-box,
+.pnw-state-icon,
+.clinical-note-modal-icon,
+.clinic-avatar-box,
+.location-pin-wrap,
+.trust-icon-box,
+.gfp-cap-icon {
+  background: linear-gradient(135deg, #bae6fd 0%, #f0f9ff 100%) !important;
+  color: #0284c7 !important;
+}
+
+.kpi-icon-amber,
+.stat-icon-amber {
+  background: linear-gradient(135deg, #fde68a 0%, #fef3c7 100%) !important;
+  color: #d97706 !important;
 }
 
 .chat-icon {

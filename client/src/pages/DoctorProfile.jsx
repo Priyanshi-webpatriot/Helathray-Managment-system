@@ -213,7 +213,7 @@ export default function DoctorProfile() {
           onClick={openEditModal}
         >
           <FaEdit />
-          <span>Edit Practice Profile</span>
+          <span>Edit Profile</span>
         </button>
       </div>
 

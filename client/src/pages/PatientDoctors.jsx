@@ -573,12 +573,12 @@ export default function PatientDoctors() {
 
   const getSpecialtyColor = (specialty = "") => {
     const s = specialty.toLowerCase();
-    if (s.includes("cardio") || s.includes("heart")) return { bg: "#fef2f2", text: "#dc2626", border: "#fecaca", avatar: "#ef4444" };
-    if (s.includes("neuro") || s.includes("brain")) return { bg: "#f5f3ff", text: "#7c3aed", border: "#ddd6fe", avatar: "#8b5cf6" };
-    if (s.includes("ortho") || s.includes("bone")) return { bg: "#fff7ed", text: "#ea580c", border: "#fed7aa", avatar: "#f97316" };
-    if (s.includes("derm") || s.includes("skin")) return { bg: "#fdf2f8", text: "#db2777", border: "#fbcfe8", avatar: "#ec4899" };
-    if (s.includes("pedia") || s.includes("child")) return { bg: "#ecfeff", text: "#0891b2", border: "#a5f3fc", avatar: "#06b6d4" };
-    return { bg: "#eff6ff", text: "#0284c7", border: "#bae6fd", avatar: "#0284c7" };
+    if (s.includes("cardio") || s.includes("heart")) return { bg: "#fef2f2", text: "#dc2626", border: "#fecaca", avatar: "linear-gradient(135deg, #dc2626 0%, #f87171 100%)" };
+    if (s.includes("neuro") || s.includes("brain")) return { bg: "#f5f3ff", text: "#7c3aed", border: "#ddd6fe", avatar: "linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)" };
+    if (s.includes("ortho") || s.includes("bone")) return { bg: "#fff7ed", text: "#ea580c", border: "#fed7aa", avatar: "linear-gradient(135deg, #ea580c 0%, #fb923c 100%)" };
+    if (s.includes("derm") || s.includes("skin")) return { bg: "#fdf2f8", text: "#db2777", border: "#fbcfe8", avatar: "linear-gradient(135deg, #db2777 0%, #f472b6 100%)" };
+    if (s.includes("pedia") || s.includes("child")) return { bg: "#ecfeff", text: "#0891b2", border: "#a5f3fc", avatar: "linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)" };
+    return { bg: "#eff6ff", text: "#0284c7", border: "#bae6fd", avatar: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)" };
   };
 
   const getDoctorInitials = (name = "") => {
@@ -1114,7 +1114,7 @@ export default function PatientDoctors() {
                     <div className="pd-doc-header-row">
                       <div
                         className="pd-avatar"
-                        style={{ backgroundColor: specColor.avatar }}
+                        style={{ background: specColor.avatar }}
                       >
                         {getDoctorInitials(d.name)}
                       </div>
@@ -1375,7 +1375,7 @@ export default function PatientDoctors() {
                         <div className="pd-table-doc-cell">
                           <div
                             className="pd-table-avatar"
-                            style={{ backgroundColor: specColor.avatar }}
+                            style={{ background: specColor.avatar }}
                           >
                             {getDoctorInitials(d.name)}
                           </div>
@@ -1505,7 +1505,7 @@ export default function PatientDoctors() {
               <div className="pd-modal-doc-summary" style={{ margin: "0 0 18px 0" }}>
                 <div
                   className="pd-modal-avatar"
-                  style={{ backgroundColor: getSpecialtyColor(modalDoctor.specialty).avatar }}
+                  style={{ background: getSpecialtyColor(modalDoctor.specialty).avatar }}
                 >
                   {getDoctorInitials(modalDoctor.name)}
                 </div>

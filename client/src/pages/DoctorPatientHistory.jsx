@@ -37,12 +37,12 @@ import { toast } from "react-toastify";
 
 // Distinct modern color palettes for patient avatars
 const PATIENT_PALETTES = [
-  { bg: "#eff6ff", text: "#0284c7", border: "#bae6fd", avatar: "#0284c7" },
-  { bg: "#f5f3ff", text: "#7c3aed", border: "#ddd6fe", avatar: "#8b5cf6" },
-  { bg: "#fff7ed", text: "#ea580c", border: "#fed7aa", avatar: "#f97316" },
-  { bg: "#fdf2f8", text: "#db2777", border: "#fbcfe8", avatar: "#ec4899" },
-  { bg: "#ecfdf5", text: "#059669", border: "#a7f3d0", avatar: "#10b981" },
-  { bg: "#ecfeff", text: "#0891b2", border: "#a5f3fc", avatar: "#06b6d4" },
+  { bg: "#eff6ff", text: "#0284c7", border: "#bae6fd", avatar: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)" },
+  { bg: "#f5f3ff", text: "#7c3aed", border: "#ddd6fe", avatar: "linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%)" },
+  { bg: "#fff7ed", text: "#ea580c", border: "#fed7aa", avatar: "linear-gradient(135deg, #ea580c 0%, #fb923c 100%)" },
+  { bg: "#fdf2f8", text: "#db2777", border: "#fbcfe8", avatar: "linear-gradient(135deg, #db2777 0%, #f472b6 100%)" },
+  { bg: "#ecfdf5", text: "#059669", border: "#a7f3d0", avatar: "linear-gradient(135deg, #059669 0%, #34d399 100%)" },
+  { bg: "#ecfeff", text: "#0891b2", border: "#a5f3fc", avatar: "linear-gradient(135deg, #0891b2 0%, #22d3ee 100%)" },
 ];
 
 const getPatientAvatarColor = (name = "") => {
@@ -1080,7 +1080,7 @@ export default function DoctorPatientHistory() {
                     <div className="pnw-item-top">
                       <div
                         className="pnw-avatar-sm"
-                        style={{ backgroundColor: palette.avatar }}
+                        style={{ background: palette.avatar }}
                       >
                         {getPatientInitials(pat.name)}
                       </div>
@@ -1197,7 +1197,7 @@ export default function DoctorPatientHistory() {
                 <div className="pnw-reader-doc-wrap">
                   <div
                     className="pnw-avatar-lg"
-                    style={{ backgroundColor: activeColor.avatar }}
+                    style={{ background: activeColor.avatar }}
                   >
                     {getPatientInitials(activeNote.patient?.name)}
                   </div>

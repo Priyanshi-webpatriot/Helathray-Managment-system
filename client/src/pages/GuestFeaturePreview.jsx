@@ -230,7 +230,7 @@ export default function GuestFeaturePreview() {
               <div className="doc-tour-image-col" style={{ padding: "18px", background: "#f8fafc" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: "12px", marginBottom: "14px", borderBottom: "1px solid #e2e8f0" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                    <span style={{ width: "26px", height: "26px", borderRadius: "8px", background: "#0284c7", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: "800" }}>+</span>
+                    <span style={{ width: "26px", height: "26px", borderRadius: "8px", background: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: "800" }}>+</span>
                     <strong style={{ fontSize: "13.5px", color: "#0f172a" }}>
                       CareScribe <span style={{ fontSize: "10px", background: "#e0f2fe", color: "#0284c7", padding: "2px 6px", borderRadius: "999px" }}>PATIENT</span>
                     </strong>

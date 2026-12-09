@@ -2096,7 +2096,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #0284c7;
+  background: linear-gradient(135deg, #14bef0 0%, #0284c7 100%);
   color: #ffffff;
   border: none;
   padding: 12px 18px;
@@ -2105,13 +2105,13 @@
   font-weight: 800;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3);
 }
 
 .view-clinic-teal-btn:hover {
-  background: #0369a1;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
 }
 
 .btn-arrow-icon {
