@@ -270,7 +270,7 @@ export default function DoctorProfile() {
             <div className="doctor-info-row">
               <span className="doctor-info-label">Contact Phone</span>
               <strong className="doctor-info-value">
-                <FaPhoneAlt style={{ marginRight: 6, color: "#10b981" }} />
+                <FaPhoneAlt style={{ marginRight: 6, color: "#0284c7" }} />
                 {form.mobile || "N/A"}
               </strong>
             </div>

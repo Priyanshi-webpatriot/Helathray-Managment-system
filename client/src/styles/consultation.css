@@ -728,10 +728,10 @@
 }
 
 .cn-turn-card.doctor {
-  border-left: 3px solid #0d9488;
-  background: #f0fdfa;
-  border-color: #ccfbf1;
-  border-left-color: #0d9488;
+  border-left: 3px solid #0284c7;
+  background: #f0f9ff;
+  border-color: #bae6fd;
+  border-left-color: #0284c7;
 }
 
 .cn-turn-card.patient {
@@ -774,7 +774,7 @@
   flex-shrink: 0;
 }
 
-.cn-turn-avatar.doctor { background: #0d9488; }
+.cn-turn-avatar.doctor { background: #0284c7; }
 .cn-turn-avatar.patient { background: #0284c7; }
 .cn-turn-avatar.caregiver { background: #8b5cf6; }
 

@@ -216,7 +216,7 @@ export default function PatientProfile() {
             <div className="doctor-info-row">
               <span className="doctor-info-label">Contact Phone</span>
               <strong className="doctor-info-value">
-                <FaPhone style={{ marginRight: 6, color: "#10b981" }} />
+                <FaPhone style={{ marginRight: 6, color: "#0284c7" }} />
                 {patient.contact || "Not provided"}
               </strong>
             </div>
