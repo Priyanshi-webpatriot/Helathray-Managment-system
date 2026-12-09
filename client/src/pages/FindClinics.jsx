@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from "react";
 import API from "../api";
 import { toast } from "react-toastify";
+import CustomSelect from "../components/CustomSelect";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   FaSearch,
@@ -331,6 +332,7 @@ export default function FindClinics() {
                 value={searchNameInput}
                 onChange={(e) => setSearchNameInput(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleApplyFilters()}
+                style={{ border: "none", boxShadow: "none", background: "transparent" }}
               />
               {searchNameInput && (
                 <button
@@ -347,37 +349,31 @@ export default function FindClinics() {
           {/* SPECIALIZATION DROPDOWN (100% DYNAMIC FROM DB) */}
           <div className="filter-field-group">
             <label className="filter-field-label">SPECIALIZATION</label>
-            <div className="filter-select-wrap">
-              <select
-                className="filter-select-input"
-                value={selectedSpecialty}
-                onChange={(e) => setSelectedSpecialty(e.target.value)}
-              >
-                {dynamicSpecializationsList.map((spec) => (
-                  <option key={spec} value={spec}>
-                    {spec}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              value={selectedSpecialty}
+              onChange={(e) => setSelectedSpecialty(e.target.value)}
+            >
+              {dynamicSpecializationsList.map((spec) => (
+                <option key={spec} value={spec}>
+                  {spec}
+                </option>
+              ))}
+            </CustomSelect>
           </div>
 
           {/* CITY DROPDOWN (100% DYNAMIC FROM DB) */}
           <div className="filter-field-group">
             <label className="filter-field-label">CITY</label>
-            <div className="filter-select-wrap active-focus">
-              <select
-                className="filter-select-input"
-                value={selectedCity}
-                onChange={(e) => setSelectedCity(e.target.value)}
-              >
-                {dynamicCitiesList.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <CustomSelect
+              value={selectedCity}
+              onChange={(e) => setSelectedCity(e.target.value)}
+            >
+              {dynamicCitiesList.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </CustomSelect>
           </div>
         </div>
 
@@ -523,34 +519,36 @@ export default function FindClinics() {
 
       {/* ── VIEW CLINIC DETAIL MODAL ── */}
       {activeClinic && (
-        <div className="clinic-modal-overlay" onClick={() => setActiveClinic(null)}>
-          <div className="clinic-modal-box" onClick={(e) => e.stopPropagation()}>
+        <div className="patient-modal-overlay" onClick={() => setActiveClinic(null)}>
+          <div className="patient-modal-card" style={{ maxWidth: "680px" }} onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
-            <div className="clinic-modal-header">
+            <div className="patient-modal-header">
               <div className="modal-header-left">
                 <div className="modal-clinic-avatar">
                   {activeClinic.initial}
                 </div>
                 <div>
-                  <h2 className="modal-clinic-title">{activeClinic.name}</h2>
-                  <div className="modal-clinic-spec">
-                    <FaMedkit style={{ color: "#0284c7" }} /> {activeClinic.specialty}
-                  </div>
+                  <h3>{activeClinic.name}</h3>
+                  <p>
+                    <FaMedkit style={{ color: "#0284c7", marginRight: 6 }} />
+                    {activeClinic.specialty}
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
-                className="modal-close-btn"
+                className="patient-modal-close-btn"
                 onClick={() => setActiveClinic(null)}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
             {/* Modal Content Body */}
-            <div className="clinic-modal-body">
+            <div className="patient-modal-body" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
               {/* Overview Cards */}
-              <div className="modal-info-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+              <div className="modal-info-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", margin: 0 }}>
                 <div className="modal-info-card">
                   <div className="info-card-icon"><FaUserMd /></div>
                   <div>
@@ -569,7 +567,7 @@ export default function FindClinics() {
               </div>
 
               {/* Location & Contact Details */}
-              <div className="modal-section-card">
+              <div className="modal-section-card" style={{ margin: 0 }}>
                 <h4 className="modal-section-title">
                   <FaMapMarkerAlt style={{ color: "#0284c7" }} /> Location &amp; Address
                 </h4>
@@ -580,27 +578,25 @@ export default function FindClinics() {
               </div>
 
               {/* Quick Appointment Booking Section */}
-              <div className="modal-booking-section">
+              <div className="modal-booking-section" style={{ margin: 0 }}>
                 <h4 className="modal-section-title">
                   <FaCalendarAlt style={{ color: "#0284c7" }} /> Book In-Clinic Appointment Slot
                 </h4>
 
-                <div className="modal-slot-inputs">
-                  <div className="modal-input-field">
+                <div className="modal-form-grid" style={{ marginBottom: 0 }}>
+                  <div className="modal-form-field">
                     <label>Select Preferred Date</label>
                     <input
                       type="date"
-                      className="modal-date-picker"
                       min={new Date().toISOString().split("T")[0]}
                       value={bookingDate}
                       onChange={(e) => setBookingDate(e.target.value)}
                     />
                   </div>
 
-                  <div className="modal-input-field">
+                  <div className="modal-form-field">
                     <label>Select Time Slot</label>
-                    <select
-                      className="modal-time-picker"
+                    <CustomSelect
                       value={bookingTime}
                       onChange={(e) => setBookingTime(e.target.value)}
                     >
@@ -636,31 +632,29 @@ export default function FindClinics() {
                           </option>
                         );
                       })}
-                    </select>
+                    </CustomSelect>
                   </div>
                 </div>
-
-                <div style={{ display: "flex", gap: "12px", flexWrap: "wrap" }}>
-                  <button
-                    type="button"
-                    className="modal-cancel-btn"
-                    onClick={() => setActiveClinic(null)}
-                    disabled={isSubmitting}
-                    style={{ flex: "1 1 120px" }}
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    className="modal-confirm-booking-btn"
-                    onClick={handleBookAppointment}
-                    disabled={isSubmitting}
-                    style={{ flex: "2 1 200px" }}
-                  >
-                    {isSubmitting ? "Confirming Slot..." : "Confirm & Book In-Clinic Visit"}
-                  </button>
-                </div>
               </div>
+            </div>
+
+            <div className="patient-modal-footer">
+              <button
+                type="button"
+                className="modal-cancel-btn"
+                onClick={() => setActiveClinic(null)}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="modal-save-btn"
+                onClick={handleBookAppointment}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? "Confirming Slot..." : "Confirm & Book In-Clinic Visit"}
+              </button>
             </div>
           </div>
         </div>

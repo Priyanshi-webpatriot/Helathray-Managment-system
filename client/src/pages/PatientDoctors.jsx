@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from "react";
 import API from "../api";
 import "../styles/patientDoctors.css";
 import { toast } from "react-toastify";
+import CustomSelect from "../components/CustomSelect";
 
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
@@ -1240,8 +1241,7 @@ export default function PatientDoctors() {
                             : generateDoctorSlots(d.timing);
                           const cardBooked = cardSlotInfo?.bookedSlots || [];
                           return (
-                            <select
-                              className="pd-slot-input"
+                            <CustomSelect
                               value={selectedTime}
                               onChange={(e) =>
                                 setSelectedTimes({ ...selectedTimes, [d.id]: e.target.value })
@@ -1276,7 +1276,7 @@ export default function PatientDoctors() {
                                   </option>
                                 );
                               })}
-                            </select>
+                            </CustomSelect>
                           );
                         })()}
                       </div>
@@ -1483,118 +1483,119 @@ export default function PatientDoctors() {
 
       {/* ── APPOINTMENT BOOKING MODAL FOR TABLE VIEW ── */}
       {modalDoctor && (
-        <div className="pd-modal-overlay" onClick={() => !isSubmittingModal && setModalDoctor(null)}>
-          <div className="pd-modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="pd-modal-header">
-              <div className="pd-modal-title-wrap">
-                <span className="pd-modal-pill">CONFIRMED OPD VISIT</span>
+        <div className="patient-modal-overlay" onClick={() => !isSubmittingModal && setModalDoctor(null)}>
+          <div className="patient-modal-card" style={{ maxWidth: "560px" }} onClick={(e) => e.stopPropagation()}>
+            <div className="patient-modal-header">
+              <div>
                 <h3>Book Doctor Consultation</h3>
+                <p>Confirmed OPD Visit</p>
               </div>
               <button
                 type="button"
-                className="pd-modal-close-btn"
+                className="patient-modal-close-btn"
                 onClick={() => !isSubmittingModal && setModalDoctor(null)}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
-            {/* Doctor summary */}
-            <div className="pd-modal-doc-summary">
-              <div
-                className="pd-modal-avatar"
-                style={{ backgroundColor: getSpecialtyColor(modalDoctor.specialty).avatar }}
-              >
-                {getDoctorInitials(modalDoctor.name)}
-              </div>
-              <div className="pd-modal-doc-info">
-                <h4>Dr. {modalDoctor.name}</h4>
-                <span className="pd-modal-spec">
-                  {modalDoctor.specialty || "N/A"}
-                </span>
-                <p className="pd-modal-clinic">
-                  <FaMapMarkerAlt /> {modalDoctor.clinicName || "N/A"}, {modalDoctor.city || "N/A"}
-                </p>
-                <p className="pd-modal-clinic" style={{ marginTop: "4px", color: "#0284c7" }}>
-                  <FaClock /> OPD Timing: <strong>{modalDoctor.timing || "N/A"}</strong>
-                </p>
-              </div>
-            </div>
-
-            {/* Booking Form */}
-            <div className="pd-modal-form">
-              <div className="pd-modal-field">
-                <label>
-                  <FaCalendarAlt /> Appointment Date
-                </label>
-                <input
-                  type="date"
-                  className="pd-modal-input"
-                  min={getTodayDateStr()}
-                  value={modalDate}
-                  onChange={(e) => {
-                    setModalDate(e.target.value);
-                    setModalTime("");
-                  }}
-                  disabled={isSubmittingModal}
-                />
-              </div>
-
-              <div className="pd-modal-field">
-                <label>
-                  <FaClock /> Consultation Time Slot
-                </label>
-                <select
-                  className="pd-modal-input"
-                  value={modalTime}
-                  onChange={(e) => setModalTime(e.target.value)}
-                  disabled={isSubmittingModal}
+            <div className="patient-modal-body">
+              {/* Doctor summary */}
+              <div className="pd-modal-doc-summary" style={{ margin: "0 0 18px 0" }}>
+                <div
+                  className="pd-modal-avatar"
+                  style={{ backgroundColor: getSpecialtyColor(modalDoctor.specialty).avatar }}
                 >
-                  <option value="">
-                    {!modalDate
-                      ? "-- First Choose Date --"
-                      : loadingModalSlots
-                      ? "-- Checking Doctor Availability... --"
-                      : modalHasOpd && modalShiftSlots.length === 0
-                      ? "-- No OPD Shift Scheduled on This Day --"
-                      : "-- Choose Time Slot --"}
-                  </option>
-                  {(modalHasOpd ? modalShiftSlots : generateDoctorSlots(modalDoctor.timing)).map((slot) => {
-                    const isSlotBooked =
-                      modalBookedSlots.includes(slot.value) ||
-                      modalBookedSlots.includes(slot.label);
-                    const isPast = isSlotPastForToday(modalDate, slot.value);
-                    const isShiftFull = Boolean(slot.shiftFull);
-                    const isDisabled = isSlotBooked || isPast || isShiftFull;
+                  {getDoctorInitials(modalDoctor.name)}
+                </div>
+                <div className="pd-modal-doc-info">
+                  <h4>Dr. {modalDoctor.name}</h4>
+                  <span className="pd-modal-spec">
+                    {modalDoctor.specialty || "N/A"}
+                  </span>
+                  <p className="pd-modal-clinic">
+                    <FaMapMarkerAlt /> {modalDoctor.clinicName || "N/A"}, {modalDoctor.city || "N/A"}
+                  </p>
+                  <p className="pd-modal-clinic" style={{ marginTop: "4px", color: "#0284c7" }}>
+                    <FaClock /> OPD Timing: <strong>{modalDoctor.timing || "N/A"}</strong>
+                  </p>
+                </div>
+              </div>
 
-                    let statusNote = "";
-                    if (isSlotBooked) statusNote = " (Booked)";
-                    else if (isShiftFull) statusNote = " (Shift Full)";
-                    else if (isPast) statusNote = " (Passed)";
+              {/* Booking Form */}
+              <div className="modal-form-grid">
+                <div className="modal-form-field">
+                  <label>
+                    <FaCalendarAlt /> Appointment Date
+                  </label>
+                  <input
+                    type="date"
+                    min={getTodayDateStr()}
+                    value={modalDate}
+                    onChange={(e) => {
+                      setModalDate(e.target.value);
+                      setModalTime("");
+                    }}
+                    disabled={isSubmittingModal}
+                  />
+                </div>
 
-                    return (
-                      <option
-                        key={slot.value}
-                        value={slot.value}
-                        disabled={isDisabled}
-                      >
-                        {slot.label} - {slot.shiftName || `${slot.period} Slot`}{statusNote}
-                      </option>
-                    );
-                  })}
-                </select>
+                <div className="modal-form-field">
+                  <label>
+                    <FaClock /> Consultation Time Slot
+                  </label>
+                  <CustomSelect
+                    value={modalTime}
+                    onChange={(e) => setModalTime(e.target.value)}
+                    disabled={isSubmittingModal}
+                  >
+                    <option value="">
+                      {!modalDate
+                        ? "-- First Choose Date --"
+                        : loadingModalSlots
+                        ? "-- Checking Doctor Availability... --"
+                        : modalHasOpd && modalShiftSlots.length === 0
+                        ? "-- No OPD Shift Scheduled on This Day --"
+                        : "-- Choose Time Slot --"}
+                    </option>
+                    {(modalHasOpd ? modalShiftSlots : generateDoctorSlots(modalDoctor.timing)).map((slot) => {
+                      const isSlotBooked =
+                        modalBookedSlots.includes(slot.value) ||
+                        modalBookedSlots.includes(slot.label);
+                      const isPast = isSlotPastForToday(modalDate, slot.value);
+                      const isShiftFull = Boolean(slot.shiftFull);
+                      const isDisabled = isSlotBooked || isPast || isShiftFull;
+
+                      let statusNote = "";
+                      if (isSlotBooked) statusNote = " (Booked)";
+                      else if (isShiftFull) statusNote = " (Shift Full)";
+                      else if (isPast) statusNote = " (Passed)";
+
+                      return (
+                        <option
+                          key={slot.value}
+                          value={slot.value}
+                          disabled={isDisabled}
+                        >
+                          {slot.label} - {slot.shiftName || `${slot.period} Slot`}{statusNote}
+                        </option>
+                      );
+                    })}
+                  </CustomSelect>
+                </div>
+              </div>
+
+              <div className="pd-modal-guarantee-note" style={{ margin: 0 }}>
+                <FaCheckCircle className="text-green" />
+                <span>Instant confirmed slot with automated reminders &amp; Google Calendar sync</span>
               </div>
             </div>
 
-            <div className="pd-modal-guarantee-note">
-              <FaCheckCircle className="text-green" />
-              <span>Instant confirmed slot with automated reminders &amp; Google Calendar sync</span>
-            </div>
-
-            <div className="pd-modal-actions">
+            <div className="patient-modal-footer">
               <button
                 type="button"
-                className="pd-modal-cancel-btn"
+                className="modal-cancel-btn"
                 onClick={() => setModalDoctor(null)}
                 disabled={isSubmittingModal}
               >
@@ -1602,7 +1603,7 @@ export default function PatientDoctors() {
               </button>
               <button
                 type="button"
-                className="pd-modal-confirm-btn"
+                className="modal-save-btn"
                 onClick={handleModalConfirm}
                 disabled={isSubmittingModal}
               >

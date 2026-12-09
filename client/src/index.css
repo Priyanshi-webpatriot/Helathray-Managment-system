@@ -13,9 +13,9 @@
   --primary-border: #bae6fd;
   --primary-ring: rgba(2, 132, 199, 0.16);
   
-  --teal: #0d9488;             /* Medical Teal */
-  --teal-hover: #0f766e;
-  --teal-light: #f0fdfa;
+  --teal: #0284c7;             /* Unified Clinical Blue */
+  --teal-hover: #0369a1;
+  --teal-light: #f0f9ff;
 
   --success: #10b981;          /* Green status badge */
   --success-hover: #059669;
@@ -3881,7 +3881,7 @@ td button.btn.booked {
   background-color: var(--teal);
   color: #ffffff;
   border-radius: 16px 16px 2px 16px;
-  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.15);
 }
 
 .msg.bot {
@@ -4052,7 +4052,7 @@ td button.btn.booked {
 .booking-buttons .btn-yes.active {
   background-color: var(--teal);
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.3);
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3);
 }
 
 /* Date picker inside chat suggested doctor card */

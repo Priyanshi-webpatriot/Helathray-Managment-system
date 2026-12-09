@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { FaUserInjured, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BsThreeDotsVertical, BsInbox } from "react-icons/bs";
 import { toast } from "react-toastify";
+import CustomSelect from "../components/CustomSelect.jsx";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function Patients() {
@@ -287,7 +288,7 @@ export default function Patients() {
 
         <div className="form-group">
           <label className="form-label">Gender</label>
-          <select
+          <CustomSelect
             value={form.gender}
             onChange={(e) => {
               setForm({ ...form, gender: e.target.value });
@@ -297,7 +298,7 @@ export default function Patients() {
             <option value="">Select Gender</option>
             <option value="Male">Male</option>
             <option value="Female">Female</option>
-          </select>
+          </CustomSelect>
           {errors.gender && <span className="error">{errors.gender}</span>}
         </div>
 
@@ -315,7 +316,7 @@ export default function Patients() {
 
         <div className="form-group">
           <label className="form-label">Blood Group</label>
-          <select
+          <CustomSelect
             value={form.bloodGroup}
             onChange={(e) => {
               setForm({ ...form, bloodGroup: e.target.value });
@@ -331,13 +332,13 @@ export default function Patients() {
             <option value="O-">O-</option>
             <option value="AB+">AB+</option>
             <option value="AB-">AB-</option>
-          </select>
+          </CustomSelect>
           {errors.bloodGroup && <span className="error">{errors.bloodGroup}</span>}
         </div>
 
         <div className="form-group">
           <label className="form-label">Clinical Status</label>
-          <select
+          <CustomSelect
             value={form.status}
             onChange={(e) => {
               setForm({ ...form, status: e.target.value });
@@ -348,7 +349,7 @@ export default function Patients() {
             <option value="ACTIVE">Active</option>
             <option value="CRITICAL">Critical</option>
             <option value="DISCHARGED">Discharged</option>
-          </select>
+          </CustomSelect>
           {errors.status && <span className="error">{errors.status}</span>}
         </div>
 

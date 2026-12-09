@@ -6,6 +6,7 @@ import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck } from "re
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
+import CustomSelect from "../components/CustomSelect";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -236,8 +237,7 @@ export default function Register() {
                   </div>
                   <div className="auth-field">
                     <label>Gender</label>
-                    <select
-                      className="auth-input"
+                    <CustomSelect
                       value={form.gender}
                       onChange={e => setForm({ ...form, gender: e.target.value })}
                     >
@@ -245,7 +245,7 @@ export default function Register() {
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                       <option value="Other">Other</option>
-                    </select>
+                    </CustomSelect>
                   </div>
                 </div>
                 <div className="auth-fields-grid-2">
@@ -300,21 +300,19 @@ export default function Register() {
                     </div>
                     <div className="auth-field">
                       <label>Organization Type *</label>
-                      <select
-                        className="auth-input"
+                      <CustomSelect
                         value={form.organizationType}
                         onChange={e => setForm({ ...form, organizationType: e.target.value })}
                       >
                         <option value="CLINIC">Clinic (Single Doctor)</option>
                         <option value="MULTI_SPECIALTY_CLINIC">Multi-Specialty Clinic (Multiple Doctors)</option>
-                      </select>
+                      </CustomSelect>
                     </div>
                   </div>
                 ) : (
                   <div className="auth-field">
                     <label>Select Multi-Specialty Clinic *</label>
-                    <select
-                      className="auth-input"
+                    <CustomSelect
                       value={form.organizationId || ""}
                       onChange={e => setForm({ ...form, organizationId: e.target.value })}
                     >
@@ -324,7 +322,7 @@ export default function Register() {
                           {org.name}{org.city ? ` • ${org.city}` : ""}
                         </option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
                 )}
 

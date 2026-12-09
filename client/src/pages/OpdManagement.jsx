@@ -15,6 +15,7 @@ import {
   FaLayerGroup,
 } from "react-icons/fa";
 import { BsCalendar2Check } from "react-icons/bs";
+import CustomSelect from "../components/CustomSelect.jsx";
 
 const DAYS = [
   { value: "ALL", label: "All Days (Mon–Sun)" },
@@ -355,7 +356,7 @@ export default function OpdManagement() {
             {canManageMultiOrg && (
               <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                 {departments.length > 0 && (
-                  <select
+                  <CustomSelect
                     value={filterDept}
                     onChange={(e) => {
                       const nextDept = e.target.value;
@@ -373,15 +374,15 @@ export default function OpdManagement() {
                     {departments.map((d) => (
                       <option key={d.id} value={d.id}>{d.name}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 )}
                 {approvedDoctors.length > 0 && (
-                  <select value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} style={{ minWidth: "180px" }}>
+                  <CustomSelect value={filterDoctor} onChange={(e) => setFilterDoctor(e.target.value)} style={{ minWidth: "180px" }}>
                     <option value="">All Doctors</option>
                     {filterDoctorsList.map((doc) => (
                       <option key={doc.id} value={doc.id}>Dr. {doc.name}</option>
                     ))}
-                  </select>
+                  </CustomSelect>
                 )}
               </div>
             )}
@@ -573,7 +574,7 @@ export default function OpdManagement() {
                       <td>{m.doctor?.specialty || "N/A"}</td>
                       <td>
                         {canManageTeamOrDepts ? (
-                          <select
+                          <CustomSelect
                             value={m.departmentId || ""}
                             onChange={(e) => handleMemberUpdate(m.id, { departmentId: e.target.value || null })}
                             style={{ minWidth: "150px" }}
@@ -582,21 +583,21 @@ export default function OpdManagement() {
                             {departments.map((d) => (
                               <option key={d.id} value={d.id}>{d.name}</option>
                             ))}
-                          </select>
+                          </CustomSelect>
                         ) : (
                           m.department?.name || "Unassigned"
                         )}
                       </td>
                       <td>
                         {canManageTeamOrDepts ? (
-                          <select
+                          <CustomSelect
                             value={m.role}
                             onChange={(e) => handleMemberUpdate(m.id, { role: e.target.value })}
                             style={{ minWidth: "150px" }}
                           >
                             <option value="DOCTOR">Doctor</option>
                             <option value="ORG_ADMIN">Organization Admin</option>
-                          </select>
+                          </CustomSelect>
                         ) : (
                           m.role.replace(/_/g, " ")
                         )}
@@ -665,20 +666,20 @@ export default function OpdManagement() {
                   {canManageMultiOrg && (
                     <div className="modal-form-field">
                       <label>Schedule Scope</label>
-                      <select
+                      <CustomSelect
                         value={shiftForm.scope}
                         onChange={(e) => setShiftForm({ ...shiftForm, scope: e.target.value })}
                       >
                         <option value="doctor">Doctor-Wise Schedule</option>
                         <option value="department">Department-Wise Schedule</option>
-                      </select>
+                      </CustomSelect>
                     </div>
                   )}
 
                   {departments.length > 0 && canManageMultiOrg && (
                     <div className="modal-form-field">
                       <label>Department {shiftForm.scope === "department" ? "*" : "(Optional)"}</label>
-                      <select
+                      <CustomSelect
                         required={shiftForm.scope === "department"}
                         value={shiftForm.departmentId}
                         onChange={(e) => {
@@ -696,14 +697,14 @@ export default function OpdManagement() {
                         {departments.map((d) => (
                           <option key={d.id} value={d.id}>{d.name}</option>
                         ))}
-                      </select>
+                      </CustomSelect>
                     </div>
                   )}
 
                   {shiftForm.scope === "doctor" && canManageMultiOrg && approvedDoctors.length > 0 && (
                     <div className="modal-form-field">
                       <label>Doctor *</label>
-                      <select
+                      <CustomSelect
                         required
                         value={shiftForm.doctorId}
                         onChange={(e) => setShiftForm({ ...shiftForm, doctorId: e.target.value })}
@@ -715,7 +716,7 @@ export default function OpdManagement() {
                             <option key={doc.id} value={doc.id}>Dr. {doc.name} ({doc.specialty || "N/A"})</option>
                           ))
                         )}
-                      </select>
+                      </CustomSelect>
                     </div>
                   )}
 
@@ -732,14 +733,14 @@ export default function OpdManagement() {
 
                   <div className="modal-form-field">
                     <label>Day of Week *</label>
-                    <select
+                    <CustomSelect
                       value={shiftForm.dayOfWeek}
                       onChange={(e) => setShiftForm({ ...shiftForm, dayOfWeek: e.target.value })}
                     >
                       {DAYS.map((d) => (
                         <option key={d.value} value={d.value}>{d.label}</option>
                       ))}
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div className="modal-form-field">
@@ -782,7 +783,7 @@ export default function OpdManagement() {
 
                   <div className="modal-form-field">
                     <label>Slot Duration (Minutes) *</label>
-                    <select
+                    <CustomSelect
                       value={shiftForm.slotDurationMinutes}
                       onChange={(e) => setShiftForm({ ...shiftForm, slotDurationMinutes: Number(e.target.value) })}
                     >
@@ -792,7 +793,7 @@ export default function OpdManagement() {
                       <option value={30}>30 Minutes</option>
                       <option value={45}>45 Minutes</option>
                       <option value={60}>60 Minutes</option>
-                    </select>
+                    </CustomSelect>
                   </div>
 
                   <div className="modal-form-field">

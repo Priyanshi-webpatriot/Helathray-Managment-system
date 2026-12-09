@@ -467,51 +467,51 @@ export default function PatientsDetails() {
 
       {/* Clinical Note Full View Modal */}
       {viewingNotePatient && (
-        <div className="clinical-note-modal-overlay" onClick={() => setViewingNotePatient(null)}>
-          <div className="clinical-note-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="clinical-note-modal-header">
+        <div className="patient-modal-overlay" onClick={() => setViewingNotePatient(null)}>
+          <div className="patient-modal-card" style={{ maxWidth: "660px" }} onClick={(e) => e.stopPropagation()}>
+            <div className="patient-modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div className="clinical-note-modal-icon">
                   <FaNotesMedical />
                 </div>
                 <div>
                   <h3>Patient Clinical Medical Note</h3>
-                  <p className="clinical-note-modal-subtitle">
+                  <p>
                     Patient: <strong>{viewingNotePatient.name}</strong> • {viewingNotePatient.age} yrs • {viewingNotePatient.gender} • Blood Group: <strong style={{ color: "#dc2626" }}>{viewingNotePatient.bloodGroup || "N/A"}</strong>
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                className="modal-close-btn"
+                className="patient-modal-close-btn"
                 onClick={() => setViewingNotePatient(null)}
-                title="Close"
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
-            <div className="clinical-note-modal-body">
+            <div className="patient-modal-body">
               <div className="clinical-note-content-box">
                 <p style={{ margin: 0 }}>{viewingNotePatient.medicalNotes || "No clinical notes recorded."}</p>
               </div>
             </div>
-            <div className="clinical-note-modal-footer">
+            <div className="patient-modal-footer">
               <button
                 type="button"
-                className="btn-copy-note"
+                className="modal-cancel-btn"
+                onClick={() => setViewingNotePatient(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="modal-save-btn"
                 onClick={() => {
                   navigator.clipboard.writeText(viewingNotePatient.medicalNotes || "");
                   toast.success("Clinical note copied to clipboard");
                 }}
               >
                 <FaCopy /> Copy Note
-              </button>
-              <button
-                type="button"
-                className="btn-close-modal"
-                onClick={() => setViewingNotePatient(null)}
-              >
-                Close
               </button>
             </div>
           </div>

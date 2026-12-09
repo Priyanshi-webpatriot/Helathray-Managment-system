@@ -320,42 +320,17 @@ export default function Login() {
       {/* ── FORGOT PASSWORD MODAL ── */}
       {forgotModalOpen && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            backgroundColor: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(4px)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            padding: 16,
-          }}
+          className="patient-modal-overlay"
           onClick={(e) => {
             if (e.target === e.currentTarget) closeForgotModal();
           }}
         >
           <div
-            style={{
-              backgroundColor: "#ffffff",
-              borderRadius: 16,
-              maxWidth: 460,
-              width: "100%",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              border: "1px solid #e2e8f0",
-              overflow: "hidden",
-            }}
+            className="patient-modal-card"
+            style={{ maxWidth: 460 }}
           >
             {/* Modal Header */}
-            <div
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "20px 24px 16px",
-                borderBottom: "1px solid #f1f5f9",
-              }}
-            >
+            <div className="patient-modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div
                   style={{
@@ -373,38 +348,28 @@ export default function Login() {
                   <FaKey />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: "#0f172a" }}>
+                  <h3>
                     {forgotStep === 1 && "Reset Your Password"}
                     {forgotStep === 2 && "Enter Verification Code"}
                     {forgotStep === 3 && "Password Reset Complete"}
                   </h3>
-                  <p style={{ margin: "2px 0 0", fontSize: 12, color: "#64748b" }}>
+                  <p>
                     CareScribe Healthcare Security
                   </p>
                 </div>
               </div>
               <button
                 type="button"
+                className="patient-modal-close-btn"
                 onClick={closeForgotModal}
-                style={{
-                  background: "none",
-                  border: "none",
-                  color: "#94a3b8",
-                  fontSize: 16,
-                  cursor: "pointer",
-                  padding: 6,
-                  borderRadius: 6,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
             {/* Modal Body */}
-            <div style={{ padding: "20px 24px 24px" }}>
+            <div className="patient-modal-body">
               {forgotError && (
                 <div
                   style={{

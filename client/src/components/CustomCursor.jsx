@@ -251,7 +251,7 @@ export default function CustomCursor() {
           0% { transform: scale(0.9); opacity: 0.5; }
           20% { transform: scale(1.15); opacity: 0.9; border-color: rgba(14, 165, 233, 0.7); }
           40% { transform: scale(1); opacity: 0.65; }
-          60% { transform: scale(1.22); opacity: 0.95; border-color: rgba(13, 148, 136, 0.8); }
+          60% { transform: scale(1.22); opacity: 0.95; border-color: rgba(2, 132, 199, 0.8); }
           80% { transform: scale(0.95); opacity: 0.6; }
           100% { transform: scale(0.9); opacity: 0.5; }
         }
@@ -281,15 +281,15 @@ export default function CustomCursor() {
         .vital-cursor-head.cursor-hover .vital-aura-ring {
           width: 26px;
           height: 26px;
-          border-color: #0d9488;
-          background: radial-gradient(circle, rgba(13, 148, 136, 0.25) 0%, transparent 75%);
+          border-color: #0284c7;
+          background: radial-gradient(circle, rgba(2, 132, 199, 0.25) 0%, transparent 75%);
           animation: none;
-          box-shadow: 0 0 8px rgba(13, 148, 136, 0.5);
+          box-shadow: 0 0 8px rgba(2, 132, 199, 0.5);
         }
 
         .vital-cursor-head.cursor-hover .vital-cross-svg {
           transform: scale(1.15) rotate(45deg);
-          filter: drop-shadow(0 0 6px #38bdf8) drop-shadow(0 0 10px rgba(13, 148, 136, 0.8));
+          filter: drop-shadow(0 0 6px #38bdf8) drop-shadow(0 0 10px rgba(2, 132, 199, 0.8));
         }
 
         .vital-cursor-inner {

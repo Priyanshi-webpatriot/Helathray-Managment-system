@@ -29,6 +29,7 @@ import { toast } from "react-toastify";
 import API from "../api";
 import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
+import CustomSelect from "../components/CustomSelect";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -849,7 +850,7 @@ export default function Dashboard() {
 
                     <div className="modal-form-field">
                       <label>Biological Sex *</label>
-                      <select
+                      <CustomSelect
                         value={profileForm.gender}
                         onChange={(e) => setProfileForm({ ...profileForm, gender: e.target.value })}
                       >
@@ -857,7 +858,7 @@ export default function Dashboard() {
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Other">Other</option>
-                      </select>
+                      </CustomSelect>
                     </div>
 
                     <div className="modal-form-field">
@@ -871,7 +872,7 @@ export default function Dashboard() {
 
                     <div className="modal-form-field full-span">
                       <label>Blood Group</label>
-                      <select
+                      <CustomSelect
                         value={profileForm.bloodGroup}
                         onChange={(e) => setProfileForm({ ...profileForm, bloodGroup: e.target.value })}
                       >
@@ -884,7 +885,7 @@ export default function Dashboard() {
                         <option value="O-">O-</option>
                         <option value="AB+">AB+</option>
                         <option value="AB-">AB-</option>
-                      </select>
+                      </CustomSelect>
                     </div>
 
                     <div className="modal-form-field full-span">
@@ -1609,7 +1610,7 @@ export default function Dashboard() {
           <div className="chart-card-header">
             <div className="chart-title-area">
               <h3>
-                <BsActivity style={{ color: "#0d9488" }} />
+                <BsActivity style={{ color: "#0284c7" }} />
                 {role === "patient" ? "Live Patient Health Telemetry" : "Department Specialty Breakdown"}
               </h3>
               <p>
@@ -1693,7 +1694,7 @@ export default function Dashboard() {
                         padding: "4px 8px",
                         borderRadius: "6px",
                         transition: "background 0.2s ease",
-                        background: hoveredDepartment?.name === item.name ? "rgba(13, 148, 136, 0.08)" : "transparent",
+                        background: hoveredDepartment?.name === item.name ? "rgba(2, 132, 199, 0.08)" : "transparent",
                       }}
                     >
                       <div className="dist-info">
@@ -1766,7 +1767,7 @@ export default function Dashboard() {
               <div className="vital-box">
                 <span className="vital-box-label">Profile Status</span>
                 <span className="vital-box-value">{patientProfile?.status || "ACTIVE"}</span>
-                <span className="vital-box-status" style={{ color: patientProfile?.status === "CRITICAL" ? "#ef4444" : "#0d9488" }}>
+                <span className="vital-box-status" style={{ color: patientProfile?.status === "CRITICAL" ? "#ef4444" : "#0284c7" }}>
                   {patientProfile?.status === "CRITICAL" ? "Under Alert" : "Stable Care"}
                 </span>
               </div>

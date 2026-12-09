@@ -316,31 +316,31 @@ export default function PatientAppointments() {
 
       {/* ── RESCHEDULE MODAL ── */}
       {rescheduleAppt && (
-        <div className="appt-modal-backdrop" onClick={() => !actionLoading && setRescheduleAppt(null)}>
-          <div className="appt-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="appt-modal-header">
+        <div className="patient-modal-overlay" onClick={() => !actionLoading && setRescheduleAppt(null)}>
+          <div className="patient-modal-card" style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
+            <div className="patient-modal-header">
               <div>
-                <h3 className="appt-modal-title">Reschedule Appointment</h3>
-                <p className="appt-modal-sub">
+                <h3>Reschedule Appointment</h3>
+                <p>
                   Dr. {rescheduleAppt.doctor?.name} ({rescheduleAppt.doctor?.specialty})
                 </p>
               </div>
               <button
                 type="button"
-                className="appt-modal-close"
+                className="patient-modal-close-btn"
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
-            <div className="appt-modal-body">
-              <div className="appt-field">
-                <label className="appt-label">New Date</label>
+            <div className="patient-modal-body">
+              <div className="modal-form-field">
+                <label>New Date</label>
                 <input
                   type="date"
-                  className="appt-input"
                   min={getTodayDateStr()}
                   value={rescheduleDate}
                   onChange={(e) => {
@@ -350,8 +350,8 @@ export default function PatientAppointments() {
                 />
               </div>
 
-              <div className="appt-field" style={{ marginTop: 14 }}>
-                <label className="appt-label">New Time Slot</label>
+              <div className="modal-form-field" style={{ marginTop: 16 }}>
+                <label>New Time Slot</label>
                 {loadingSlots ? (
                   <p className="appt-cell-muted">Loading available slots...</p>
                 ) : rescheduleSlots.length === 0 ? (
@@ -381,10 +381,10 @@ export default function PatientAppointments() {
               </div>
             </div>
 
-            <div className="appt-modal-footer">
+            <div className="patient-modal-footer">
               <button
                 type="button"
-                className="appt-page-btn"
+                className="modal-cancel-btn"
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
               >
@@ -392,7 +392,7 @@ export default function PatientAppointments() {
               </button>
               <button
                 type="button"
-                className="appt-book-btn"
+                className="modal-save-btn"
                 disabled={actionLoading || !rescheduleDate || !rescheduleTime}
                 onClick={handleRescheduleSubmit}
               >

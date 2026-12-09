@@ -25,6 +25,7 @@ import {
   FaCommentMedical,
   FaUserMd,
   FaNotesMedical,
+  FaTimes,
   FaBolt,
   FaPaperPlane,
   FaCertificate,
@@ -1796,45 +1797,16 @@ export default function DoctorPatientHistory() {
       {/* ── Edit & Approve Draft Modal ── */}
       {editModalOpen && (
         <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            background: "rgba(15, 23, 42, 0.65)",
-            backdropFilter: "blur(4px)",
-            zIndex: 9999,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "16px",
-          }}
+          className="patient-modal-overlay"
           onClick={() => !approving && !savingDraft && setEditModalOpen(false)}
         >
           <div
-            style={{
-              background: "#ffffff",
-              borderRadius: "16px",
-              maxWidth: "760px",
-              width: "100%",
-              maxHeight: "92vh",
-              display: "flex",
-              flexDirection: "column",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.25)",
-              border: "1px solid #e2e8f0",
-              overflow: "hidden",
-            }}
+            className="patient-modal-card"
+            style={{ maxWidth: "760px", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "18px 24px",
-                borderBottom: "1px solid #e2e8f0",
-                background: "#f8fafc",
-              }}
-            >
+            <div className="patient-modal-header">
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div
                   style={{
@@ -1852,10 +1824,10 @@ export default function DoctorPatientHistory() {
                   <FaNotesMedical />
                 </div>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: "17px", fontWeight: "800", color: "#0f172a" }}>
+                  <h3>
                     {activeNote?.status === "DRAFT" ? "Review & Approve Consultation Draft" : "Edit Clinical Consultation"}
                   </h3>
-                  <p style={{ margin: "3px 0 0 0", fontSize: "12.5px", color: "#64748b" }}>
+                  <p>
                     Patient: <strong>{activeNote?.patient?.name}</strong> • Record #{activeNote?.id} •{" "}
                     {activeNote?.status === "DRAFT" ? "Currently Unapproved Draft" : "Approved Record"}
                   </p>
@@ -1863,27 +1835,19 @@ export default function DoctorPatientHistory() {
               </div>
               <button
                 type="button"
+                className="patient-modal-close-btn"
                 onClick={() => setEditModalOpen(false)}
                 disabled={approving || savingDraft}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  fontSize: "18px",
-                  color: "#64748b",
-                  cursor: "pointer",
-                  padding: "6px",
-                  borderRadius: "6px",
-                }}
+                aria-label="Close modal"
               >
-                <FiX />
+                <FaTimes />
               </button>
             </div>
 
             {/* Modal Form Body */}
             <div
+              className="patient-modal-body"
               style={{
-                padding: "20px 24px",
-                overflowY: "auto",
                 display: "flex",
                 flexDirection: "column",
                 gap: "16px",
@@ -2086,30 +2050,12 @@ export default function DoctorPatientHistory() {
             </div>
 
             {/* Modal Footer */}
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                padding: "16px 24px",
-                borderTop: "1px solid #e2e8f0",
-                background: "#f8fafc",
-              }}
-            >
+            <div className="patient-modal-footer" style={{ justifyContent: "space-between" }}>
               <button
                 type="button"
+                className="modal-cancel-btn"
                 onClick={() => setEditModalOpen(false)}
                 disabled={approving || savingDraft}
-                style={{
-                  padding: "9px 18px",
-                  borderRadius: "8px",
-                  border: "1px solid #cbd5e1",
-                  background: "#ffffff",
-                  fontSize: "13px",
-                  fontWeight: "600",
-                  color: "#475569",
-                  cursor: "pointer",
-                }}
               >
                 Cancel
               </button>
@@ -2121,11 +2067,11 @@ export default function DoctorPatientHistory() {
                     onClick={handleSaveDraftChanges}
                     disabled={approving || savingDraft}
                     style={{
-                      padding: "9px 18px",
-                      borderRadius: "8px",
+                      padding: "10px 18px",
+                      borderRadius: "10px",
                       border: "1px solid #d97706",
                       background: "#fffbeb",
-                      fontSize: "13px",
+                      fontSize: "13.5px",
                       fontWeight: "700",
                       color: "#b45309",
                       cursor: "pointer",
@@ -2137,22 +2083,9 @@ export default function DoctorPatientHistory() {
 
                 <button
                   type="button"
+                  className="modal-save-btn"
                   onClick={handleApproveDraft}
                   disabled={approving || savingDraft}
-                  style={{
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "6px",
-                    padding: "9px 22px",
-                    borderRadius: "8px",
-                    border: "none",
-                    background: "#0284c7",
-                    fontSize: "13px",
-                    fontWeight: "700",
-                    color: "#ffffff",
-                    cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(2, 132, 199, 0.3)",
-                  }}
                 >
                   <FiCheckCircle />
                   {approving ? "Approving & Syncing with AI..." : "Approve & Sign to EHR"}

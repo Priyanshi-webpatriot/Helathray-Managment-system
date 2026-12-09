@@ -167,7 +167,7 @@
 }
 
 .brand-badge-doc {
-  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
   color: #ffffff;
   font-size: 9.5px;
   font-weight: 800;
@@ -357,7 +357,7 @@
   margin-bottom: 36px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 12px 36px -10px rgba(2, 132, 199, 0.12);
+  box-shadow: 0 12px 36px -10px rgba(2, 132, 199, 0.14), 0 4px 16px -4px rgba(13, 148, 136, 0.08);
 }
 
 .doctor-hero-banner::before {
@@ -1477,16 +1477,17 @@
 }
 
 .doctor-profile-hero-card {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  background: linear-gradient(135deg, #e0f2fe 0%, #ffffff 52%, #f0fdf4 100%);
+  border: 1px solid #bae6fd;
   border-radius: 24px;
-  padding: 32px 36px;
-  color: #ffffff;
+  padding: 30px 36px;
+  color: #0f172a;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 24px;
-  box-shadow: 0 10px 30px rgba(2, 132, 199, 0.22);
+  box-shadow: 0 12px 36px -10px rgba(2, 132, 199, 0.14), 0 4px 16px -4px rgba(13, 148, 136, 0.08);
   margin-bottom: 28px;
 }
 
@@ -1494,25 +1495,25 @@
   display: flex;
   align-items: center;
   gap: 22px;
+  flex: 1;
+  min-width: 260px;
 }
 
 .doctor-profile-avatar-box {
   width: 76px;
   height: 76px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 32px;
   font-weight: 900;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  border: 3px solid #ffffff;
   position: relative;
   flex-shrink: 0;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22);
 }
 
 .doctor-verified-badge {
@@ -1534,7 +1535,8 @@
 .doctor-hero-info {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
 }
 
 .doctor-hero-name {
@@ -1542,14 +1544,14 @@
   font-weight: 900;
   margin: 0;
   letter-spacing: -0.5px;
-  color: #ffffff;
+  color: #0f172a;
 }
 
 .doctor-hero-tags-row {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
 }
 
 .doctor-spec-tag,
@@ -1558,42 +1560,43 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.18);
-  backdrop-filter: blur(6px);
-  padding: 4px 12px;
+  background: #ffffff;
+  padding: 5px 12px;
   border-radius: 9999px;
   font-size: 12.5px;
   font-weight: 700;
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 
 .hero-tag-icon {
   font-size: 12px;
-  opacity: 0.9;
+  color: #0284c7;
 }
 
 .doctor-open-edit-btn {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #ffffff;
-  color: #0284c7;
+  background: #0284c7;
+  color: #ffffff;
   border: none;
-  padding: 12px 24px;
-  border-radius: 14px;
+  padding: 11px 22px;
+  border-radius: 12px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.25);
   transition: all 0.2s ease;
 }
 
 .doctor-open-edit-btn:hover {
-  background: #f0f9ff;
-  color: #0369a1;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  background: #0369a1;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(2, 132, 199, 0.34);
 }
 
 /* ── PROFILE DETAILS GRID ── */
@@ -1806,7 +1809,7 @@
   gap: 18px;
   font-size: 13px;
   font-weight: 700;
-  color: #0f766e;
+  color: #0369a1;
 }
 
 .doc-guest-trust-row span {
@@ -2330,7 +2333,7 @@
   border-top-color: #0284c7;
 }
 .gfp-cap-card.gfp-cap-teal {
-  border-top-color: #10b981;
+  border-top-color: #0284c7;
 }
 .gfp-cap-card.gfp-cap-indigo {
   border-top-color: #6366f1;
@@ -2357,8 +2360,8 @@
 }
 
 .gfp-cap-teal .gfp-cap-icon {
-  background: #ecfdf5;
-  color: #10b981;
+  background: #e0f2fe;
+  color: #0284c7;
 }
 
 .gfp-cap-indigo .gfp-cap-icon {
@@ -2387,7 +2390,7 @@
   gap: 7px;
   font-size: 12px;
   font-weight: 750;
-  color: #0f766e;
+  color: #0369a1;
 }
 
 .gfp-card-title {

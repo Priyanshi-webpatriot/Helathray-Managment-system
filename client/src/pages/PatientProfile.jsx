@@ -2,12 +2,14 @@ import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API from "../api";
 import "../styles/patientProfile.css";
+import "../styles/doctorWebsite.css";
 import {
   FaUserInjured, FaPhone, FaEnvelope, FaTint, FaEdit, FaSave, FaTimes,
-  FaHeartbeat,
+  FaHeartbeat, FaCheckCircle, FaCalendarCheck,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
+import CustomSelect from "../components/CustomSelect";
 
 export default function PatientProfile() {
   const navigate = useNavigate();
@@ -133,190 +135,200 @@ export default function PatientProfile() {
   const uniqueDoctorsCount = new Set(appointments.map((a) => a.doctorId || a.doctor?.id).filter(Boolean)).size;
 
   return (
-    <div className="pp-shell">
+    <div className="doctor-profile-shell">
 
-      {/* ── PROFILE HEADER CARD ── */}
-      <div className="pp-profile-header">
-        <div className="pp-profile-header-left">
-          <div className="pp-avatar-wrap">
-            <div className="pp-avatar">
-              {patient.name?.[0]?.toUpperCase() || "P"}
+      {/* ── PROFILE HERO HEADER BANNER (MATCHES DOCTOR PROFILE) ── */}
+      <div className="doctor-profile-hero-card">
+        <div className="doctor-hero-left-content">
+          <div className="doctor-profile-avatar-box">
+            <span>{patient.name?.[0]?.toUpperCase() || "P"}</span>
+            <div className="doctor-verified-badge" title="Verified Patient">
+              <FaCheckCircle />
             </div>
           </div>
-          <div className="pp-profile-info">
-            <h1 className="pp-profile-name">{patient.name}</h1>
-            <div className="pp-profile-meta">
-              <span className="pp-meta-chip">
-                <FaEnvelope />
+
+          <div className="doctor-hero-info">
+            <h1 className="doctor-hero-name">{patient.name}</h1>
+            <div className="doctor-hero-tags-row">
+              <span className="doctor-spec-tag">
+                <FaEnvelope className="hero-tag-icon" />
                 {patient.user?.email || user?.email || "No email"}
               </span>
-              <span className="pp-meta-chip">
-                <FaPhone />
+              <span className="doctor-exp-tag">
+                <FaPhone className="hero-tag-icon" />
                 {patient.contact || "No phone"}
               </span>
               {patient.bloodGroup && (
-                <span className="pp-meta-chip blood">
-                  <FaTint />
-                  {patient.bloodGroup}
+                <span className="doctor-clinic-tag">
+                  <FaTint className="hero-tag-icon" />
+                  Blood Group: {patient.bloodGroup}
                 </span>
               )}
-            </div>
-            <div className="pp-quick-stats">
-              <div className="pp-qs-item">
-                <span className="pp-qs-val">{appointments.length}</span>
-                <span className="pp-qs-lbl">Appointments</span>
-              </div>
-              <div className="pp-qs-divider" />
-              <div className="pp-qs-item">
-                <span className="pp-qs-val">{uniqueDoctorsCount || (appointments.length > 0 ? 1 : 0)}</span>
-                <span className="pp-qs-lbl">Doctors</span>
-              </div>
-              <div className="pp-qs-divider" />
-              <div className="pp-qs-item">
-                <span className="pp-qs-val">{consultationNotes.length}</span>
-                <span className="pp-qs-lbl">Clinical Notes</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="pp-profile-header-actions">
-          <button
-            type="button"
-            className="pp-action-btn primary"
-            onClick={() => setIsEditing(true)}
-          >
-            <FaEdit /> Edit Profile
-          </button>
-        </div>
-      </div>
-
-      {/* ── MAIN CONTENT ── */}
-      <div className="pp-main-grid">
-
-        {/* LEFT: PERSONAL INFO */}
-        <section className="pp-section-card">
-          <div className="pp-section-header">
-            <div className="pp-section-icon">
-              <FaUserInjured />
-            </div>
-            <h2 className="pp-section-title">Personal Information</h2>
-          </div>
-
-          <div className="pp-info-list">
-            <div className="pp-info-row">
-              <span className="pp-info-label">Full Name</span>
-              <span className="pp-info-value">{patient.name || "—"}</span>
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Age</span>
-              <span className="pp-info-value">{patient.age ? `${patient.age} years` : "Not provided"}</span>
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Biological Sex</span>
-              <span className="pp-info-value">{patient.gender || "Not provided"}</span>
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Contact Phone</span>
-              <span className="pp-info-value">{patient.contact || "Not provided"}</span>
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Email Address</span>
-              <span className="pp-info-value">{patient.user?.email || user?.email || "Not provided"}</span>
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Patient ID</span>
-              <span className="pp-info-value" style={{ color: "#0284c7" }}>#PAT-{patient.id}</span>
-            </div>
-          </div>
-        </section>
-
-        {/* RIGHT: HEALTH INFO */}
-        <section className="pp-section-card">
-          <div className="pp-section-header">
-            <div className="pp-section-icon">
-              <FaHeartbeat />
-            </div>
-            <h2 className="pp-section-title">Health Information</h2>
-          </div>
-
-          <div className="pp-info-list" style={{ marginBottom: 20 }}>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Blood Group</span>
-              {patient.bloodGroup
-                ? <span className="pp-blood-pill">{patient.bloodGroup}</span>
-                : <span className="pp-info-value muted">Not specified</span>
-              }
-            </div>
-            <div className="pp-info-row">
-              <span className="pp-info-label">Account Role</span>
-              <span className="pp-info-value" style={{ textTransform: "capitalize", color: "#0284c7" }}>
-                {user?.role || "Patient"}
+              <span className="doctor-clinic-tag">
+                <FaCalendarCheck className="hero-tag-icon" />
+                {appointments.length} Appointments • {uniqueDoctorsCount || (appointments.length > 0 ? 1 : 0)} Doctors • {consultationNotes.length} Notes
               </span>
             </div>
           </div>
+        </div>
 
-          <div className="pp-notes-section">
-            <span className="pp-notes-label">Medical History &amp; Drug Allergies</span>
-            <div className="pp-notes-box">
-              {patient.medicalNotes
-                ? <p style={{ margin: 0 }}>{patient.medicalNotes}</p>
-                : <p className="pp-notes-empty">
-                    No conditions, allergies, or medications documented yet. Click &quot;Edit Profile&quot; to add your medical history.
-                  </p>
-              }
+        <button
+          type="button"
+          className="doctor-open-edit-btn"
+          onClick={() => setIsEditing(true)}
+        >
+          <FaEdit />
+          <span>Edit Profile</span>
+        </button>
+      </div>
+
+      {/* ── PROFILE DETAILS CARDS (MATCHES DOCTOR PROFILE) ── */}
+      <div className="doctor-details-grid">
+
+        {/* Card 1: Personal Information */}
+        <div className="doctor-detail-card">
+          <div className="doctor-card-header">
+            <div className="doctor-card-icon-box blue">
+              <FaUserInjured />
+            </div>
+            <div>
+              <h3>Personal Information</h3>
+              <p>Identity and demographic contact details</p>
             </div>
           </div>
-        </section>
+
+          <div className="doctor-card-fields-list">
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Full Name</span>
+              <strong className="doctor-info-value">{patient.name || "—"}</strong>
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Age</span>
+              <strong className="doctor-info-value">{patient.age ? `${patient.age} years` : "Not provided"}</strong>
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Biological Sex</span>
+              <strong className="doctor-info-value">{patient.gender || "Not provided"}</strong>
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Contact Phone</span>
+              <strong className="doctor-info-value">
+                <FaPhone style={{ marginRight: 6, color: "#10b981" }} />
+                {patient.contact || "Not provided"}
+              </strong>
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Email Address</span>
+              <strong className="doctor-info-value">
+                <FaEnvelope style={{ marginRight: 6, color: "#6366f1" }} />
+                {patient.user?.email || user?.email || "Not provided"}
+              </strong>
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Patient ID</span>
+              <strong className="doctor-info-value" style={{ color: "#0284c7" }}>#PAT-{patient.id}</strong>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2: Health Information */}
+        <div className="doctor-detail-card">
+          <div className="doctor-card-header">
+            <div className="doctor-card-icon-box teal">
+              <FaHeartbeat />
+            </div>
+            <div>
+              <h3>Health Information</h3>
+              <p>Blood group, clinical notes, and allergies</p>
+            </div>
+          </div>
+
+          <div className="doctor-card-fields-list">
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Blood Group</span>
+              {patient.bloodGroup ? (
+                <span className="pp-blood-pill">{patient.bloodGroup}</span>
+              ) : (
+                <strong className="doctor-info-value" style={{ color: "#94a3b8" }}>Not specified</strong>
+              )}
+            </div>
+
+            <div className="doctor-info-row">
+              <span className="doctor-info-label">Account Role</span>
+              <strong className="doctor-info-value" style={{ textTransform: "capitalize", color: "#0284c7" }}>
+                {user?.role || "Patient"}
+              </strong>
+            </div>
+
+            <div className="doctor-info-row full">
+              <span className="doctor-info-label">Medical History &amp; Drug Allergies</span>
+              <p className="doctor-address-block">
+                {patient.medicalNotes ? (
+                  <span>{patient.medicalNotes}</span>
+                ) : (
+                  <span style={{ color: "#94a3b8" }}>
+                    No conditions, allergies, or medications documented yet. Click &quot;Edit Profile&quot; to add your medical history.
+                  </span>
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
 
       </div>
 
       {/* ── EDIT PROFILE MODAL ── */}
       {isEditing && (
-        <div className="pp-modal-overlay" onClick={() => setIsEditing(false)}>
-          <div className="pp-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="pp-modal-header">
-              <h3>Edit Profile</h3>
+        <div className="patient-modal-overlay" onClick={() => setIsEditing(false)}>
+          <div className="patient-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="patient-modal-header">
+              <div>
+                <h3>Edit Profile</h3>
+                <p>Update your personal details and medical history</p>
+              </div>
               <button
                 type="button"
-                className="pp-modal-close-btn"
+                className="patient-modal-close-btn"
                 onClick={() => setIsEditing(false)}
+                aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
 
             <form onSubmit={handleSave}>
-              <div className="pp-modal-body">
-                <div className="pp-form-grid">
-                  <div className="pp-form-group">
+              <div className="patient-modal-body">
+                <div className="modal-form-grid">
+                  <div className="modal-form-field">
                     <label>Full Name</label>
                     <input
                       type="text"
                       required
-                      className="pp-form-input"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
                   </div>
 
-                  <div className="pp-form-group">
+                  <div className="modal-form-field">
                     <label>Age (Years)</label>
                     <input
                       type="number"
                       min="1"
                       max="125"
                       required
-                      className="pp-form-input"
                       value={form.age}
                       onChange={(e) => setForm({ ...form, age: e.target.value })}
                     />
                   </div>
 
-                  <div className="pp-form-group">
+                  <div className="modal-form-field">
                     <label>Biological Sex</label>
-                    <select
-                      className="pp-form-select"
+                    <CustomSelect
                       value={form.gender}
                       onChange={(e) => setForm({ ...form, gender: e.target.value })}
                     >
@@ -324,23 +336,21 @@ export default function PatientProfile() {
                       <option value="Male">Male</option>
                       <option value="Female">Female</option>
                       <option value="Other">Other</option>
-                    </select>
+                    </CustomSelect>
                   </div>
 
-                  <div className="pp-form-group">
+                  <div className="modal-form-field">
                     <label>Contact Phone</label>
                     <PhoneInput
                       required
-                      className="pp-form-input"
                       value={form.contact}
                       onChange={(val) => setForm({ ...form, contact: val })}
                     />
                   </div>
 
-                  <div className="pp-form-group" style={{ gridColumn: "span 2" }}>
+                  <div className="modal-form-field full-span">
                     <label>Blood Group</label>
-                    <select
-                      className="pp-form-select"
+                    <CustomSelect
                       value={form.bloodGroup}
                       onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })}
                     >
@@ -353,26 +363,25 @@ export default function PatientProfile() {
                       <option value="O-">O-</option>
                       <option value="AB+">AB+</option>
                       <option value="AB-">AB-</option>
-                    </select>
+                    </CustomSelect>
                   </div>
-                </div>
 
-                <div className="pp-form-group">
-                  <label>Medical History, Drug Allergies &amp; Chronic Notes</label>
-                  <textarea
-                    rows="4"
-                    className="pp-form-textarea"
-                    placeholder="Document any chronic conditions, known drug allergies, or ongoing medications..."
-                    value={form.medicalNotes}
-                    onChange={(e) => setForm({ ...form, medicalNotes: e.target.value })}
-                  />
+                  <div className="modal-form-field full-span">
+                    <label>Medical History, Drug Allergies &amp; Chronic Notes</label>
+                    <textarea
+                      rows="4"
+                      placeholder="Document any chronic conditions, known drug allergies, or ongoing medications..."
+                      value={form.medicalNotes}
+                      onChange={(e) => setForm({ ...form, medicalNotes: e.target.value })}
+                    />
+                  </div>
                 </div>
               </div>
 
-              <div className="pp-modal-footer">
+              <div className="patient-modal-footer">
                 <button
                   type="button"
-                  className="pp-btn-cancel"
+                  className="modal-cancel-btn"
                   onClick={() => setIsEditing(false)}
                 >
                   Cancel
@@ -380,7 +389,7 @@ export default function PatientProfile() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="pp-btn-save"
+                  className="modal-save-btn"
                 >
                   <FaSave />
                   <span>{saving ? "Saving..." : "Save Changes"}</span>

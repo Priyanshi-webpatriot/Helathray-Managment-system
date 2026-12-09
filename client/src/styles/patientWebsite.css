@@ -446,12 +446,12 @@
   gap: 3px;
   font-size: 10.5px;
   font-weight: 700;
-  color: #059669;
+  color: #0284c7;
 }
 
 .practo-user-badge .verified-icon {
   font-size: 10px;
-  color: #10b981;
+  color: #0284c7;
 }
 
 .practo-logout-btn {
@@ -2096,7 +2096,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #14bef0 0%, #0284c7 100%);
+  background: #0284c7;
   color: #ffffff;
   border: none;
   padding: 12px 18px;
@@ -2109,7 +2109,7 @@
 }
 
 .view-clinic-teal-btn:hover {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  background: #0369a1;
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(2, 132, 199, 0.35);
 }
