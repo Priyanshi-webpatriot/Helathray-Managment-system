@@ -996,7 +996,7 @@ export default function DoctorPatientHistory() {
           </div>
 
           {/* Status Filter Toggle */}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", marginLeft: "8px", borderLeft: "1px solid #e2e8f0", paddingLeft: "12px" }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap", marginLeft: "8px", borderLeft: "1px solid #e2e8f0", paddingLeft: "12px" }}>
             <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.4px" }}>
               Status:
             </span>
@@ -1355,7 +1355,7 @@ export default function DoctorPatientHistory() {
                     gap: "12px",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                     <span
                       style={{
                         display: "inline-flex",
@@ -1427,6 +1427,7 @@ export default function DoctorPatientHistory() {
                 style={{
                   display: "flex",
                   alignItems: "center",
+                  flexWrap: "wrap",
                   gap: "8px",
                   padding: "12px 24px",
                   background: "#f8fafc",
@@ -1569,7 +1570,7 @@ export default function DoctorPatientHistory() {
                       <>
                         {/* Template Type & Format Banner */}
                         {parsedSoap.templateType && parsedSoap.templateType !== "soap" ? (
-                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "10px 16px" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: "10px", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "10px 16px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                               <span style={{ fontSize: "12px", fontWeight: "800", color: "#64748b", textTransform: "uppercase" }}>Clinical Format:</span>
                               {(() => {
@@ -1582,7 +1583,7 @@ export default function DoctorPatientHistory() {
                                 );
                               })()}
                             </div>
-                            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                               {parsedSoap.recipient_specialty && (
                                 <span style={{ fontSize: "12px", color: "#6d28d9", fontWeight: "600" }}>
                                   To: {parsedSoap.recipient_specialty}
@@ -1649,8 +1650,7 @@ export default function DoctorPatientHistory() {
                           </div>
                         )}
 
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                          {/* Subjective */}
+                        <div className="responsive-grid-2">
                           <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7", fontWeight: "700", fontSize: "12px", textTransform: "uppercase", marginBottom: "8px" }}>
                               <FaCommentMedical /> What the Patient Said (Subjective)
@@ -1682,7 +1682,7 @@ export default function DoctorPatientHistory() {
                         </div>
 
                         {/* Treatment & Medications */}
-                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+                        <div className="responsive-grid-2">
                           <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontWeight: "700", fontSize: "12px", textTransform: "uppercase", marginBottom: "8px" }}>
                               <FaClipboardList /> Treatment &amp; Management Plan
@@ -1692,31 +1692,33 @@ export default function DoctorPatientHistory() {
                             </p>
                           </div>
 
-                          <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
+                          <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px", minWidth: 0 }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#8b5cf6", fontWeight: "700", fontSize: "12px", textTransform: "uppercase", marginBottom: "8px" }}>
                               <FaPills /> Prescribed Medications (Rx)
                             </div>
                             {Array.isArray(parsedSoap.medications_table) && parsedSoap.medications_table.length > 0 ? (
-                              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
-                                <thead>
-                                  <tr style={{ background: "#f8fafc", color: "#64748b", textAlign: "left" }}>
-                                    <th style={{ padding: "4px 6px" }}>Drug</th>
-                                    <th style={{ padding: "4px 6px" }}>Timing</th>
-                                    <th style={{ padding: "4px 6px" }}>Food</th>
-                                    <th style={{ padding: "4px 6px" }}>Days</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {parsedSoap.medications_table.map((m, i) => (
-                                    <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                      <td style={{ padding: "6px", fontWeight: "700", color: "#0f172a" }}>{m.name}</td>
-                                      <td style={{ padding: "6px", color: "#b45309", fontWeight: "700" }}>{m.timing}</td>
-                                      <td style={{ padding: "6px", color: "#0284c7" }}>{m.food}</td>
-                                      <td style={{ padding: "6px", color: "#475569" }}>{m.duration}</td>
+                              <div style={{ overflowX: "auto", width: "100%" }}>
+                                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "12px" }}>
+                                  <thead>
+                                    <tr style={{ background: "#f8fafc", color: "#64748b", textAlign: "left" }}>
+                                      <th style={{ padding: "4px 6px" }}>Drug</th>
+                                      <th style={{ padding: "4px 6px" }}>Timing</th>
+                                      <th style={{ padding: "4px 6px" }}>Food</th>
+                                      <th style={{ padding: "4px 6px" }}>Days</th>
                                     </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                                  </thead>
+                                  <tbody>
+                                    {parsedSoap.medications_table.map((m, i) => (
+                                      <tr key={i} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                                        <td style={{ padding: "6px", fontWeight: "700", color: "#0f172a" }}>{m.name}</td>
+                                        <td style={{ padding: "6px", color: "#b45309", fontWeight: "700" }}>{m.timing}</td>
+                                        <td style={{ padding: "6px", color: "#0284c7" }}>{m.food}</td>
+                                        <td style={{ padding: "6px", color: "#475569" }}>{m.duration}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             ) : (
                               <p style={{ margin: 0, fontSize: "13px", lineHeight: "1.5", color: "#334155", whiteSpace: "pre-line" }}>
                                 {parsedSoap.medications || "No medications noted."}
@@ -1933,7 +1935,7 @@ export default function DoctorPatientHistory() {
               </div>
 
               {/* Subjective & Objective Row */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+              <div className="responsive-grid-2">
                 <div>
                   <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "700", color: "#0284c7", textTransform: "uppercase", marginBottom: "6px" }}>
                     <FaCommentMedical /> Subjective (What Patient Said)
@@ -1980,7 +1982,7 @@ export default function DoctorPatientHistory() {
               </div>
 
               {/* Treatment Plan & Medications Row */}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
+              <div className="responsive-grid-2">
                 <div>
                   <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "700", color: "#10b981", textTransform: "uppercase", marginBottom: "6px" }}>
                     <FaClipboardList /> Treatment &amp; Management Plan
@@ -2060,7 +2062,7 @@ export default function DoctorPatientHistory() {
                 Cancel
               </button>
 
-              <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                 {activeNote?.status === "DRAFT" && (
                   <button
                     type="button"

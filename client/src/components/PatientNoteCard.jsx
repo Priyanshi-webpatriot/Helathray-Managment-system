@@ -1032,34 +1032,36 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                           <div>
                             <strong style={{ color: "#b45309", fontSize: "11px", textTransform: "uppercase" }}>Prescribed Medications (1-0-1 Timings):</strong>
                             {Array.isArray(parsedDoc.medications_table) && parsedDoc.medications_table.length > 0 ? (
-                              <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "6px", fontSize: "13px" }}>
-                                <thead>
-                                  <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
-                                    <th style={{ padding: "8px 10px" }}>#</th>
-                                    <th style={{ padding: "8px 10px" }}>Medicine</th>
-                                    <th style={{ padding: "8px 10px" }}>Timings</th>
-                                    <th style={{ padding: "8px 10px" }}>Meal Relation</th>
-                                    <th style={{ padding: "8px 10px" }}>Duration</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {parsedDoc.medications_table.map((m, idx) => (
-                                    <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                      <td style={{ padding: "8px 10px", color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
-                                      <td style={{ padding: "8px 10px", fontWeight: 700, color: "#0f172a" }}>{m.name}</td>
-                                      <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#fef3c7", color: "#b45309", fontWeight: 800 }}>{m.timing || "1-0-1"}</span></td>
-                                      <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#e0f2fe", color: "#0369a1", fontWeight: 600 }}>{m.food || "After Food"}</span></td>
-                                      <td style={{ padding: "8px 10px", color: "#475569", fontWeight: 600 }}>{m.duration || "—"}</td>
+                              <div style={{ overflowX: "auto", width: "100%" }}>
+                                <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "6px", fontSize: "13px" }}>
+                                  <thead>
+                                    <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
+                                      <th style={{ padding: "8px 10px" }}>#</th>
+                                      <th style={{ padding: "8px 10px" }}>Medicine</th>
+                                      <th style={{ padding: "8px 10px" }}>Timings</th>
+                                      <th style={{ padding: "8px 10px" }}>Meal Relation</th>
+                                      <th style={{ padding: "8px 10px" }}>Duration</th>
                                     </tr>
-                                  ))}
-                                </tbody>
-                              </table>
+                                  </thead>
+                                  <tbody>
+                                    {parsedDoc.medications_table.map((m, idx) => (
+                                      <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                                        <td style={{ padding: "8px 10px", color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
+                                        <td style={{ padding: "8px 10px", fontWeight: 700, color: "#0f172a" }}>{m.name}</td>
+                                        <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#fef3c7", color: "#b45309", fontWeight: 800 }}>{m.timing || "1-0-1"}</span></td>
+                                        <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#e0f2fe", color: "#0369a1", fontWeight: 600 }}>{m.food || "After Food"}</span></td>
+                                        <td style={{ padding: "8px 10px", color: "#475569", fontWeight: 600 }}>{m.duration || "—"}</td>
+                                      </tr>
+                                    ))}
+                                  </tbody>
+                                </table>
+                              </div>
                             ) : (
                               <p style={{ margin: "4px 0 0", fontSize: "13px" }}>{parsedDoc.medications || "No medications prescribed."}</p>
                             )}
                           </div>
 
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginTop: "6px" }}>
+                          <div className="responsive-grid-2" style={{ gap: "12px", marginTop: "6px" }}>
                             <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
                               <strong style={{ color: "#16a34a", fontSize: "11px", textTransform: "uppercase" }}>Instructions &amp; Advice:</strong>
                               <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: 1.5 }}>{parsedDoc.instructions || parsedDoc.treatment_plan || "—"}</p>

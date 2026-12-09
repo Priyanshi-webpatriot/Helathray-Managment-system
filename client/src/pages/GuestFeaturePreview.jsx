@@ -243,22 +243,22 @@ export default function GuestFeaturePreview() {
                 {activeKey === "appointments" && (
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "14px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "8px" }}>
                         <div>
                           <div style={{ fontWeight: "800", fontSize: "14px", color: "#0f172a" }}>Dr. Priyanshi</div>
                           <div style={{ fontSize: "12px", color: "#64748b" }}>Cardiology • J.J. Hospital, Mumbai</div>
                         </div>
                         <span style={{ fontSize: "11px", fontWeight: "700", background: "#dcfce7", color: "#15803d", padding: "3px 10px", borderRadius: "999px" }}>Confirmed</span>
                       </div>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #f1f5f9" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginTop: "10px", paddingTop: "10px", borderTop: "1px solid #f1f5f9" }}>
                         <span style={{ fontSize: "12px", fontWeight: "700", color: "#0284c7", background: "#f0f9ff", padding: "4px 10px", borderRadius: "8px" }}>Tomorrow • 10:30 AM</span>
-                        <div style={{ display: "flex", gap: "6px" }}>
+                        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                           <span style={{ fontSize: "11px", fontWeight: "700", color: "#334155", background: "#f1f5f9", padding: "4px 10px", borderRadius: "7px" }}>Reschedule</span>
                           <span style={{ fontSize: "11px", fontWeight: "700", color: "#dc2626", background: "#fef2f2", padding: "4px 10px", borderRadius: "7px" }}>Cancel</span>
                         </div>
                       </div>
                     </div>
-                    <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px" }}>
                       <div>
                         <div style={{ fontWeight: "700", fontSize: "13px", color: "#0f172a" }}>Automated Reminder Active</div>
                         <div style={{ fontSize: "11.5px", color: "#64748b" }}>You will receive an alert before your slot starts</div>
@@ -270,7 +270,7 @@ export default function GuestFeaturePreview() {
 
                 {activeKey === "notes" && (
                   <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "16px" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
                       <div>
                         <div style={{ fontWeight: "800", fontSize: "14px", color: "#0f172a" }}>Note from Dr. Priyanshi</div>
                         <div style={{ fontSize: "11.5px", color: "#64748b" }}>4 December 2026 • General Follow-up</div>
@@ -289,7 +289,7 @@ export default function GuestFeaturePreview() {
                 {activeKey === "profile" && (
                   <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
                     <div style={{ background: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", padding: "14px" }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "8px", marginBottom: "10px" }}>
                         <div>
                           <div style={{ fontWeight: "800", fontSize: "14px", color: "#0f172a" }}>Aarav Patel</div>
                           <div style={{ fontSize: "12px", color: "#64748b" }}>32 yrs • Male • Blood Group: <strong style={{ color: "#dc2626" }}>O+</strong></div>

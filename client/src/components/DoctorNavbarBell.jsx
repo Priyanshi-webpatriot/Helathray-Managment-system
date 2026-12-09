@@ -126,7 +126,7 @@ export default function DoctorNavbarBell() {
             position: "absolute",
             top: "46px",
             right: 0,
-            width: "340px",
+            width: "min(340px, calc(100vw - 24px))",
             maxHeight: "400px",
             background: "#ffffff",
             border: "1px solid #e2e8f0",

@@ -752,6 +752,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 2px;
 }
@@ -881,26 +882,111 @@
 
 /* ── RESPONSIVE ── */
 @media (max-width: 820px) {
+  .cn-overlay {
+    padding: 10px;
+  }
   .cn-modal {
     flex-direction: column;
-    height: 92vh;
+    height: auto;
+    max-height: 94vh;
+    overflow-y: auto;
   }
   .cn-sidebar {
     width: 100%;
+    flex-shrink: 0;
     border-right: none;
     border-bottom: 1px solid #e2e8f0;
     padding: 14px 16px;
+    overflow: visible;
+  }
+  .cn-brand {
+    margin-bottom: 10px;
+  }
+  .cn-patient-card {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .cn-safety-card {
+    padding: 10px 12px;
+    margin-bottom: 10px;
   }
   .cn-stepper {
+    display: flex;
     flex-direction: row;
+    align-items: center;
+    gap: 8px;
     overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cn-step-btn {
+    flex: 0 0 auto;
+    width: auto;
+    padding: 7px 11px;
+    white-space: nowrap;
+  }
+  .cn-step-title {
+    white-space: nowrap;
+    font-size: 12px;
   }
   .cn-step-desc,
   .cn-sidebar-tip {
     display: none;
   }
+  .cn-main {
+    flex: 1 0 auto;
+    overflow: visible;
+  }
+  .cn-topbar {
+    padding: 14px 16px;
+  }
+  .cn-content {
+    padding: 16px;
+    overflow: visible;
+  }
+  .cn-footer {
+    padding: 12px 16px;
+  }
   .cn-studio-grid {
     grid-template-columns: 1fr;
+  }
+  .cn-success-container {
+    padding: 20px 12px;
+    min-height: auto;
+  }
+  .cn-success-card {
+    padding: 24px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .cn-modal [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
+  .cn-preview-card {
+    padding: 14px 12px;
+  }
+  .cn-preview-card .consult-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cn-preview-card .consult-actions .consult-btn {
+    flex: 1 1 100%;
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    justify-content: center;
+  }
+  .cn-turn-card {
+    padding: 10px 10px;
+  }
+  .cn-turn-card .dialogue-turn-actions {
+    flex-wrap: wrap;
+  }
+  .cn-template-picker-title {
+    flex-wrap: wrap;
+    gap: 4px;
   }
 }
 

@@ -151,7 +151,7 @@ export default function PatientsDetails() {
             <span>Patients Clinical Analysis</span>
           </h2>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
           {selectedPatient && <ConsultationNote patient={selectedPatient} />}
           <span className="header-badge">{patients.length} Registered Records</span>
         </div>
@@ -470,7 +470,7 @@ export default function PatientsDetails() {
         <div className="patient-modal-overlay" onClick={() => setViewingNotePatient(null)}>
           <div className="patient-modal-card" style={{ maxWidth: "660px" }} onClick={(e) => e.stopPropagation()}>
             <div className="patient-modal-header">
-              <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
                 <div className="clinical-note-modal-icon">
                   <FaNotesMedical />
                 </div>

@@ -577,5 +577,230 @@ select:focus {
     padding-left: 18px;
     padding-right: 18px;
   }
+
+  /* ── MOBILE TOAST NOTIFICATIONS (FLOATING WITH CLEAN MARGINS) ── */
+  .Toastify__toast-container {
+    width: calc(100vw - 24px) !important;
+    max-width: 420px !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    top: 12px !important;
+    padding: 0 !important;
+  }
+
+  .Toastify__toast {
+    border-radius: 14px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16) !important;
+    font-size: 13px !important;
+    min-height: 52px !important;
+  }
+}
+
+/* ── 7. GLOBAL RESPONSIVE LAYOUT HELPERS (360px - 768px) ── */
+.responsive-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 768px) {
+  html,
+  body,
+  #root {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .dashboard-hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 20px 18px !important;
+  }
+
+  .patients-page .header,
+  .doctor-page .header,
+  .appointment-page .header,
+  .patientdoctors-page .header,
+  .doctor-web-main .header,
+  .header-title-group {
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+  }
+
+  .clinic-topbar {
+    padding: 10px 14px !important;
+    height: auto !important;
+    min-height: 58px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .selected-patient-banner,
+  .upload-box,
+  .schedule-item-card,
+  .consult-tabs,
+  .consult-steps,
+  .panel-header,
+  .appt-header-left,
+  .appt-list-header,
+  .pnw-tab-nav,
+  .pnw-doc-banner-cta,
+  .pnw-reader-actions,
+  .cn-preview-meta,
+  .cn-manual-link-bar {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .doctor-web-main .form {
+    grid-template-columns: 1fr !important;
+  }
+
+  .doctor-profile-shell {
+    padding: 18px 14px 40px !important;
+  }
+
+  .doctor-profile-hero-card {
+    padding: 20px 18px !important;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .doctor-hero-left-content {
+    min-width: 0 !important;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .doctor-detail-card,
+  .doctor-card-panel {
+    padding: 18px 16px !important;
+  }
+
+  .doctor-info-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .doctor-info-value {
+    word-break: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .find-clinics-page-container {
+    padding: 20px 14px !important;
+  }
+
+  .find-clinics-filter-card {
+    padding: 20px 16px !important;
+  }
+
+  .filter-actions-row {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .filter-apply-btn,
+  .filter-reset-btn {
+    flex: 1 1 140px;
+  }
+
+  .pd-shell {
+    padding: 18px 14px !important;
+  }
+
+  .pd-search-card {
+    padding: 16px 14px !important;
+  }
+
+  .pd-input-block.search-block,
+  .pd-input-block.location-block {
+    flex: 1 1 100% !important;
+    min-width: 0 !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pd-text-input {
+    min-width: 0 !important;
+    flex: 1 1 140px;
+  }
+
+  .pd-pagination-bar,
+  .appt-pagination,
+  .patient-modal-footer {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+  }
+
+  .pd-modal-doc-summary {
+    flex-wrap: wrap;
+  }
+
+  .pd-modal-form,
+  .cn-success-meta-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pnw-shell {
+    padding: 18px 12px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .responsive-grid-2,
+  .role-selector-pills,
+  .form-grid-two,
+  .form-grid-three,
+  .profile-page .profile-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .profile-page .profile-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .appt-modal-slots {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+
+  .chatbox {
+    width: calc(100vw - 24px) !important;
+    max-width: 380px !important;
+    right: 12px !important;
+    bottom: 80px !important;
+    height: min(72vh, 520px) !important;
+  }
+
+  .layout-reminders-dropdown {
+    width: calc(100vw - 24px) !important;
+    max-width: 340px !important;
+    right: 0 !important;
+  }
+}
+
+@media (max-width: 540px) {
+  .auth-role-selector {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .vitals-cards-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .pp-profile-header-actions,
+  .pp-info-row,
+  .pp-modal-footer {
+    flex-wrap: wrap !important;
+    gap: 8px;
+  }
 }
 
