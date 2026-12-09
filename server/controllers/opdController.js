@@ -119,6 +119,11 @@ export const createOpdSchedule = async (req, res) => {
     if (!doctor) {
       return res.status(404).json({ error: "Doctor profile not found" });
     }
+    if (membership && membership.status !== "APPROVED") {
+      return res.status(403).json({
+        error: `Your organization membership is ${membership.status}. Wait for Organization Admin approval before configuring OPD shifts.`,
+      });
+    }
 
     const validationError = validateOpdPayload(req.body);
     if (validationError) {
@@ -214,6 +219,11 @@ export const updateOpdSchedule = async (req, res) => {
     const { doctor, membership } = await getDoctorAndMembership(userId);
     if (!doctor) {
       return res.status(404).json({ error: "Doctor profile not found" });
+    }
+    if (membership && membership.status !== "APPROVED") {
+      return res.status(403).json({
+        error: `Your organization membership is ${membership.status}. Wait for Organization Admin approval before updating OPD shifts.`,
+      });
     }
 
     const scheduleId = Number(req.params.id);
@@ -346,6 +356,11 @@ export const deleteOpdSchedule = async (req, res) => {
     const { doctor, membership } = await getDoctorAndMembership(userId);
     if (!doctor) {
       return res.status(404).json({ error: "Doctor profile not found" });
+    }
+    if (membership && membership.status !== "APPROVED") {
+      return res.status(403).json({
+        error: `Your organization membership is ${membership.status}. Wait for Organization Admin approval before deleting OPD shifts.`,
+      });
     }
 
     const scheduleId = Number(req.params.id);

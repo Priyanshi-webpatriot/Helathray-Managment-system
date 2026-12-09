@@ -85,7 +85,7 @@ export const registerUser = async (req, res) => {
       return res.status(400).json({ error: "Invalid role. Only 'patient' or 'doctor' are allowed." });
     }
 
-    const ALLOWED_ORG_TYPES = ["CLINIC", "HOSPITAL", "MULTI_SPECIALTY_CLINIC", "SPECIALTY_CLINIC"];
+    const ALLOWED_ORG_TYPES = ["CLINIC", "MULTI_SPECIALTY_CLINIC"];
     let resolvedJoinOrg = null;
 
     if (normalizedRole === "doctor") {
@@ -95,7 +95,7 @@ export const registerUser = async (req, res) => {
         }
         const normalizedOrgType = String(organizationType || "CLINIC").trim().toUpperCase();
         if (!ALLOWED_ORG_TYPES.includes(normalizedOrgType)) {
-          return res.status(400).json({ error: "Invalid organization type." });
+          return res.status(400).json({ error: "Invalid organization type. Choose Clinic or Multi-Specialty Clinic." });
         }
       } else if (orgAction === "join") {
         if (organizationId) {
@@ -104,6 +104,9 @@ export const registerUser = async (req, res) => {
           });
           if (!resolvedJoinOrg) {
             return res.status(404).json({ error: "Selected organization not found." });
+          }
+          if (resolvedJoinOrg.type !== "MULTI_SPECIALTY_CLINIC") {
+            return res.status(400).json({ error: "Only Multi-Specialty Clinics allow additional doctors to join." });
           }
         } else {
           return res.status(400).json({ error: "Please select an organization to join." });

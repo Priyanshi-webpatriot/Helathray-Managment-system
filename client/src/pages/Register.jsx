@@ -305,25 +305,23 @@ export default function Register() {
                         value={form.organizationType}
                         onChange={e => setForm({ ...form, organizationType: e.target.value })}
                       >
-                        <option value="CLINIC">Clinic</option>
-                        <option value="HOSPITAL">Hospital</option>
-                        <option value="MULTI_SPECIALTY_CLINIC">Multi-Specialty Clinic</option>
-                        <option value="SPECIALTY_CLINIC">Specialty Clinic</option>
+                        <option value="CLINIC">Clinic (Single Doctor)</option>
+                        <option value="MULTI_SPECIALTY_CLINIC">Multi-Specialty Clinic (Multiple Doctors)</option>
                       </select>
                     </div>
                   </div>
                 ) : (
                   <div className="auth-field">
-                    <label>Select Organization *</label>
+                    <label>Select Multi-Specialty Clinic *</label>
                     <select
                       className="auth-input"
                       value={form.organizationId || ""}
                       onChange={e => setForm({ ...form, organizationId: e.target.value })}
                     >
-                      <option value="">-- Choose Clinic or Hospital --</option>
+                      <option value="">-- Choose Multi-Specialty Clinic --</option>
                       {organizations.map((org) => (
                         <option key={org.id} value={org.id}>
-                          {org.name} ({org.type.replace(/_/g, " ")}{org.city ? ` • ${org.city}` : ""})
+                          {org.name}{org.city ? ` • ${org.city}` : ""}
                         </option>
                       ))}
                     </select>
@@ -332,8 +330,10 @@ export default function Register() {
 
                 <p style={{ fontSize: "12px", color: "#64748b", margin: "0 0 4px" }}>
                   {form.orgAction === "create"
-                    ? "You will automatically receive Organization Admin permissions to manage departments, doctors, and OPD schedules."
-                    : "Select an existing clinic or hospital to send a join request for Organization Admin approval."}
+                    ? form.organizationType === "CLINIC"
+                      ? "Single-doctor clinic setup. Configure your personal OPD shifts after registration."
+                      : "Multi-doctor clinic setup. You will automatically receive Organization Admin permissions to manage departments, doctors, and OPD schedules."
+                    : "Select an existing Multi-Specialty Clinic to send a join request for Organization Admin approval."}
                 </p>
               </div>
 

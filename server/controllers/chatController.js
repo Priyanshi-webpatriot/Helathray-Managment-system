@@ -36,43 +36,55 @@ const formatDoctor = (doctor) =>
     timing: doctor.timing || "09:00 AM - 08:00 PM",
   };
 
-const roots = [
-  { key: "cardio", aliases: ["cardiology", "cardiologist", "cardio", "heart", "bp", "blood pressure"] },
-  { key: "ortho", aliases: ["orthopedics", "orthopedist", "ortho", "bone", "joint", "back", "spine"] },
-  { key: "neuro", aliases: ["neurology", "neurologist", "neuro", "brain", "nerve", "headache"] },
-  { key: "derm", aliases: ["dermatology", "dermatologist", "derma", "skin", "rash"] },
-  { key: "pedia", aliases: ["pediatric", "pediatrics", "pediatrician", "child", "kids"] },
-  { key: "ophthalm", aliases: ["ophthalmology", "ophthalmologist", "eye", "vision"] },
-  { key: "pulmon", aliases: ["pulmonology", "pulmonologist", "lung", "respiratory", "chest", "breath"] },
-  { key: "rheumat", aliases: ["rheumatology", "rheumatologist", "arthritis", "joint pain"] },
-  { key: "general", aliases: ["general", "physician", "gp"] },
-];
+// Dynamic stemmer for all medical specialties & practitioner titles worldwide
+const stemSpecialty = (value = "") =>
+  String(value)
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .split(/\s+/)
+    .filter((w) => w.length > 2)
+    .map((w) =>
+      w
+        .replace(/(ologist|ology|iatrist|iatry|ician|iatrics|istry|ery|eon|ics|ist|ic|al|ry|or|er|y|s)$/i, "")
+        .trim()
+    )
+    .filter((w) => w.length >= 3);
 
-const findSuggestedDoctor = (doctors, detectedSpecialty) => {
-  if (!detectedSpecialty || !doctors || doctors.length === 0) return null;
-  const target = detectedSpecialty.toLowerCase().trim();
-
-  // 1. Direct match or substring
-  let found = doctors.find((d) => {
-    const s = (d.specialty || "").toLowerCase();
-    return s === target || s.includes(target) || target.includes(s);
+const findSuggestedDoctor = (doctors, detectedSpecialty, fallbackText = "") => {
+  if (!doctors || doctors.length === 0) return null;
+  const activeDoctors = doctors.filter((d) => {
+    const s = (d.specialty || "").trim();
+    return s && s.toUpperCase() !== "N/A";
   });
-  if (found) return found;
+  if (activeDoctors.length === 0) return doctors[0] || null;
 
-  // 2. Alias / Root match
-  for (const r of roots) {
-    const matchTarget = r.aliases.some((a) => target.includes(a) || a.includes(target));
-    if (matchTarget) {
-      found = doctors.find((d) => {
-        const s = (d.specialty || "").toLowerCase();
-        return r.aliases.some((a) => s.includes(a)) || s.includes(r.key);
+  const searchCandidates = [detectedSpecialty, fallbackText]
+    .map((v) => String(v || "").toLowerCase().trim())
+    .filter(Boolean);
+
+  for (const target of searchCandidates) {
+    // 1. Exact or substring match against any doctor's specialty in DB
+    const direct = activeDoctors.find((d) => {
+      const s = d.specialty.toLowerCase().trim();
+      return s === target || s.includes(target) || target.includes(s);
+    });
+    if (direct) return direct;
+
+    // 2. Dynamic stem match (works for any specialty name worldwide)
+    const targetStems = stemSpecialty(target);
+    if (targetStems.length > 0) {
+      const stemMatch = activeDoctors.find((d) => {
+        const docStems = stemSpecialty(d.specialty);
+        return docStems.some((ds) =>
+          targetStems.some((ts) => ts === ds || ts.startsWith(ds) || ds.startsWith(ts))
+        );
       });
-      if (found) return found;
+      if (stemMatch) return stemMatch;
     }
   }
 
-  // 3. Fallback to General doctor
-  return doctors.find((d) => (d.specialty || "").toLowerCase().includes("general")) || null;
+  // 3. Fallback to General doctor only if no specialist matched
+  return activeDoctors.find((d) => d.specialty.toLowerCase().includes("general")) || null;
 };
 
 const parseAIResponse = (rawContent) => {
@@ -192,13 +204,21 @@ export const chatWithAI = async (req, res) => {
         ? `\nRecent Conversation History (past 6-7 messages):\n${historyLines.join("\n")}\n`
         : "";
 
-    // Fetch doctors from database for dynamic matching
-    const allDoctors = await prisma.doctor.findMany();
+    // Fetch approved/active doctors from database for dynamic matching
+    const rawDoctors = await prisma.doctor.findMany({
+      include: { orgMemberships: { select: { status: true } } },
+    });
+    const allDoctors = rawDoctors.filter(
+      (d) =>
+        !d.orgMemberships ||
+        d.orgMemberships.length === 0 ||
+        d.orgMemberships.some((m) => m.status === "APPROVED")
+    );
     const availableSpecialties = [
       ...new Set(
         allDoctors
           .map((d) => d.specialty?.trim())
-          .filter(Boolean)
+          .filter((s) => s && s.toUpperCase() !== "N/A")
       ),
     ];
 
@@ -346,10 +366,10 @@ RETURN ONLY A VALID JSON OBJECT:
       const parsedRes = parseAIResponse(rawContent);
       reply = trimToMaxWords(parsedRes.reply || reply, 30);
       isMedical = parsedRes.isMedical;
-      detectedSpecialty = parsedRes.specialty;
+      detectedSpecialty = parsedRes.detectedSpecialty || parsedRes.specialty || null;
 
       // Fallback: If user mentions obvious health keywords, force isMedical = true
-      const healthKeywords = /pain|bp|pressure|fever|cough|dizziness|headache|rash|infection|sick|hurt|stomach|eye|skin|chest|heart|breath|joint|bone/i;
+      const healthKeywords = /pain|bp|pressure|fever|cough|dizziness|headache|rash|infection|sick|hurt|stomach|eye|skin|chest|heart|breath|joint|bone|kidney|renal|diabetes|thyroid/i;
       if (!isMedical && healthKeywords.test(message)) {
         isMedical = true;
       }
@@ -365,8 +385,8 @@ RETURN ONLY A VALID JSON OBJECT:
     if (isPublicGuest) {
       console.log("ℹ️ [Chat Controller] Public guest Q&A; doctor suggestions & DB save suppressed");
     } else if (isMedical) {
-      // Find doctor using detectedSpecialty or symptoms matching
-      let matchedDoctor = findSuggestedDoctor(allDoctors, detectedSpecialty || message);
+      // Find doctor using detectedSpecialty, AI reply, or patient message
+      let matchedDoctor = findSuggestedDoctor(allDoctors, detectedSpecialty, `${reply} ${message}`);
 
       if (matchedDoctor) {
         doctor = formatDoctor(matchedDoctor);

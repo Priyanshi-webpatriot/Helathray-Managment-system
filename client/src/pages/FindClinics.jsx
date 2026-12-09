@@ -550,7 +550,7 @@ export default function FindClinics() {
             {/* Modal Content Body */}
             <div className="clinic-modal-body">
               {/* Overview Cards */}
-              <div className="modal-info-grid">
+              <div className="modal-info-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
                 <div className="modal-info-card">
                   <div className="info-card-icon"><FaUserMd /></div>
                   <div>
@@ -564,14 +564,6 @@ export default function FindClinics() {
                   <div>
                     <span className="info-card-label">Experience</span>
                     <strong className="info-card-val">{activeClinic.experience}</strong>
-                  </div>
-                </div>
-
-                <div className="modal-info-card">
-                  <div className="info-card-icon"><FaClock /></div>
-                  <div>
-                    <span className="info-card-label">OPD Timings</span>
-                    <strong className="info-card-val">{activeClinic.timing}</strong>
                   </div>
                 </div>
               </div>

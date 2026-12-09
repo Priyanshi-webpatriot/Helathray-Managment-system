@@ -80,14 +80,87 @@ const doctorSafeSelect = {
   }
 };
 
+const format24To12 = (hhmm = "") => {
+  const [hStr, mStr] = String(hhmm).split(":");
+  const h = Number(hStr);
+  const m = Number(mStr);
+  if (Number.isNaN(h) || Number.isNaN(m)) return hhmm;
+  const ampm = h >= 12 ? "PM" : "AM";
+  const dispH = h % 12 || 12;
+  return `${String(dispH).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+};
+
+const summarizeOpdSchedules = (schedules = []) => {
+  if (!Array.isArray(schedules) || schedules.length === 0) return null;
+  if (schedules.length === 1 && schedules[0].dayOfWeek === "ALL") {
+    return `${format24To12(schedules[0].startTime)} - ${format24To12(schedules[0].endTime)}`;
+  }
+  return schedules
+    .slice(0, 3)
+    .map((s) => `${s.dayOfWeek === "ALL" ? "Daily" : s.dayOfWeek}: ${format24To12(s.startTime)}–${format24To12(s.endTime)}`)
+    .join(" | ") + (schedules.length > 3 ? ` (+${schedules.length - 3} more)` : "");
+};
+
 // Get all doctors from database dynamically
 export const getDoctors = async (req, res) => {
   try {
-    const doctors = await prisma.doctor.findMany({
-      select: doctorSafeSelect
+    const isAdmin = String(req.user?.role || "").toLowerCase() === "admin";
+    const selectFields = isAdmin
+      ? {
+          ...doctorSafeSelect,
+          user: {
+            select: {
+              ...doctorSafeSelect.user.select,
+              email: true,
+            },
+          },
+        }
+      : doctorSafeSelect;
+
+    const [doctors, activeSchedules, allMemberships] = await Promise.all([
+      prisma.doctor.findMany({ select: selectFields }),
+      prisma.opdSchedule.findMany({
+        where: { isActive: true, allowOnline: true },
+        orderBy: [{ dayOfWeek: "asc" }, { startTime: "asc" }],
+      }),
+      prisma.organizationMember.findMany({
+        select: { doctorId: true, organizationId: true, departmentId: true, status: true },
+      }),
+    ]);
+
+    const approvedMembers = allMemberships.filter((m) => m.status === "APPROVED");
+    const unapprovedDoctorIds = new Set(
+      allMemberships
+        .filter((m) => m.status !== "APPROVED")
+        .map((m) => m.doctorId)
+        .filter((id) => !approvedMembers.some((am) => am.doctorId === id))
+    );
+
+    const memberDeptMap = new Map(
+      approvedMembers.filter((m) => m.departmentId).map((m) => [m.doctorId, m])
+    );
+
+    const enriched = doctors
+      .filter((doc) => isAdmin || !unapprovedDoctorIds.has(doc.id))
+      .map((doc) => {
+      const directSchedules = activeSchedules.filter((s) => s.doctorId === doc.id);
+      let effectiveSchedules = directSchedules;
+      if (effectiveSchedules.length === 0) {
+        const mem = memberDeptMap.get(doc.id);
+        if (mem?.departmentId) {
+          effectiveSchedules = activeSchedules.filter(
+            (s) => s.doctorId === null && s.organizationId === mem.organizationId && s.departmentId === mem.departmentId
+          );
+        }
+      }
+      const computedTiming = summarizeOpdSchedules(effectiveSchedules);
+      return {
+        ...doc,
+        timing: computedTiming || doc.timing || "N/A",
+      };
     });
 
-    res.status(200).json(doctors);
+    res.status(200).json(enriched);
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: "Failed to fetch doctors" });

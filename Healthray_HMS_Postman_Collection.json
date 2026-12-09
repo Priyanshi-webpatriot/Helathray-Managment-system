@@ -41,7 +41,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"create\",\n  \"organizationName\": \"CareScribe Heart Institute\",\n  \"organizationType\": \"HOSPITAL\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"12\",\n  \"mobile\": \"+919876543210\",\n  \"city\": \"Ahmedabad\",\n  \"state\": \"Gujarat\",\n  \"address\": \"CG Road, Navrangpura\"\n}"
+              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"create\",\n  \"organizationName\": \"CareScribe Heart Institute\",\n  \"organizationType\": \"MULTI_SPECIALTY_CLINIC\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"12\",\n  \"mobile\": \"+919876543210\",\n  \"city\": \"Ahmedabad\",\n  \"state\": \"Gujarat\",\n  \"address\": \"CG Road, Navrangpura\"\n}"
             },
             "url": "{{baseUrl}}/auth/register"
           }

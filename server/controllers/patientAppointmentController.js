@@ -115,10 +115,20 @@ export const bookAppointmentByPatient = async (req, res) => {
     // Verify doctor exists and validate against their OPD / Hospital timing
     const doctor = await prisma.doctor.findUnique({
       where: { id: Number(doctorId) },
+      include: { orgMemberships: { select: { status: true } } },
     });
 
     if (!doctor) {
       return res.status(404).json({ error: "Doctor not found" });
+    }
+
+    if (
+      doctor.orgMemberships?.length > 0 &&
+      !doctor.orgMemberships.some((m) => m.status === "APPROVED")
+    ) {
+      return res.status(403).json({
+        error: "This doctor's clinic membership is pending Organization Admin approval and cannot accept appointments yet.",
+      });
     }
 
     const opdCheck = await validateAgainstOpdSchedule(prisma, {

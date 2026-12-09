@@ -63,19 +63,22 @@ export const getDoctorAndMembership = async (userId) => {
   return { doctor, membership };
 };
 
-// PUBLIC: List organizations for Doctor Registration "Join Existing Organization"
+// PUBLIC: List Multi-Specialty Clinics for Doctor Registration "Join Existing Organization"
 export const getPublicOrganizations = async (req, res) => {
   try {
     const q = String(req.query.q || "").trim();
     const orgs = await prisma.organization.findMany({
-      where: q
-        ? {
-            OR: [
-              { name: { contains: q } },
-              { city: { contains: q } },
-            ],
-          }
-        : undefined,
+      where: {
+        type: "MULTI_SPECIALTY_CLINIC",
+        ...(q
+          ? {
+              OR: [
+                { name: { contains: q } },
+                { city: { contains: q } },
+              ],
+            }
+          : {}),
+      },
       select: {
         id: true,
         uuid: true,
@@ -160,6 +163,9 @@ export const createDepartment = async (req, res) => {
     if (!membership || membership.status !== "APPROVED" || membership.role !== "ORG_ADMIN") {
       return res.status(403).json({ error: "Only approved Organization Admins can create departments." });
     }
+    if (membership.organization?.type !== "MULTI_SPECIALTY_CLINIC") {
+      return res.status(400).json({ error: "Departments are only supported for Multi-Specialty Clinics." });
+    }
 
     const name = String(req.body.name || "").trim();
     const description = req.body.description ? String(req.body.description).trim() : null;
@@ -213,6 +219,9 @@ export const updateMember = async (req, res) => {
     const { membership } = await getDoctorAndMembership(userId);
     if (!membership || membership.status !== "APPROVED" || membership.role !== "ORG_ADMIN") {
       return res.status(403).json({ error: "Only approved Organization Admins can manage members." });
+    }
+    if (membership.organization?.type !== "MULTI_SPECIALTY_CLINIC") {
+      return res.status(400).json({ error: "Team management is only supported for Multi-Specialty Clinics." });
     }
 
     const memberId = Number(req.params.memberId);

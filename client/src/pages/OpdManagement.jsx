@@ -90,8 +90,11 @@ export default function OpdManagement() {
   const currentDoctor = orgData?.doctor;
 
   const isApproved = String(membership?.status || "").toUpperCase() === "APPROVED";
+  const isBlockedPendingOrRejected = Boolean(membership) && !isApproved;
+  const isMultiSpecialty = String(organization?.type || "").toUpperCase() === "MULTI_SPECIALTY_CLINIC";
   const isOrgAdmin = isApproved && String(membership?.role || "").toUpperCase() === "ORG_ADMIN";
-  const canManageTeamOrDepts = isOrgAdmin;
+  const canManageMultiOrg = isMultiSpecialty && isOrgAdmin;
+  const canManageTeamOrDepts = canManageMultiOrg;
 
   const approvedMembers = members.filter((m) => m.status === "APPROVED" && m.doctor);
   const approvedDoctors = approvedMembers.map((m) => m.doctor);
@@ -285,26 +288,30 @@ export default function OpdManagement() {
                 {membership.role.replace(/_/g, " ")} • {membership.status}
               </span>
             )}
-            <button type="button" className="btn-primary" onClick={openCreateShift}>
-              <FaPlus /> Add OPD Shift
-            </button>
+            {!isBlockedPendingOrRejected && (
+              <button type="button" className="btn-primary" onClick={openCreateShift}>
+                <FaPlus /> Add OPD Shift
+              </button>
+            )}
           </div>
         </div>
       </section>
 
-      {membership?.status === "PENDING" && (
+      {isBlockedPendingOrRejected && (
         <div
           style={{
-            background: "#fffbeb",
-            border: "1px solid #fde68a",
+            background: membership?.status === "REJECTED" ? "#fef2f2" : "#fffbeb",
+            border: `1px solid ${membership?.status === "REJECTED" ? "#fecaca" : "#fde68a"}`,
             borderRadius: "14px",
             padding: "14px 18px",
-            color: "#92400e",
+            color: membership?.status === "REJECTED" ? "#b91c1c" : "#92400e",
             fontSize: "13.5px",
             fontWeight: 600,
           }}
         >
-          Your request to join <strong>{organization?.name}</strong> is pending Organization Admin approval. You can still configure your personal OPD shifts below.
+          {membership?.status === "REJECTED"
+            ? `Your request to join ${organization?.name} was rejected by the Organization Admin. OPD scheduling and appointments are disabled.`
+            : `Your request to join ${organization?.name} is pending Organization Admin approval. OPD scheduling and appointment bookings will unlock once approved.`}
         </div>
       )}
 
@@ -318,7 +325,7 @@ export default function OpdManagement() {
           <BsCalendar2Check style={{ marginRight: 6 }} />
           OPD Schedules &amp; Shifts ({schedules.length})
         </button>
-        {organization && isOrgAdmin && (
+        {organization && canManageMultiOrg && (
           <>
             <button
               type="button"
@@ -345,7 +352,7 @@ export default function OpdManagement() {
         <div className="doctor-card-panel" style={{ padding: "24px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "18px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>Configured OPD Shifts</h2>
-            {isOrgAdmin && (
+            {canManageMultiOrg && (
               <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                 {departments.length > 0 && (
                   <select
@@ -385,11 +392,15 @@ export default function OpdManagement() {
               <FaClock style={{ fontSize: "28px", color: "#0284c7", marginBottom: "10px" }} />
               <p style={{ fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>No OPD shifts configured yet</p>
               <p style={{ fontSize: "13.5px", marginBottom: "16px" }}>
-                Add independent shifts for doctors or departments with breaks, capacity, and online/walk-in modes.
+                {isBlockedPendingOrRejected
+                  ? "OPD shift creation is locked until the Organization Admin approves your join request."
+                  : "Add independent shifts for doctors or departments with breaks, capacity, and online/walk-in modes."}
               </p>
-              <button type="button" className="btn-primary" onClick={openCreateShift}>
-                <FaPlus /> Create First OPD Shift
-              </button>
+              {!isBlockedPendingOrRejected && (
+                <button type="button" className="btn-primary" onClick={openCreateShift}>
+                  <FaPlus /> Create First OPD Shift
+                </button>
+              )}
             </div>
           ) : (
             <div className="table-wrapper">
@@ -651,7 +662,7 @@ export default function OpdManagement() {
             <form onSubmit={handleSaveShift}>
               <div className="patient-modal-body">
                 <div className="modal-form-grid">
-                  {isOrgAdmin && (
+                  {canManageMultiOrg && (
                     <div className="modal-form-field">
                       <label>Schedule Scope</label>
                       <select
@@ -664,7 +675,7 @@ export default function OpdManagement() {
                     </div>
                   )}
 
-                  {departments.length > 0 && isOrgAdmin && (
+                  {departments.length > 0 && canManageMultiOrg && (
                     <div className="modal-form-field">
                       <label>Department {shiftForm.scope === "department" ? "*" : "(Optional)"}</label>
                       <select
@@ -689,7 +700,7 @@ export default function OpdManagement() {
                     </div>
                   )}
 
-                  {shiftForm.scope === "doctor" && isOrgAdmin && approvedDoctors.length > 0 && (
+                  {shiftForm.scope === "doctor" && canManageMultiOrg && approvedDoctors.length > 0 && (
                     <div className="modal-form-field">
                       <label>Doctor *</label>
                       <select

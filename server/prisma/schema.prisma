@@ -196,9 +196,7 @@ model AuditLog {
 
 enum OrganizationType {
   CLINIC
-  HOSPITAL
   MULTI_SPECIALTY_CLINIC
-  SPECIALTY_CLINIC
 }
 
 enum OrganizationRole {

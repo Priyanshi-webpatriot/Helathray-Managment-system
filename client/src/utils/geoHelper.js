@@ -155,55 +155,83 @@ export function buildDynamicGeocodeCandidates(doc) {
   if (!doc) return [];
   const candidates = [];
 
-  const rawCity = (doc.city || "").trim().replace(/ahemdabad/i, "Ahmedabad");
-  const rawAddress = (doc.address || "").trim().replace(/ahemdabad/i, "Ahmedabad");
-  const rawState = (doc.state || "").trim();
+  const cleanStr = (v) => {
+    const s = String(v || "").trim().replace(/ahemdabad/i, "Ahmedabad");
+    return s && s.toUpperCase() !== "N/A" ? s : "";
+  };
 
-  // Extract locality parts from address (e.g., "Suvidha Complex, near Vejalpur Bus Stop" -> "Vejalpur")
+  const rawClinic = cleanStr(doc.clinicName);
+  const rawCity = cleanStr(doc.city);
+  const rawAddress = cleanStr(doc.address);
+  const rawState = cleanStr(doc.state);
+
+  // 1. Most accurate: Clinic / Hospital name + City (e.g. "Zydus Hospitals, Ahmedabad")
+  if (rawClinic && rawCity) {
+    candidates.push(`${rawClinic}, ${rawCity}`);
+  } else if (rawClinic && rawAddress) {
+    candidates.push(`${rawClinic}, ${rawAddress}`);
+  }
+
+  // 2. Cleaned full address (strip "near ..." landmark noise)
+  const cleanedAddress = rawAddress
+    .replace(/\b(near|opp|opposite|behind|next to|beside|in front of)\b.*?(,|$)/gi, "$2")
+    .replace(/\b(bus stop|metro station|station|railway station)\b/gi, "")
+    .replace(/\s+/g, " ")
+    .replace(/,\s*,/g, ",")
+    .trim();
+
+  if (cleanedAddress) {
+    if (rawCity && !cleanedAddress.toLowerCase().includes(rawCity.toLowerCase())) {
+      candidates.push(`${cleanedAddress}, ${rawCity}`);
+    } else {
+      candidates.push(cleanedAddress);
+    }
+  }
+
+  // 3. Extract 5/6-digit pincode/zip if present (e.g., "380054, Ahmedabad" or "380054, India")
+  const pinMatch = rawAddress.match(/\b(\d{5,6})\b/);
+  if (pinMatch) {
+    const pin = pinMatch[1];
+    if (rawCity) candidates.push(`${pin}, ${rawCity}`);
+    candidates.push(pin);
+  }
+
+  // 4. Specific street / locality parts (skip country/state/city names so "India, Ahmedabad" is never prioritized)
+  const ignoreSet = new Set(
+    ["india", "usa", "uk", "uae", rawCity.toLowerCase(), rawState.toLowerCase()].filter(Boolean)
+  );
   const addressParts = rawAddress
     .split(/[,–-]/)
     .map((s) =>
       s
         .replace(/\b(near|opp|opposite|behind|next to|beside|in front of)\b/gi, "")
         .replace(/\b(bus stop|metro station|station|railway station)\b/gi, "")
+        .replace(/\b\d{5,6}\b/g, "")
         .trim()
     )
-    .filter((s) => s.length > 2);
+    .filter((s) => s.length > 2 && !ignoreSet.has(s.toLowerCase()));
 
-  // Prioritize locality + city (e.g., "Vejalpur, Ahmedabad", "Ambawadi, Ahmedabad", "Jasola Vihar, Delhi")
-  for (const part of addressParts.reverse()) {
-    if (rawCity && !part.toLowerCase().includes(rawCity.toLowerCase())) {
+  for (const part of addressParts) {
+    if (rawCity) {
       candidates.push(`${part}, ${rawCity}`);
+    } else if (rawState) {
+      candidates.push(`${part}, ${rawState}`);
     }
   }
 
-  // Cleaned address (without landmark clutter) + city
-  const cleanedAddress = rawAddress
-    .replace(/\b(near|opp|opposite|behind|next to|beside|in front of)\b.*?(,|$)/gi, "$2")
-    .replace(/\b(bus stop|metro station|station|railway station)\b/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
-  if (cleanedAddress && rawCity && cleanedAddress.toLowerCase() !== rawCity.toLowerCase()) {
-    candidates.push(`${cleanedAddress}, ${rawCity}`);
-  }
-
-  // Raw address + city
-  if (rawAddress && rawCity) {
+  // 5. Raw address + city
+  if (rawAddress && rawCity && !rawAddress.toLowerCase().includes(rawCity.toLowerCase())) {
     candidates.push(`${rawAddress}, ${rawCity}`);
   }
 
-  // International format: Address + State / Province (e.g. "123 Queen St, Ontario")
-  if (cleanedAddress && rawState && !rawAddress.toLowerCase().includes(rawState.toLowerCase())) {
-    candidates.push(`${cleanedAddress}, ${rawState}`);
-  }
-
-  // City level fallback
+  // 6. City / State last-resort fallback
   if (rawCity) {
     if (rawState && !rawCity.toLowerCase().includes(rawState.toLowerCase())) {
       candidates.push(`${rawCity}, ${rawState}`);
     }
     candidates.push(rawCity);
+  } else if (rawState) {
+    candidates.push(rawState);
   }
 
   return [...new Set(candidates.filter(Boolean))];

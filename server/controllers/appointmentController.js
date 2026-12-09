@@ -41,10 +41,18 @@ export const createAppointment = async (req, res) => {
     if (callerRole === "doctor") {
       const callerDoctor = await prisma.doctor.findUnique({
         where: { userId: callerUserId },
-        select: { id: true },
+        select: { id: true, orgMemberships: { select: { status: true } } },
       });
       if (!callerDoctor || callerDoctor.id !== numericDoctorId) {
         return res.status(403).json({ error: "Access denied. Doctors can only create appointments for themselves." });
+      }
+      if (
+        callerDoctor.orgMemberships?.length > 0 &&
+        !callerDoctor.orgMemberships.some((m) => m.status === "APPROVED")
+      ) {
+        return res.status(403).json({
+          error: "Your clinic membership is pending Organization Admin approval. You cannot book appointments yet.",
+        });
       }
     }
 
