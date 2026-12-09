@@ -309,16 +309,6 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
             <strong className="doc-cal-stat-val">{monthlyStats.monthTotal} Appointments</strong>
           </div>
         </div>
-
-        <div className="doc-cal-stat-item">
-          <div className="doc-cal-stat-icon stat-icon-amber">
-            <FaClock />
-          </div>
-          <div>
-            <span className="doc-cal-stat-label">Active OPD Shift</span>
-            <strong className="doc-cal-stat-val">{doctorTiming || "09:00 AM - 08:00 PM"}</strong>
-          </div>
-        </div>
       </div>
 
       {/* ── MAIN CALENDAR + AGENDA SPLIT ── */}

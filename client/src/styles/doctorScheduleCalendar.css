@@ -480,3 +480,27 @@
   max-width: 260px;
 }
 
+@media (max-width: 640px) {
+  .doctor-calendar-container {
+    padding: 16px;
+    border-radius: 18px;
+    gap: 16px;
+  }
+
+  .doc-cal-stats-bar {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding-bottom: 16px;
+  }
+
+  .doc-cal-nav-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .doc-cal-day-cell {
+    min-height: 52px;
+    padding: 6px;
+  }
+}
+
