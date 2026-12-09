@@ -5,18 +5,22 @@ import "../styles/appointment.css";
 import { BsCalendar2Check, BsCalendarCheck, BsClock, BsInbox } from "react-icons/bs";
 import { FaChevronLeft, FaChevronRight, FaTimes, FaUserMd } from "react-icons/fa";
 import { toast } from "react-toastify";
+import CustomSelect from "../components/CustomSelect.jsx";
 import {
   generateDoctorSlots,
   isSlotPastForToday,
   formatTimeTo12Hour,
   formatDateToDDMMYYYY,
   getTodayDateStr,
+  filterAndSortAppointmentsAsc,
 } from "../utils/slotHelper";
 
 export default function PatientAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("ALL");
+  const [timeFilter, setTimeFilter] = useState("ALL");
   const [page, setPage] = useState(1);
   const limit = 5;
 
@@ -122,9 +126,12 @@ export default function PatientAppointments() {
   };
 
   const filteredAppointments = useMemo(() => {
-    if (filter === "ALL") return appointments;
-    return appointments.filter((a) => (a.status || "SCHEDULED").toUpperCase() === filter);
-  }, [appointments, filter]);
+    return filterAndSortAppointmentsAsc(appointments, {
+      dateFilter,
+      timeFilter,
+      statusFilter: filter,
+    });
+  }, [appointments, filter, dateFilter, timeFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / limit));
   const paginatedAppointments = useMemo(() => {
@@ -186,12 +193,40 @@ export default function PatientAppointments() {
       </div>
 
       <div className="appt-list-card">
-        <div className="appt-list-header">
+        <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
           <h3 className="appt-list-title">
             <BsCalendar2Check />
-            Appointment History
+            Scheduled Appointments
           </h3>
-          <span className="appt-list-count">{filteredAppointments.length} total</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <CustomSelect
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ width: "145px" }}
+            >
+              <option value="ALL">All Dates</option>
+              <option value="TODAY">Today</option>
+              <option value="UPCOMING">Upcoming</option>
+              <option value="PAST">Past</option>
+            </CustomSelect>
+            <CustomSelect
+              value={timeFilter}
+              onChange={(e) => {
+                setTimeFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ width: "170px" }}
+            >
+              <option value="ALL">All Times</option>
+              <option value="MORNING">Morning (Before 12 PM)</option>
+              <option value="AFTERNOON">Afternoon (12–5 PM)</option>
+              <option value="EVENING">Evening (5 PM+)</option>
+            </CustomSelect>
+            <span className="appt-list-count">{filteredAppointments.length} total</span>
+          </div>
         </div>
 
         {loading ? (
@@ -350,6 +385,7 @@ export default function PatientAppointments() {
                 />
               </div>
 
+              {rescheduleDate && (
               <div className="modal-form-field" style={{ marginTop: 16 }}>
                 <label>New Time Slot</label>
                 {loadingSlots ? (
@@ -379,6 +415,7 @@ export default function PatientAppointments() {
                   </div>
                 )}
               </div>
+              )}
             </div>
 
             <div className="patient-modal-footer">

@@ -248,10 +248,16 @@ export default function Doctors() {
         <div className="form-group">
           <label className="form-label">Experience (Years)</label>
           <input
-            placeholder="Years of practice"
+            type="text"
+            inputMode="decimal"
+            placeholder="e.g. 12 or 0.5"
             value={form.experience}
             onChange={(e) => {
-              setForm({ ...form, experience: e.target.value });
+              const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+              const parts = cleaned.split(".");
+              const intPart = (parts[0] || "").slice(0, 2);
+              const val = parts.length > 1 ? `${intPart}.${parts.slice(1).join("")}` : intPart;
+              setForm({ ...form, experience: val });
               setErrors({ ...errors, experience: "" });
             }}
           />

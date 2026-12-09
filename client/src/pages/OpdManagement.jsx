@@ -58,6 +58,8 @@ export default function OpdManagement() {
   const [editingShiftId, setEditingShiftId] = useState(null);
   const [shiftForm, setShiftForm] = useState(INITIAL_SHIFT);
   const [savingShift, setSavingShift] = useState(false);
+  const [deleteConfirmShift, setDeleteConfirmShift] = useState(null);
+  const [deletingShift, setDeletingShift] = useState(false);
 
   // Department Form
   const [deptName, setDeptName] = useState("");
@@ -182,13 +184,18 @@ export default function OpdManagement() {
     }
   };
 
-  const handleDeleteShift = async (id) => {
+  const handleDeleteShift = async () => {
+    if (!deleteConfirmShift) return;
     try {
-      await API.delete(`/opd/schedules/${id}`);
+      setDeletingShift(true);
+      await API.delete(`/opd/schedules/${deleteConfirmShift.id}`);
       toast.success("OPD shift deleted.");
+      setDeleteConfirmShift(null);
       await loadAll();
     } catch (err) {
       toast.error(err.response?.data?.error || "Failed to delete shift.");
+    } finally {
+      setDeletingShift(false);
     }
   };
 
@@ -465,7 +472,7 @@ export default function OpdManagement() {
                           <button type="button" className="btn-ghost" style={{ padding: "6px 10px" }} onClick={() => openEditShift(sch)} title="Edit shift">
                             <FaEdit />
                           </button>
-                          <button type="button" className="btn-danger" style={{ padding: "6px 10px" }} onClick={() => handleDeleteShift(sch.id)} title="Delete shift">
+                          <button type="button" className="btn-danger" style={{ padding: "6px 10px" }} onClick={() => setDeleteConfirmShift(sch)} title="Delete shift">
                             <FaTrash />
                           </button>
                         </div>
@@ -824,6 +831,82 @@ export default function OpdManagement() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── DELETE SHIFT CONFIRMATION MODAL ── */}
+      {deleteConfirmShift && (
+        <div
+          className="patient-modal-overlay"
+          onClick={() => !deletingShift && setDeleteConfirmShift(null)}
+        >
+          <div className="patient-modal-card" style={{ maxWidth: "460px" }} onClick={(e) => e.stopPropagation()}>
+            <div className="patient-modal-header">
+              <div>
+                <h3>Delete OPD Shift?</h3>
+                <p>Please confirm before permanently removing this schedule</p>
+              </div>
+              <button
+                type="button"
+                className="patient-modal-close-btn"
+                onClick={() => setDeleteConfirmShift(null)}
+                disabled={deletingShift}
+                aria-label="Close modal"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="patient-modal-body">
+              <p style={{ margin: "0 0 12px", fontSize: "14px", color: "#334155", lineHeight: 1.55 }}>
+                Are you sure you want to delete{" "}
+                <strong style={{ color: "#0f172a" }}>{deleteConfirmShift.shiftName}</strong>{" "}
+                ({deleteConfirmShift.dayOfWeek})?
+              </p>
+              <div
+                style={{
+                  background: "#f8fafc",
+                  border: "1px solid #e2e8f0",
+                  borderRadius: "12px",
+                  padding: "12px 14px",
+                  fontSize: "13px",
+                  color: "#475569",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: "4px",
+                }}
+              >
+                <div>
+                  <strong>Assigned:</strong>{" "}
+                  {deleteConfirmShift.doctor ? `Dr. ${deleteConfirmShift.doctor.name}` : deleteConfirmShift.department?.name || "Clinic-Wide"}
+                </div>
+                <div>
+                  <strong>Timing:</strong> {deleteConfirmShift.startTime} – {deleteConfirmShift.endTime}
+                </div>
+              </div>
+            </div>
+
+            <div className="patient-modal-footer">
+              <button
+                type="button"
+                className="modal-cancel-btn"
+                onClick={() => setDeleteConfirmShift(null)}
+                disabled={deletingShift}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn-danger"
+                style={{ padding: "10px 20px", display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer" }}
+                onClick={handleDeleteShift}
+                disabled={deletingShift}
+              >
+                <FaTrash />
+                <span>{deletingShift ? "Deleting..." : "Delete Shift"}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}

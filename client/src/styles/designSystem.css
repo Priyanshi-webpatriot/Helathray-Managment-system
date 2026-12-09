@@ -241,7 +241,6 @@ select:focus {
 .soap-patient-avatar,
 .cn-brand-icon,
 .cn-patient-avatar,
-.cn-turn-avatar.doctor,
 .cn-turn-avatar.patient,
 .pnw-step-num,
 .clinic-check-badge {
@@ -257,7 +256,8 @@ select:focus {
 }
 
 .doctor-verified-badge,
-.gfp-security-icon {
+.gfp-security-icon,
+.cn-turn-avatar.doctor {
   background: linear-gradient(135deg, #059669 0%, #34d399 100%) !important;
   color: #ffffff !important;
 }

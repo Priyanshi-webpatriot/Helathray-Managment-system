@@ -39,6 +39,13 @@ export default function Register() {
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [emailOtp, setEmailOtp] = useState("");
+  const [otpSent, setOtpSent] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
 
   useEffect(() => {
     API.get("/organizations/public")
@@ -55,10 +62,52 @@ export default function Register() {
     }
   }, [location.state]);
 
+  const handleSendEmailOtp = async () => {
+    const cleanEmail = (form.email || "").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      toast.warning("Please enter a valid email address first.");
+      return;
+    }
+    try {
+      setSendingOtp(true);
+      const res = await API.post("/auth/send-register-otp", { email: cleanEmail });
+      setOtpSent(true);
+      setEmailVerified(false);
+      toast.success(res.data?.message || "Verification code sent to your email!");
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Failed to send verification code.");
+    } finally {
+      setSendingOtp(false);
+    }
+  };
+
+  const handleVerifyEmailOtp = async () => {
+    const cleanEmail = (form.email || "").trim();
+    const cleanOtp = (emailOtp || "").trim();
+    if (!/^\d{6}$/.test(cleanOtp)) {
+      toast.warning("Please enter the 6-digit verification code.");
+      return;
+    }
+    try {
+      setVerifyingOtp(true);
+      const res = await API.post("/auth/verify-register-otp", { email: cleanEmail, otp: cleanOtp });
+      setEmailVerified(true);
+      toast.success(res.data?.message || "Email verified successfully!");
+    } catch (err) {
+      toast.error(err.response?.data?.error || "Invalid verification code.");
+    } finally {
+      setVerifyingOtp(false);
+    }
+  };
+
   const handleRegister = async () => {
     try {
       if (!form.name || !form.email || !form.password) {
         toast.warning("Please fill in all required primary fields");
+        return;
+      }
+      if (!emailVerified) {
+        toast.warning("Please verify your email address with the 6-digit code first.");
         return;
       }
       const pwd = form.password;
@@ -72,14 +121,18 @@ export default function Register() {
         toast.warning("Password must be at least 8 characters and include uppercase, lowercase, a number, and a special character.");
         return;
       }
+      if (pwd !== confirmPassword) {
+        toast.warning("Passwords do not match. Please re-enter your confirm password.");
+        return;
+      }
       const phoneVal = form.role === "doctor" ? (form.mobile || form.contact) : form.contact;
       const phoneErr = validatePhoneByCountry(phoneVal);
       if (phoneErr) {
         toast.warning(phoneErr);
         return;
       }
-      if (form.role === "doctor" && form.experience && form.experience.trim() && !/^\d+(\.\d+)?$/.test(form.experience.trim())) {
-        toast.warning("Experience (Years) must be a valid number (e.g. 2 or 0.5).");
+      if (form.role === "doctor" && form.experience && form.experience.trim() && !/^\d{1,2}(\.\d+)?$/.test(form.experience.trim())) {
+        toast.warning("Experience (Years) must be max 2 digits (e.g. 12 or 0.5).");
         return;
       }
       if (form.role === "doctor") {
@@ -93,7 +146,7 @@ export default function Register() {
         }
       }
       setLoading(true);
-      await API.post("/auth/register", form);
+      await API.post("/auth/register", { ...form, emailOtp: emailOtp.trim() });
       toast.success("Registration successful. Please sign in.");
       navigate("/");
     } catch (error) {
@@ -195,49 +248,157 @@ export default function Register() {
                 />
               </div>
               <div className="auth-field">
-                <label>Email Address *</label>
-                <input
-                  className="auth-input"
-                  type="email"
-                  placeholder="name@example.com"
-                  value={form.email}
-                  onChange={e => setForm({ ...form, email: e.target.value })}
-                />
+                <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
+                  <span>Email Address *</span>
+                  {emailVerified && (
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "#059669", background: "#ecfdf5", padding: "2px 8px", borderRadius: "999px", border: "1px solid #a7f3d0" }}>
+                      ✓ Verified
+                    </span>
+                  )}
+                </label>
+                <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+                  <input
+                    className="auth-input"
+                    type="email"
+                    placeholder="name@example.com"
+                    value={form.email}
+                    onChange={e => {
+                      setForm({ ...form, email: e.target.value });
+                      setEmailVerified(false);
+                      setOtpSent(false);
+                      setEmailOtp("");
+                    }}
+                    style={{ flex: 1, minWidth: 0 }}
+                  />
+                  {!emailVerified && (
+                    <button
+                      type="button"
+                      onClick={handleSendEmailOtp}
+                      disabled={sendingOtp}
+                      style={{
+                        padding: "0 14px",
+                        height: "42px",
+                        borderRadius: "10px",
+                        border: "1px solid #bae6fd",
+                        background: "#f0f9ff",
+                        color: "#0284c7",
+                        fontSize: "12.5px",
+                        fontWeight: 700,
+                        cursor: sendingOtp ? "not-allowed" : "pointer",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {sendingOtp ? "Sending..." : otpSent ? "Resend OTP" : "Verify Email"}
+                    </button>
+                  )}
+                </div>
+                {otpSent && !emailVerified && (
+                  <div style={{ display: "flex", gap: "8px", marginTop: "8px", alignItems: "center" }}>
+                    <input
+                      className="auth-input"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder="Enter 6-digit OTP"
+                      value={emailOtp}
+                      onChange={e => setEmailOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      style={{ flex: 1, minWidth: 0, letterSpacing: "3px", fontWeight: 700 }}
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyEmailOtp}
+                      disabled={verifyingOtp || emailOtp.length !== 6}
+                      style={{
+                        padding: "0 14px",
+                        height: "42px",
+                        borderRadius: "10px",
+                        border: "none",
+                        background: "linear-gradient(135deg, #14bef0 0%, #0284c7 100%)",
+                        color: "#ffffff",
+                        fontSize: "12.5px",
+                        fontWeight: 700,
+                        cursor: verifyingOtp ? "not-allowed" : "pointer",
+                        whiteSpace: "nowrap",
+                        flexShrink: 0,
+                      }}
+                    >
+                      {verifyingOtp ? "Checking..." : "Confirm OTP"}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="auth-field">
-              <label>Password *</label>
-              <div style={{ position: "relative" }}>
-                <input
-                  className="auth-input"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="Create a strong password"
-                  value={form.password}
-                  onChange={e => setForm({ ...form, password: e.target.value })}
-                  style={{ paddingRight: 38 }}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  style={{
-                    position: "absolute",
-                    right: 10,
-                    top: "50%",
-                    transform: "translateY(-50%)",
-                    background: "none",
-                    border: "none",
-                    color: "#94a3b8",
-                    cursor: "pointer",
-                    padding: 4,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {showPassword ? <FaEyeSlash /> : <FaEye />}
-                </button>
+            <div className="auth-fields-grid-2">
+              <div className="auth-field">
+                <label>Password *</label>
+                <div style={{ position: "relative" }}>
+                  <input
+                    className="auth-input"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Create a strong password"
+                    value={form.password}
+                    onChange={e => setForm({ ...form, password: e.target.value })}
+                    style={{ paddingRight: 38 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    style={{
+                      position: "absolute",
+                      right: 10,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "none",
+                      border: "none",
+                      color: "#94a3b8",
+                      cursor: "pointer",
+                      padding: 4,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {showPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="auth-field">
+                <label>Confirm Password *</label>
+                <div style={{ position: "relative" }}>
+                  <input
+                    className="auth-input"
+                    type={showConfirmPassword ? "text" : "password"}
+                    placeholder="Re-enter your password"
+                    value={confirmPassword}
+                    onChange={e => setConfirmPassword(e.target.value)}
+                    style={{ paddingRight: 38 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={showConfirmPassword ? "Hide confirm password" : "Show confirm password"}
+                    style={{
+                      position: "absolute",
+                      right: 10,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      background: "none",
+                      border: "none",
+                      color: "#94a3b8",
+                      cursor: "pointer",
+                      padding: 4,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
+                  >
+                    {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -385,7 +546,8 @@ export default function Register() {
                       onChange={e => {
                         const cleaned = e.target.value.replace(/[^0-9.]/g, "");
                         const parts = cleaned.split(".");
-                        const val = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+                        const intPart = (parts[0] || "").slice(0, 2);
+                        const val = parts.length > 1 ? `${intPart}.${parts.slice(1).join("")}` : intPart;
                         setForm({ ...form, experience: val });
                       }}
                     />

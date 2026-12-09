@@ -1229,6 +1229,7 @@ export default function PatientDoctors() {
                         />
                       </div>
 
+                      {(selectedDate || isDoctorBooked) && (
                       <div className="pd-slot-field">
                         <label className="pd-slot-label">
                           <FaClock /> Time Slot
@@ -1249,9 +1250,7 @@ export default function PatientDoctors() {
                               disabled={isDoctorBooked}
                             >
                               <option value="">
-                                {!cardDate
-                                  ? "-- First Choose Date --"
-                                  : cardSlotInfo?.loading
+                                {cardSlotInfo?.loading
                                   ? "-- Loading OPD Slots... --"
                                   : cardSlotInfo?.hasOpdSchedules && slotsForCard.length === 0
                                   ? "-- No OPD Shift on This Day --"
@@ -1280,6 +1279,7 @@ export default function PatientDoctors() {
                           );
                         })()}
                       </div>
+                      )}
                     </div>
 
                     <button
@@ -1541,6 +1541,7 @@ export default function PatientDoctors() {
                   />
                 </div>
 
+                {modalDate && (
                 <div className="modal-form-field">
                   <label>
                     <FaClock /> Consultation Time Slot
@@ -1551,9 +1552,7 @@ export default function PatientDoctors() {
                     disabled={isSubmittingModal}
                   >
                     <option value="">
-                      {!modalDate
-                        ? "-- First Choose Date --"
-                        : loadingModalSlots
+                      {loadingModalSlots
                         ? "-- Checking Doctor Availability... --"
                         : modalHasOpd && modalShiftSlots.length === 0
                         ? "-- No OPD Shift Scheduled on This Day --"
@@ -1584,6 +1583,7 @@ export default function PatientDoctors() {
                     })}
                   </CustomSelect>
                 </div>
+                )}
               </div>
 
               <div className="pd-modal-guarantee-note" style={{ margin: 0 }}>

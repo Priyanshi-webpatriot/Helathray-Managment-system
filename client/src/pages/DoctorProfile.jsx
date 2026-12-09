@@ -126,8 +126,8 @@ export default function DoctorProfile() {
       toast.warning(mobileErr);
       return;
     }
-    if (editForm.experience && String(editForm.experience).trim() !== "" && String(editForm.experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(editForm.experience).trim())) {
-      toast.warning("Experience (Years) must be a valid number (e.g. 2 or 0.5).");
+    if (editForm.experience && editForm.experience !== "N/A" && String(editForm.experience).trim() !== "" && !/^\d{1,2}(\.\d+)?$/.test(String(editForm.experience).trim())) {
+      toast.warning("Experience (Years) must be max 2 digits (e.g. 12 or 0.5).");
       return;
     }
 
@@ -357,7 +357,8 @@ export default function DoctorProfile() {
                       onChange={(e) => {
                         const cleaned = e.target.value.replace(/[^0-9.]/g, "");
                         const parts = cleaned.split(".");
-                        const val = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned;
+                        const intPart = (parts[0] || "").slice(0, 2);
+                        const val = parts.length > 1 ? `${intPart}.${parts.slice(1).join("")}` : intPart;
                         setEditForm({ ...editForm, experience: val });
                       }}
                       placeholder="e.g. 7 or 0.5"

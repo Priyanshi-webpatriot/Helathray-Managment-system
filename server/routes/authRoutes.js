@@ -9,6 +9,8 @@ import {
   verifyResetOtp,
   resetPassword,
   getCurrentUser,
+  sendRegisterOtp,
+  verifyRegisterOtp,
 } from "../controllers/authController.js";
 
 const router = express.Router();
@@ -46,7 +48,9 @@ const validateOtpField = (req, res, next) => {
   next();
 };
 
-// Register
+// Register & Email Verification
+router.post("/send-register-otp", otpLimiter, validateEmailField, sendRegisterOtp);
+router.post("/verify-register-otp", otpLimiter, validateEmailField, validateOtpField, verifyRegisterOtp);
 router.post("/register", authLimiter, validateEmailField, registerUser);
 
 // Login

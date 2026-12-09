@@ -142,10 +142,6 @@ export default function PatientsDetails() {
       {/* Header */}
       <div className="header">
         <div className="header-title-group">
-          <button className="back-btn" onClick={() => navigate(-1)} title="Go back">
-            <FaArrowLeft />
-            <span>Back</span>
-          </button>
           <h2>
             <BsActivity className="header-icon" />
             <span>Patients Clinical Analysis</span>

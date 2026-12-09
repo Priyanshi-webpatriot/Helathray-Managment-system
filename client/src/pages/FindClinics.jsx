@@ -590,10 +590,14 @@ export default function FindClinics() {
                       type="date"
                       min={new Date().toISOString().split("T")[0]}
                       value={bookingDate}
-                      onChange={(e) => setBookingDate(e.target.value)}
+                      onChange={(e) => {
+                        setBookingDate(e.target.value);
+                        setBookingTime("");
+                      }}
                     />
                   </div>
 
+                  {bookingDate && (
                   <div className="modal-form-field">
                     <label>Select Time Slot</label>
                     <CustomSelect
@@ -601,9 +605,7 @@ export default function FindClinics() {
                       onChange={(e) => setBookingTime(e.target.value)}
                     >
                       <option value="">
-                        {!bookingDate
-                          ? "-- First Choose Date --"
-                          : loadingSlots
+                        {loadingSlots
                           ? "-- Checking Doctor Availability... --"
                           : hasOpdSchedules && dynamicSlots.length === 0
                           ? "-- No OPD Shift Scheduled on This Day --"
@@ -634,6 +636,7 @@ export default function FindClinics() {
                       })}
                     </CustomSelect>
                   </div>
+                  )}
                 </div>
               </div>
             </div>

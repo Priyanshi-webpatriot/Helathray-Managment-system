@@ -12,8 +12,8 @@ export const createDoctor = async (req, res) => {
     if (!mobileCheck.valid) {
       return res.status(400).json({ error: mobileCheck.error });
     }
-    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
-      return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
+    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d{1,2}(\.\d+)?$/.test(String(experience).trim())) {
+      return res.status(400).json({ error: "Experience (years) must be max 2 digits (e.g. 12 or 0.5)." });
     }
 
     if (!email || !password) {
@@ -288,8 +288,8 @@ export const updateDoctor = async (req, res) => {
     if (!mobileCheck.valid) {
       return res.status(400).json({ error: mobileCheck.error });
     }
-    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d+(\.\d+)?$/.test(String(experience).trim())) {
-      return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
+    if (experience !== undefined && experience !== null && String(experience).trim() !== "" && String(experience).trim() !== "N/A" && !/^\d{1,2}(\.\d+)?$/.test(String(experience).trim())) {
+      return res.status(400).json({ error: "Experience (years) must be max 2 digits (e.g. 12 or 0.5)." });
     }
 
     const callerRole = String(req.user?.role || "").toLowerCase();

@@ -22,6 +22,7 @@ import { toast } from "react-toastify";
 export default function Login() {
   const [errors, setErrors] = useState({});
   const [form, setForm] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // ── Forgot Password States ──
@@ -254,17 +255,41 @@ export default function Login() {
                 <FaLock style={{ marginRight: 6, color: "#0284c7", verticalAlign: "-2px" }} />
                 Password
               </label>
-              <input
-                className={`auth-input${errors.password ? " auth-input-error" : ""}`}
-                type="password"
-                placeholder="Enter your password"
-                value={form.password}
-                onChange={(e) => {
-                  setForm({ ...form, password: e.target.value });
-                  setErrors({ ...errors, password: "" });
-                }}
-                onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  className={`auth-input${errors.password ? " auth-input-error" : ""}`}
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Enter your password"
+                  value={form.password}
+                  onChange={(e) => {
+                    setForm({ ...form, password: e.target.value });
+                    setErrors({ ...errors, password: "" });
+                  }}
+                  onKeyDown={(e) => { if (e.key === "Enter") handleLogin(); }}
+                  style={{ paddingRight: 38 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  style={{
+                    position: "absolute",
+                    right: 10,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    color: "#94a3b8",
+                    cursor: "pointer",
+                    padding: 4,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
               <button
                 type="button"
                 onClick={openForgotModal}

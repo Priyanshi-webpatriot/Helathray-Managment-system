@@ -15,6 +15,7 @@ import { BsFileEarmarkTextFill } from "react-icons/bs";
 import { MdRecordVoiceOver, MdOutlineSummarize } from "react-icons/md";
 import { HiOutlineSparkles } from "react-icons/hi";
 import { toast } from "react-toastify";
+import CustomSelect from "./CustomSelect";
 
 // ==========================================
 // CLINICAL SAFETY & PRE-VISIT FLASH (RxNote + ROSC Inspired)
@@ -379,8 +380,42 @@ function QuickOpdCard({ data, editable, onChange, onPrint, onCopy }) {
 
       {/* 1-0-1 Medications Table */}
       <div className="cn-doc-section">
-        <div className="cn-doc-section-header" style={{ color: "#ea580c" }}>
-          <FaPills /> Prescribed Medicines (1-0-1 Timings)
+        <div
+          className="cn-doc-section-header"
+          style={{
+            color: "#ea580c",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: "8px",
+          }}
+        >
+          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+            <FaPills /> Prescribed Medicines (1-0-1 Timings)
+          </span>
+          {editable && (
+            <button
+              type="button"
+              className="cn-doc-btn"
+              onClick={() => {
+                const updated = [
+                  ...medList,
+                  { name: "", timing: "1-0-1", food: "After Food", duration: "3 Days" },
+                ];
+                onChange("medications_table", updated);
+                onChange(
+                  "medications",
+                  updated
+                    .map((m) => `${m.name || "Medicine"} (${m.timing || "1-0-1"} - ${m.food || "After Food"} x ${m.duration || "3 Days"})`)
+                    .join(", ")
+                );
+              }}
+              style={{ fontSize: "11.5px", padding: "5px 10px", color: "#0284c7", borderColor: "#bae6fd", background: "#f0f9ff" }}
+            >
+              <FaPlus /> Add Medicine
+            </button>
+          )}
         </div>
         {medList.length > 0 ? (
           <div className="cn-med-table-wrapper">
@@ -392,29 +427,160 @@ function QuickOpdCard({ data, editable, onChange, onPrint, onCopy }) {
                   <th>Dosage Timing</th>
                   <th>Meal Relation</th>
                   <th>Duration</th>
+                  {editable && <th style={{ width: "44px", textAlign: "center" }}>Del</th>}
                 </tr>
               </thead>
               <tbody>
-                {medList.map((m, idx) => (
-                  <tr key={idx}>
-                    <td style={{ color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
-                    <td style={{ fontWeight: 700, color: "#0f172a" }}>{m.name || "Medicine"}</td>
-                    <td><span className="cn-timing-chip">{m.timing || "1-0-1"}</span></td>
-                    <td><span className="cn-food-chip">{m.food || "After Food"}</span></td>
-                    <td style={{ fontWeight: 600, color: "#475569" }}>{m.duration || "—"}</td>
-                  </tr>
-                ))}
+                {medList.map((m, idx) => {
+                  const updateMedField = (field, value) => {
+                    const updated = medList.map((row, i) =>
+                      i === idx ? { ...row, [field]: value } : row
+                    );
+                    onChange("medications_table", updated);
+                    onChange(
+                      "medications",
+                      updated
+                        .map((item) => `${item.name || "Medicine"} (${item.timing || "1-0-1"} - ${item.food || "After Food"} x ${item.duration || "3 Days"})`)
+                        .join(", ")
+                    );
+                  };
+                  const removeMedRow = () => {
+                    const updated = medList.filter((_, i) => i !== idx);
+                    onChange("medications_table", updated);
+                    onChange(
+                      "medications",
+                      updated.length > 0
+                        ? updated
+                            .map((item) => `${item.name || "Medicine"} (${item.timing || "1-0-1"} - ${item.food || "After Food"} x ${item.duration || "3 Days"})`)
+                            .join(", ")
+                        : "None prescribed yet."
+                    );
+                  };
+                  return (
+                    <tr key={idx}>
+                      <td style={{ color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
+                      <td>
+                        {editable ? (
+                          <input
+                            type="text"
+                            value={m.name || ""}
+                            onChange={(e) => updateMedField("name", e.target.value)}
+                            placeholder="Medicine name & dose"
+                            style={{
+                              width: "100%",
+                              minWidth: "150px",
+                              padding: "6px 10px",
+                              borderRadius: "8px",
+                              border: "1px solid #cbd5e1",
+                              fontSize: "13px",
+                              fontWeight: 600,
+                              color: "#0f172a",
+                            }}
+                          />
+                        ) : (
+                          <span style={{ fontWeight: 700, color: "#0f172a" }}>{m.name || "Medicine"}</span>
+                        )}
+                      </td>
+                      <td>
+                        {editable ? (
+                          <input
+                            type="text"
+                            value={m.timing || ""}
+                            onChange={(e) => updateMedField("timing", e.target.value)}
+                            placeholder="1-0-1"
+                            style={{
+                              width: "90px",
+                              padding: "6px 10px",
+                              borderRadius: "8px",
+                              border: "1px solid #cbd5e1",
+                              fontSize: "12.5px",
+                              fontWeight: 700,
+                              color: "#b45309",
+                              background: "#fffbeb",
+                            }}
+                          />
+                        ) : (
+                          <span className="cn-timing-chip">{m.timing || "1-0-1"}</span>
+                        )}
+                      </td>
+                      <td>
+                        {editable ? (
+                          <CustomSelect
+                            value={m.food || "After Food"}
+                            onChange={(e) => updateMedField("food", e.target.value)}
+                            style={{ minWidth: "135px" }}
+                          >
+                            <option value="After Food">After Food</option>
+                            <option value="Before Food">Before Food</option>
+                            <option value="With Food">With Food</option>
+                            <option value="Empty Stomach">Empty Stomach</option>
+                            <option value="At Bedtime">At Bedtime</option>
+                          </CustomSelect>
+                        ) : (
+                          <span className="cn-food-chip">{m.food || "After Food"}</span>
+                        )}
+                      </td>
+                      <td>
+                        {editable ? (
+                          <input
+                            type="text"
+                            value={m.duration || ""}
+                            onChange={(e) => updateMedField("duration", e.target.value)}
+                            placeholder="3 Days"
+                            style={{
+                              width: "95px",
+                              padding: "6px 10px",
+                              borderRadius: "8px",
+                              border: "1px solid #cbd5e1",
+                              fontSize: "12.5px",
+                              fontWeight: 600,
+                              color: "#475569",
+                            }}
+                          />
+                        ) : (
+                          <span style={{ fontWeight: 600, color: "#475569" }}>{m.duration || "—"}</span>
+                        )}
+                      </td>
+                      {editable && (
+                        <td style={{ textAlign: "center" }}>
+                          <button
+                            type="button"
+                            onClick={removeMedRow}
+                            title="Remove medicine"
+                            style={{
+                              width: "30px",
+                              height: "30px",
+                              borderRadius: "8px",
+                              border: "1px solid #fecaca",
+                              background: "#fef2f2",
+                              color: "#dc2626",
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              cursor: "pointer",
+                              fontSize: "12px",
+                            }}
+                          >
+                            <FaTrash />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
-        ) : (
+        ) : editable ? (
           <textarea
             className="cn-doc-textarea"
             rows={2}
             value={data.medications || ""}
             onChange={(e) => onChange("medications", e.target.value)}
-            placeholder="e.g. Tab Azithromycin 500mg (1-0-0) After Food x 3 Days"
+            placeholder="No medicines recorded. Click '+ Add Medicine' above to add structured 1-0-1 prescriptions."
           />
+        ) : (
+          <p className="cn-doc-value-view">{data.medications || "None prescribed yet."}</p>
         )}
       </div>
 

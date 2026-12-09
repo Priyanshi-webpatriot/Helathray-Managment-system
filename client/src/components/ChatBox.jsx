@@ -296,11 +296,15 @@ export default function ChatBox() {
                             <input
                               type="date"
                               value={selectedDate}
-                              onChange={(e) => setSelectedDate(e.target.value)}
+                              onChange={(e) => {
+                                setSelectedDate(e.target.value);
+                                setSelectedTime("");
+                              }}
                               min={new Date().toISOString().split("T")[0]}
                             />
                           </div>
 
+                          {selectedDate && (
                           <div className="chat-input-field">
                             <label className="chat-input-label">
                               <FaClock style={{ fontSize: 10 }} /> Time
@@ -311,6 +315,7 @@ export default function ChatBox() {
                               onChange={(e) => setSelectedTime(e.target.value)}
                             />
                           </div>
+                          )}
                         </div>
 
                         <button

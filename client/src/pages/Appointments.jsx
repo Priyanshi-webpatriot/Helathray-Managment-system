@@ -17,6 +17,7 @@ import {
   formatTimeTo12Hour,
   formatDateToDDMMYYYY,
   getTodayDateStr,
+  filterAndSortAppointmentsAsc,
 } from "../utils/slotHelper";
 
 export default function Appointments() {
@@ -33,8 +34,9 @@ export default function Appointments() {
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
+  const [dateFilter, setDateFilter] = useState("ALL");
+  const [timeFilter, setTimeFilter] = useState("ALL");
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
   const limit = 5;
 
   const [form, setForm] = useState({
@@ -158,9 +160,8 @@ export default function Appointments() {
   const fetchAppointments = async () => {
     try {
       if (!user) return;
-      const res = await API.get(`/appointments?page=${page}&limit=${limit}`);
-      setAppointments(res.data.data);
-      setTotalPages(res.data.totalPages);
+      const res = await API.get(`/appointments?page=1&limit=500`);
+      setAppointments(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch (error) {
       console.log(error);
     }
@@ -169,11 +170,20 @@ export default function Appointments() {
   useEffect(() => {
     fetchPatients();
     fetchDoctors();
+    fetchAppointments();
   }, []);
 
-  useEffect(() => {
-    fetchAppointments();
-  }, [page]);
+  const filteredAppointments = useMemo(
+    () => filterAndSortAppointmentsAsc(appointments, { dateFilter, timeFilter }),
+    [appointments, dateFilter, timeFilter]
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / limit));
+  const paginatedAppointments = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * limit;
+    return filteredAppointments.slice(start, start + limit);
+  }, [filteredAppointments, page, totalPages]);
 
   useEffect(() => {
     if (!form.doctorId || !form.date) {
@@ -356,10 +366,6 @@ export default function Appointments() {
       {/* ── PAGE HEADER ── */}
       <div className="appt-page-header">
         <div className="appt-header-left">
-          <button className="appt-back-btn" onClick={() => navigate(-1)} title="Go back">
-            <FaArrowLeft />
-            <span>Back</span>
-          </button>
           <div className="appt-title-block">
             <span className="appt-eyebrow">Doctor Portal</span>
             <h1 className="appt-page-title">Appointment Management</h1>
@@ -557,8 +563,8 @@ export default function Appointments() {
               min={getTodayDateStr()}
               value={form.date}
               onChange={(e) => {
-                setForm({ ...form, date: e.target.value });
-                setErrors({ ...errors, date: "" });
+                setForm({ ...form, date: e.target.value, time: "" });
+                setErrors({ ...errors, date: "", time: "" });
               }}
             />
             {errors.date && (
@@ -566,7 +572,8 @@ export default function Appointments() {
             )}
           </div>
 
-          {/* Time */}
+          {/* Time (Only displayed once Consultation Date is selected) */}
+          {form.date && (
           <div className="appt-form-group">
             <label className="appt-form-label">
               <BsClock /> Time Slot
@@ -581,9 +588,7 @@ export default function Appointments() {
                 }}
               >
                 <option value="">
-                  {!form.date
-                    ? "-- First Choose Date --"
-                    : loadingSlots
+                  {loadingSlots
                     ? "-- Checking OPD Availability... --"
                     : hasOpdSchedules && dynamicDoctorSlots.length === 0
                     ? "-- No OPD Shift Scheduled on This Day --"
@@ -629,6 +634,7 @@ export default function Appointments() {
               <span className="appt-field-error"><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.time}</span>
             )}
           </div>
+          )}
         </div>
 
         <div className="appt-form-footer">
@@ -641,19 +647,51 @@ export default function Appointments() {
 
       {/* ── APPOINTMENTS LIST ── */}
       <div className="appt-list-card">
-        <div className="appt-list-header">
+        <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
           <h3 className="appt-list-title">
             <BsCalendar2Check />
             Scheduled Appointments
           </h3>
-          <span className="appt-list-count">{appointments.length} total</span>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <CustomSelect
+              value={dateFilter}
+              onChange={(e) => {
+                setDateFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ width: "145px" }}
+            >
+              <option value="ALL">All Dates</option>
+              <option value="TODAY">Today</option>
+              <option value="UPCOMING">Upcoming</option>
+              <option value="PAST">Past</option>
+            </CustomSelect>
+            <CustomSelect
+              value={timeFilter}
+              onChange={(e) => {
+                setTimeFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ width: "170px" }}
+            >
+              <option value="ALL">All Times</option>
+              <option value="MORNING">Morning (Before 12 PM)</option>
+              <option value="AFTERNOON">Afternoon (12–5 PM)</option>
+              <option value="EVENING">Evening (5 PM+)</option>
+            </CustomSelect>
+            <span className="appt-list-count">{filteredAppointments.length} total</span>
+          </div>
         </div>
 
-        {appointments.length === 0 ? (
+        {filteredAppointments.length === 0 ? (
           <div className="appt-empty">
             <BsInbox className="appt-empty-icon" />
             <h4 className="appt-empty-title">No appointments found</h4>
-            <p className="appt-empty-desc">Use the form above to schedule a new consultation.</p>
+            <p className="appt-empty-desc">
+              {appointments.length === 0
+                ? "Use the form above to schedule a new consultation."
+                : "No appointments match your selected date/time filters."}
+            </p>
           </div>
         ) : (
           <div className="appt-table-wrap">
@@ -670,7 +708,7 @@ export default function Appointments() {
                 </tr>
               </thead>
               <tbody>
-                {appointments.map((a) => (
+                {paginatedAppointments.map((a) => (
                   <tr key={a.id}>
                     {user?.role !== "patient" && (
                       <td>
@@ -828,6 +866,7 @@ export default function Appointments() {
                 />
               </div>
 
+              {rescheduleDate && (
               <div className="modal-form-field" style={{ marginTop: 16 }}>
                 <label>New Time Slot</label>
                 {loadingRescheduleSlots ? (
@@ -857,6 +896,7 @@ export default function Appointments() {
                   </div>
                 )}
               </div>
+              )}
             </div>
 
             <div className="patient-modal-footer">

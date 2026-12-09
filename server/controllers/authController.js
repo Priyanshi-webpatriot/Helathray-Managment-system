@@ -70,9 +70,18 @@ export const registerUser = async (req, res) => {
     }
 
     if (normalizedRole === "doctor" && experience !== undefined && experience !== null && String(experience).trim() !== "") {
-      if (!/^\d+(\.\d+)?$/.test(String(experience).trim())) {
-        return res.status(400).json({ error: "Experience (years) must be a valid number (e.g. 2 or 0.5)." });
+      if (!/^\d{1,2}(\.\d+)?$/.test(String(experience).trim())) {
+        return res.status(400).json({ error: "Experience (years) must be max 2 digits (e.g. 12 or 0.5)." });
       }
+    }
+
+    const emailOtp = req.body?.emailOtp;
+    if (!emailOtp || !/^\d{6}$/.test(String(emailOtp).trim())) {
+      return res.status(400).json({ error: "Please verify your email address with the 6-digit code before registering." });
+    }
+    const emailOtpCheck = await verifyStoredOtp(`reg:${normalizedEmail}`, String(emailOtp).trim());
+    if (!emailOtpCheck.valid) {
+      return res.status(400).json({ error: emailOtpCheck.reason || "Invalid or expired email verification code." });
     }
 
     // Block admin registration through public endpoint
@@ -215,6 +224,8 @@ export const registerUser = async (req, res) => {
         }
       }
     });
+
+    await clearStoredOtp(`reg:${normalizedEmail}`);
 
     res.status(201).json({
       message: "Registration processed. If this email is new, your account has been created. Please proceed to login.",
@@ -460,5 +471,76 @@ export const getCurrentUser = async (req, res) => {
   } catch (error) {
     logSafeAuthError("GetCurrentUser", error);
     return res.status(500).json({ error: "Failed to verify session" });
+  }
+};
+
+// ==========================================
+// SEND EMAIL VERIFICATION OTP FOR REGISTRATION
+// ==========================================
+export const sendRegisterOtp = async (req, res) => {
+  try {
+    const { email } = req.body;
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    if (!normalizedEmail) {
+      return res.status(400).json({ error: "Email address is required." });
+    }
+
+    const existingUser = await prisma.user.findUnique({ where: { email: normalizedEmail } });
+    if (existingUser) {
+      return res.status(409).json({ error: "An account with this email already exists. Please sign in." });
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    const saved = await saveResetOtp(`reg:${normalizedEmail}`, otp);
+    if (!saved) {
+      return res.status(429).json({ error: "Please wait 60 seconds before requesting another verification code." });
+    }
+
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; max-width: 520px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;">
+        <div style="background: linear-gradient(135deg, #0284c7, #0369a1); padding: 20px 24px; color: #ffffff;">
+          <h2 style="margin: 0; font-size: 19px;">CareScribe Email Verification</h2>
+          <p style="margin: 4px 0 0; font-size: 13px; opacity: 0.9;">Verify your email address to complete registration</p>
+        </div>
+        <div style="padding: 24px; background: #ffffff; color: #334155;">
+          <p style="margin: 0 0 14px; font-size: 14px;">Use the 6-digit verification code below to verify your email:</p>
+          <div style="background: #f0f9ff; border: 1px dashed #0284c7; border-radius: 10px; padding: 14px; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 6px; color: #0284c7; margin-bottom: 16px;">
+            ${otp}
+          </div>
+          <p style="margin: 0; font-size: 12.5px; color: #64748b;">This code expires in 10 minutes. If you did not initiate this request, you can ignore this email.</p>
+        </div>
+      </div>
+    `;
+
+    await sendEmail({
+      to: normalizedEmail,
+      subject: "Verify Your Email - CareScribe",
+      text: `Your CareScribe email verification code is: ${otp}. It expires in 10 minutes.`,
+      html: emailHtml,
+      recipientName: normalizedEmail.split("@")[0],
+    });
+
+    return res.status(200).json({ message: "Verification code sent to your email." });
+  } catch (error) {
+    logSafeAuthError("SendRegisterOtp", error);
+    return res.status(500).json({ error: "Failed to send verification code." });
+  }
+};
+
+// ==========================================
+// VERIFY REGISTRATION EMAIL OTP
+// ==========================================
+export const verifyRegisterOtp = async (req, res) => {
+  try {
+    const { email, otp } = req.body;
+    const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+    const result = await verifyStoredOtp(`reg:${normalizedEmail}`, otp);
+    if (!result.valid) {
+      return res.status(400).json({ error: result.reason });
+    }
+    return res.status(200).json({ success: true, message: "Email verified successfully!" });
+  } catch (error) {
+    logSafeAuthError("VerifyRegisterOtp", error);
+    return res.status(500).json({ error: "Failed to verify code." });
   }
 };

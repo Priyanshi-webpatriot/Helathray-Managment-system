@@ -213,3 +213,60 @@ export const isSlotPastForToday = (dateStr, timeValue) => {
   return slotDate.getTime() <= now.getTime();
 };
 
+/**
+ * Returns time period ("MORNING" | "AFTERNOON" | "EVENING") for a time string.
+ */
+export const getAppointmentTimePeriod = (timeValue) => {
+  const parsed = parseTimeSlot(timeValue);
+  if (!parsed) return "MORNING";
+  if (parsed.hours < 12) return "MORNING";
+  if (parsed.hours < 17) return "AFTERNOON";
+  return "EVENING";
+};
+
+/**
+ * Filters appointments by dateFilter ("ALL"|"TODAY"|"UPCOMING"|"PAST"),
+ * timeFilter ("ALL"|"MORNING"|"AFTERNOON"|"EVENING"), and optional statusFilter,
+ * then sorts them in ascending (ASC) chronological order (date ASC, time ASC).
+ */
+export const filterAndSortAppointmentsAsc = (
+  list = [],
+  { dateFilter = "ALL", timeFilter = "ALL", statusFilter = "ALL" } = {}
+) => {
+  const todayStr = getTodayDateStr();
+
+  return [...list]
+    .filter((a) => {
+      const apptDate = String(a?.date || "").split("T")[0];
+      const isPastAppt =
+        apptDate < todayStr ||
+        (apptDate === todayStr && isSlotPastForToday(apptDate, a?.time));
+
+      if (dateFilter === "TODAY" && apptDate !== todayStr) return false;
+      if (dateFilter === "UPCOMING" && isPastAppt) return false;
+      if (dateFilter === "PAST" && !isPastAppt) return false;
+
+      if (timeFilter !== "ALL" && getAppointmentTimePeriod(a?.time) !== timeFilter) {
+        return false;
+      }
+
+      if (statusFilter !== "ALL") {
+        const st = String(a?.status || "SCHEDULED").toUpperCase();
+        if (st !== statusFilter) return false;
+      }
+
+      return true;
+    })
+    .sort((a, b) => {
+      const dateA = String(a?.date || "").split("T")[0];
+      const dateB = String(b?.date || "").split("T")[0];
+      if (dateA !== dateB) return dateA.localeCompare(dateB);
+
+      const pA = parseTimeSlot(a?.time);
+      const pB = parseTimeSlot(b?.time);
+      const minA = pA ? pA.hours * 60 + pA.minutes : 0;
+      const minB = pB ? pB.hours * 60 + pB.minutes : 0;
+      return minA - minB;
+    });
+};
+

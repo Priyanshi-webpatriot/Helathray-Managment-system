@@ -898,24 +898,25 @@ You are an expert outpatient medical scribe in a high-volume Indian clinic (RxNo
 
 RULES:
 - Ultra-concise, fast to read, no fluff.
-- Medications MUST use standard timings (e.g. '1-0-1', '1-0-0', '0-0-1', '1-1-1') and meal relation ('After Food' / 'Before Food').
+- ONLY include medicines that were EXPLICITLY spoken or prescribed in the transcript. NEVER invent, guess, or suggest any medicine if audio is unclear or no medicine was mentioned.
+- If no medicines were explicitly mentioned in the transcript, return an EMPTY array [] for medications_table and "None prescribed yet." for medications.
+- For medicines that WERE explicitly mentioned, use standard timings (e.g. '1-0-1', '1-0-0', '0-0-1') and meal relation ('After Food' / 'Before Food').
 - Return ONLY a valid JSON object. No markdown backticks.
 
 Return this exact JSON structure:
 {
   "templateType": "quick_opd",
   "chief_complaints": [
-    "Complaint 1 with duration (e.g. Fever 101F x 2 days)",
-    "Complaint 2 with duration (e.g. Sore throat x 3 days)"
+    "Complaint 1 with duration (if mentioned in transcript)"
   ],
   "examination": "Concise 1-2 line physical findings, vitals, and systemic checks",
   "diagnosis": "Crisp clinical diagnosis",
   "medications_table": [
     {
-      "name": "Brand / Generic Medicine Name (e.g. Tab Azithromycin 500mg)",
+      "name": "Exact medicine name spoken in transcript (ONLY if mentioned; otherwise leave array [])",
       "timing": "Standard timing (e.g. '1-0-0' or '1-0-1' or '0-0-1')",
       "food": "'After Food' or 'Before Food'",
-      "duration": "Duration (e.g. '3 Days', '5 Days')"
+      "duration": "Duration if mentioned (e.g. '3 Days', '5 Days')"
     }
   ],
   "instructions": "Simple patient advice (diet, hydration, gargles, rest)",
@@ -968,10 +969,16 @@ For suggested_questions: If the doctor did NOT cover: symptom duration, pain sca
 `;
     }
 
+    const strictNoRxRule = `
+
+CRITICAL MEDICATION SAFETY RULE (STRICTLY ENFORCED):
+- NEVER suggest, recommend, guess, or invent ANY medicine, drug, tablet, syrup, antibiotic, or dosage (1-0-1) that was NOT explicitly spoken or written in the Consultation Transcript.
+- If the transcript is unclear, short, incomplete, or no medicines were explicitly stated, set "medications" / "discharge_medications" / "current_medications" to "None prescribed yet." and "medications_table" to [].`;
+
     const messages = [
       {
         role: "system",
-        content: systemPrompt,
+        content: systemPrompt + strictNoRxRule,
       },
       {
         role: "user",
@@ -1020,6 +1027,38 @@ Write the requested clinical document. Return ONLY the valid JSON object.
       });
     }
 
+    // Strict backend safety guard: strip any AI-suggested medicine not actually mentioned in transcript
+    const transcriptLower = safeTranscript.toLowerCase();
+    const genericPrefixes = new Set([
+      "tablet", "tablets", "capsule", "capsules", "syrup", "drops", "cream",
+      "ointment", "injection", "spray", "gel", "lotion", "powder", "solution",
+      "dose", "daily", "twice", "once", "morning", "night", "after", "before", "food",
+    ]);
+    const isMedicineMentionedInTranscript = (medName = "") => {
+      const tokens = String(medName)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter((t) => t.length >= 4 && !genericPrefixes.has(t) && !/^\d+(mg|ml|mcg|g)?$/.test(t));
+      if (tokens.length === 0) return false;
+      return tokens.some((tok) => transcriptLower.includes(tok) || transcriptLower.includes(tok.slice(0, 5)));
+    };
+
+    if (Array.isArray(parsed.medications_table)) {
+      parsed.medications_table = parsed.medications_table.filter((m) =>
+        isMedicineMentionedInTranscript(m?.name)
+      );
+      if (parsed.medications_table.length === 0) {
+        parsed.medications = "None prescribed yet.";
+      }
+    } else if (
+      parsed.medications &&
+      !/none/i.test(parsed.medications) &&
+      !isMedicineMentionedInTranscript(parsed.medications)
+    ) {
+      parsed.medications = "None prescribed yet.";
+    }
+
     // Default structure fallback ensuring universal backward compatibility
     const noteData = {
       templateType: parsed.templateType || templateType,
@@ -1027,7 +1066,7 @@ Write the requested clinical document. Return ONLY the valid JSON object.
       what_was_observed: parsed.what_was_observed || parsed.examination || parsed.discharge_vitals || "Clinical examination completed.",
       likely_diagnosis: parsed.likely_diagnosis || parsed.provisional_diagnosis || parsed.illness_diagnosis || parsed.final_diagnosis || parsed.diagnosis || "Evaluation completed.",
       treatment_plan: parsed.treatment_plan || parsed.instructions || parsed.diet_lifestyle_advice || "Standard supportive care.",
-      medications: parsed.medications || (Array.isArray(parsed.medications_table) ? parsed.medications_table.map(m => `${m.name} (${m.timing || ''} - ${m.food || ''} x ${m.duration || ''})`).join(", ") : "None prescribed yet."),
+      medications: parsed.medications || (Array.isArray(parsed.medications_table) && parsed.medications_table.length > 0 ? parsed.medications_table.map(m => `${m.name} (${m.timing || ''} - ${m.food || ''} x ${m.duration || ''})`).join(", ") : "None prescribed yet."),
       follow_up: parsed.follow_up || parsed.follow_up_instructions || parsed.review_after || "Follow up as clinically indicated.",
       warning_signs: Array.isArray(parsed.warning_signs) ? parsed.warning_signs : (parsed.emergency_red_flags ? [parsed.emergency_red_flags] : []),
       suggested_questions: Array.isArray(parsed.suggested_questions) ? parsed.suggested_questions : [],
