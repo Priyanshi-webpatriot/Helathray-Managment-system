@@ -16,15 +16,21 @@
 .modal-confirm-booking-btn,
 .doctor-hero-search-btn,
 .doctor-web-main .book-btn,
-.mobile-auth-btn.primary {
-  background: var(--primary);
+.mobile-auth-btn.primary,
+.pd-book-btn:not(.confirmed),
+.consult-trigger-btn,
+.pp-action-btn.primary,
+.dist-action-link,
+.input-area button,
+.update-btn {
+  background: linear-gradient(135deg, #14bef0 0%, #0284c7 100%);
   color: var(--bg-panel);
-  border: 1px solid var(--primary);
+  border: none;
   border-radius: var(--radius-md);
   font-size: 14px;
   font-weight: 700;
   padding: 10px 20px;
-  box-shadow: var(--shadow-btn);
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -44,11 +50,16 @@
 .modal-confirm-booking-btn:hover:not(:disabled),
 .doctor-hero-search-btn:hover:not(:disabled),
 .doctor-web-main .book-btn:hover:not(:disabled),
-.mobile-auth-btn.primary:hover:not(:disabled) {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-  box-shadow: var(--shadow-btn-hover);
-  transform: translateY(-1px);
+.mobile-auth-btn.primary:hover:not(:disabled),
+.pd-book-btn:not(.confirmed):hover:not(:disabled),
+.consult-trigger-btn:hover:not(:disabled),
+.pp-action-btn.primary:hover:not(:disabled),
+.dist-action-link:hover:not(:disabled),
+.input-area button:hover:not(:disabled),
+.update-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
+  transform: translateY(-2px);
 }
 
 /* Edit Profile button on Patient & Doctor Profile hero banner */
@@ -526,8 +537,8 @@ select:focus {
 .patient-modal-card .modal-save-btn {
   padding: 10px 22px;
   border-radius: 10px;
-  background: var(--primary);
-  border: 1px solid var(--primary);
+  background: linear-gradient(135deg, #14bef0 0%, #0284c7 100%);
+  border: none;
   color: #ffffff;
   font-size: 13.5px;
   font-weight: 700;
@@ -536,15 +547,14 @@ select:focus {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  box-shadow: var(--shadow-btn);
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.3);
   transition: all 0.18s ease;
 }
 
 .patient-modal-card .modal-save-btn:hover:not(:disabled) {
-  background: var(--primary-hover);
-  border-color: var(--primary-hover);
-  box-shadow: var(--shadow-btn-hover);
-  transform: translateY(-1px);
+  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+  box-shadow: 0 8px 24px rgba(2, 132, 199, 0.4);
+  transform: translateY(-2px);
 }
 
 .patient-modal-card .modal-save-btn:disabled,

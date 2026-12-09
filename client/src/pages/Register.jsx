@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import API from "../api";
 import "../styles/auth.css";
 import { BsHospital, BsShieldLock } from "react-icons/bs";
-import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck } from "react-icons/fa";
+import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck, FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
@@ -38,6 +38,7 @@ export default function Register() {
   });
   const [organizations, setOrganizations] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     API.get("/organizations/public")
@@ -207,13 +208,37 @@ export default function Register() {
 
             <div className="auth-field">
               <label>Password *</label>
-              <input
-                className="auth-input"
-                type="password"
-                placeholder="Create a strong password"
-                value={form.password}
-                onChange={e => setForm({ ...form, password: e.target.value })}
-              />
+              <div style={{ position: "relative" }}>
+                <input
+                  className="auth-input"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Create a strong password"
+                  value={form.password}
+                  onChange={e => setForm({ ...form, password: e.target.value })}
+                  style={{ paddingRight: 38 }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  style={{
+                    position: "absolute",
+                    right: 10,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: "none",
+                    color: "#94a3b8",
+                    cursor: "pointer",
+                    padding: 4,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
             </div>
           </div>
 
