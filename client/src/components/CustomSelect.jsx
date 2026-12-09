@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaCheck, FaChevronDown } from "react-icons/fa";
 
@@ -58,7 +58,7 @@ export default function CustomSelect({
     };
   }, []);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
 
     const updatePosition = () => {
@@ -66,15 +66,29 @@ export default function CustomSelect({
       const rect = wrapRef.current.getBoundingClientRect();
       const spaceBelow = window.innerHeight - rect.bottom;
       const spaceAbove = rect.top;
-      const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
-      const menuWidth = Math.max(rect.width, 160);
-      const maxLeft = Math.max(8, window.innerWidth - menuWidth - 8);
+      const openUp = spaceBelow < 260 && spaceAbove > spaceBelow;
+      const viewportPad = 12;
+      const maxAllowed = window.innerWidth - viewportPad * 2;
+      let desired = Math.max(rect.width, 220);
+      const menu = menuRef.current;
+      if (menu) {
+        const previousWidth = menu.style.width;
+        menu.style.width = "max-content";
+        desired = Math.max(rect.width, menu.scrollWidth, 220);
+        menu.style.width = previousWidth;
+      }
+      const width = Math.min(Math.max(desired, rect.width), Math.min(420, maxAllowed));
+      let left = rect.left;
+      if (left + width > window.innerWidth - viewportPad) {
+        left = window.innerWidth - viewportPad - width;
+      }
+      if (left < viewportPad) left = viewportPad;
       setMenuPos({
-        left: Math.min(Math.max(8, rect.left), maxLeft),
+        left,
         top: rect.bottom + 6,
         bottom: window.innerHeight - rect.top + 6,
-        width: rect.width,
-        minWidth: menuWidth,
+        width,
+        minWidth: width,
         openUp,
       });
     };
@@ -86,7 +100,7 @@ export default function CustomSelect({
       window.removeEventListener("scroll", updatePosition, true);
       window.removeEventListener("resize", updatePosition);
     };
-  }, [open]);
+  }, [open, parsedOptions]);
 
   const handleSelect = (opt) => {
     if (opt.disabled) return;
@@ -167,8 +181,9 @@ export default function CustomSelect({
               width: `${menuPos.width}px`,
               minWidth: `${menuPos.minWidth}px`,
               maxWidth: "calc(100vw - 16px)",
-              maxHeight: "240px",
+              maxHeight: "280px",
               overflowY: "auto",
+              overflowX: "hidden",
               background: "#ffffff",
               border: "1px solid #e2e8f0",
               borderRadius: "14px",
@@ -224,7 +239,15 @@ export default function CustomSelect({
                     }
                   }}
                 >
-                  <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  <span
+                    style={{
+                      flex: 1,
+                      minWidth: 0,
+                      whiteSpace: "normal",
+                      lineHeight: 1.35,
+                      textAlign: "left",
+                    }}
+                  >
                     {opt.label}
                   </span>
                   {isSelected && <FaCheck style={{ fontSize: "11px", color: "#0284c7", flexShrink: 0 }} />}

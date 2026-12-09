@@ -649,9 +649,12 @@
   padding: 28px 32px;
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
   display: grid;
-  grid-template-columns: 1fr 320px;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
   gap: 36px;
   align-items: center;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -832,6 +835,10 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: visible;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.02);
 }
 
@@ -839,6 +846,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .pd-status-pill {
@@ -866,9 +875,10 @@
 
 .pd-slots-form {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
+  width: 100%;
 }
 
 .pd-slot-field {
@@ -896,17 +906,37 @@
 
 .pd-slot-input {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 10px 12px;
   border-radius: 10px;
   border: 1.5px solid #cbd5e1;
   background: #ffffff;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #0f172a;
   outline: none;
   box-sizing: border-box;
   transition: all 0.18s ease;
   min-height: 42px;
+  display: block;
+}
+
+.pd-slot-input[type="date"] {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.pd-slot-input[type="date"]::-webkit-datetime-edit,
+.pd-slot-input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+  min-width: 0;
+}
+
+.pd-slot-input[type="date"]::-webkit-calendar-picker-indicator {
+  margin-left: 8px;
+  cursor: pointer;
 }
 
 .pd-slot-input:focus {
@@ -926,6 +956,8 @@
   justify-content: center;
   gap: 8px;
   width: 100%;
+  box-sizing: border-box;
+  white-space: nowrap;
   padding: 12px 20px;
   border-radius: 12px;
   border: none;
@@ -1667,7 +1699,7 @@
   }
 
   .pd-slots-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pd-specialty-bar {
