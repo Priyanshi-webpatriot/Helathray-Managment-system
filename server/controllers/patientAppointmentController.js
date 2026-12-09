@@ -1,7 +1,7 @@
 import prisma from "../prisma/client.js";
 import { processReminders } from "../utils/reminderCron.js";
 import { validateAppointmentDateTime, normalizeTimeTo24Hour, isTimeWithinDoctorTiming } from "../utils/dateTimeValidator.js";
-import { validateAgainstOpdSchedule } from "../utils/opdValidator.js";
+import { validateAgainstOpdSchedule, generateShiftSlotsForDate } from "../utils/opdValidator.js";
 
 // GET BOOKED SLOTS FOR A SPECIFIC DOCTOR AND DATE
 export const getDoctorBookedSlots = async (req, res) => {
@@ -52,7 +52,14 @@ export const getDoctorBookedSlots = async (req, res) => {
       }
     });
 
-    res.json({ bookedSlots: Array.from(bookedSet) });
+    const shiftInfo = await generateShiftSlotsForDate(prisma, numericDoctorId, date);
+
+    res.json({
+      bookedSlots: Array.from(bookedSet),
+      hasOpdSchedules: shiftInfo.hasAnyOpdSchedule,
+      dayOfWeek: shiftInfo.dayCode,
+      shiftSlots: shiftInfo.slots,
+    });
   } catch (error) {
     console.error("Error fetching doctor booked slots:", error?.message || "Unknown error");
     res.status(500).json({ error: "Failed to fetch booked slots", bookedSlots: [] });

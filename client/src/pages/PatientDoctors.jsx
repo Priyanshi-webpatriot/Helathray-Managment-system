@@ -75,12 +75,42 @@ export default function PatientDoctors() {
   const [modalDate, setModalDate] = useState("");
   const [modalTime, setModalTime] = useState("");
   const [modalBookedSlots, setModalBookedSlots] = useState([]);
+  const [modalShiftSlots, setModalShiftSlots] = useState([]);
+  const [modalHasOpd, setModalHasOpd] = useState(false);
+  const [cardSlotsMap, setCardSlotsMap] = useState({});
   const [loadingModalSlots, setLoadingModalSlots] = useState(false);
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
+
+  const loadCardSlots = async (doctorId, dateStr) => {
+    if (!doctorId || !dateStr) return;
+    setCardSlotsMap((prev) => ({
+      ...prev,
+      [doctorId]: { ...(prev[doctorId] || {}), loading: true },
+    }));
+    try {
+      const res = await API.get(`/patient-appointments/booked-slots?doctorId=${doctorId}&date=${dateStr}`);
+      setCardSlotsMap((prev) => ({
+        ...prev,
+        [doctorId]: {
+          loading: false,
+          bookedSlots: res.data?.bookedSlots || [],
+          hasOpdSchedules: Boolean(res.data?.hasOpdSchedules),
+          shiftSlots: Array.isArray(res.data?.shiftSlots) ? res.data.shiftSlots : [],
+        },
+      }));
+    } catch {
+      setCardSlotsMap((prev) => ({
+        ...prev,
+        [doctorId]: { loading: false, bookedSlots: [], hasOpdSchedules: false, shiftSlots: [] },
+      }));
+    }
+  };
 
   useEffect(() => {
     if (!modalDoctor || !modalDate) {
       setModalBookedSlots([]);
+      setModalShiftSlots([]);
+      setModalHasOpd(false);
       return;
     }
     let isCancelled = false;
@@ -89,11 +119,17 @@ export default function PatientDoctors() {
       .then((res) => {
         if (!isCancelled) {
           setModalBookedSlots(res.data?.bookedSlots || []);
+          setModalHasOpd(Boolean(res.data?.hasOpdSchedules));
+          setModalShiftSlots(Array.isArray(res.data?.shiftSlots) ? res.data.shiftSlots : []);
         }
       })
       .catch((err) => {
         console.error("Failed to load doctor slots", err);
-        if (!isCancelled) setModalBookedSlots([]);
+        if (!isCancelled) {
+          setModalBookedSlots([]);
+          setModalShiftSlots([]);
+          setModalHasOpd(false);
+        }
       })
       .finally(() => {
         if (!isCancelled) setLoadingModalSlots(false);
@@ -1182,9 +1218,12 @@ export default function PatientDoctors() {
                           className="pd-slot-input"
                           value={selectedDate}
                           min={getTodayDateStr()}
-                          onChange={(e) =>
-                            setSelectedDates({ ...selectedDates, [d.id]: e.target.value })
-                          }
+                          onChange={(e) => {
+                            const nextDate = e.target.value;
+                            setSelectedDates({ ...selectedDates, [d.id]: nextDate });
+                            setSelectedTimes({ ...selectedTimes, [d.id]: "" });
+                            loadCardSlots(d.id, nextDate);
+                          }}
                           disabled={isDoctorBooked}
                         />
                       </div>
@@ -1193,20 +1232,53 @@ export default function PatientDoctors() {
                         <label className="pd-slot-label">
                           <FaClock /> Time Slot
                         </label>
-                        <input
-                          type="time"
-                          className="pd-slot-input"
-                          min={
-                            selectedDates[d.id] === getTodayDateStr()
-                              ? getCurrentTimeStr()
-                              : undefined
-                          }
-                          value={selectedTime}
-                          onChange={(e) =>
-                            setSelectedTimes({ ...selectedTimes, [d.id]: e.target.value })
-                          }
-                          disabled={isDoctorBooked}
-                        />
+                        {(() => {
+                          const cardSlotInfo = cardSlotsMap[d.id];
+                          const cardDate = selectedDates[d.id];
+                          const slotsForCard = cardSlotInfo?.hasOpdSchedules
+                            ? cardSlotInfo.shiftSlots
+                            : generateDoctorSlots(d.timing);
+                          const cardBooked = cardSlotInfo?.bookedSlots || [];
+                          return (
+                            <select
+                              className="pd-slot-input"
+                              value={selectedTime}
+                              onChange={(e) =>
+                                setSelectedTimes({ ...selectedTimes, [d.id]: e.target.value })
+                              }
+                              disabled={isDoctorBooked}
+                            >
+                              <option value="">
+                                {!cardDate
+                                  ? "-- First Choose Date --"
+                                  : cardSlotInfo?.loading
+                                  ? "-- Loading OPD Slots... --"
+                                  : cardSlotInfo?.hasOpdSchedules && slotsForCard.length === 0
+                                  ? "-- No OPD Shift on This Day --"
+                                  : "-- Choose Time Slot --"}
+                              </option>
+                              {slotsForCard.map((slot) => {
+                                const isBooked =
+                                  cardBooked.includes(slot.value) || cardBooked.includes(slot.label);
+                                const isPast = cardDate ? isSlotPastForToday(cardDate, slot.value) : false;
+                                const isFull = Boolean(slot.shiftFull);
+                                const disabled = isBooked || isPast || isFull;
+                                const note = isBooked
+                                  ? " (Booked)"
+                                  : isFull
+                                  ? " (Shift Full)"
+                                  : isPast
+                                  ? " (Passed)"
+                                  : "";
+                                return (
+                                  <option key={slot.value} value={slot.value} disabled={disabled}>
+                                    {slot.label} - {slot.shiftName || `${slot.period} Slot`}{note}
+                                  </option>
+                                );
+                              })}
+                            </select>
+                          );
+                        })()}
                       </div>
                     </div>
 
@@ -1483,17 +1555,21 @@ export default function PatientDoctors() {
                       ? "-- First Choose Date --"
                       : loadingModalSlots
                       ? "-- Checking Doctor Availability... --"
+                      : modalHasOpd && modalShiftSlots.length === 0
+                      ? "-- No OPD Shift Scheduled on This Day --"
                       : "-- Choose Time Slot --"}
                   </option>
-                  {generateDoctorSlots(modalDoctor.timing).map((slot) => {
+                  {(modalHasOpd ? modalShiftSlots : generateDoctorSlots(modalDoctor.timing)).map((slot) => {
                     const isSlotBooked =
                       modalBookedSlots.includes(slot.value) ||
                       modalBookedSlots.includes(slot.label);
                     const isPast = isSlotPastForToday(modalDate, slot.value);
-                    const isDisabled = isSlotBooked || isPast;
+                    const isShiftFull = Boolean(slot.shiftFull);
+                    const isDisabled = isSlotBooked || isPast || isShiftFull;
 
                     let statusNote = "";
                     if (isSlotBooked) statusNote = " (Booked)";
+                    else if (isShiftFull) statusNote = " (Shift Full)";
                     else if (isPast) statusNote = " (Passed)";
 
                     return (
@@ -1502,7 +1578,7 @@ export default function PatientDoctors() {
                         value={slot.value}
                         disabled={isDisabled}
                       >
-                        {slot.label} - {slot.period} Slot{statusNote}
+                        {slot.label} - {slot.shiftName || `${slot.period} Slot`}{statusNote}
                       </option>
                     );
                   })}

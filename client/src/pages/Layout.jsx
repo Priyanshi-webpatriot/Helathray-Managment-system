@@ -166,7 +166,7 @@ export default function Layout() {
               </button>
               <button
                 type="button"
-                onClick={() => navigate(isDocGuest ? "/register?role=doctor" : "/register")}
+                onClick={() => navigate("/register", { state: { role: isDocGuest ? "doctor" : "patient" } })}
                 className="doctor-logout-btn portal-auth-btn"
                 style={{
                   borderColor: "#0284c7",
@@ -249,7 +249,7 @@ export default function Layout() {
                 <button
                   type="button"
                   className="mobile-auth-btn primary"
-                  onClick={() => { setMobileMenuOpen(false); navigate(isDocGuest ? "/register?role=doctor" : "/register"); }}
+                  onClick={() => { setMobileMenuOpen(false); navigate("/register", { state: { role: isDocGuest ? "doctor" : "patient" } }); }}
                 >
                   Sign Up
                 </button>

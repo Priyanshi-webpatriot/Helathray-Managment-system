@@ -150,3 +150,121 @@ export const validateAgainstOpdSchedule = async (
   return { valid: true, hasOpdSchedules: true, shift: matchingShift };
 };
 
+const toMinutes = (hhmm) => {
+  const [h, m] = String(hhmm || "00:00").split(":").map(Number);
+  return (h || 0) * 60 + (m || 0);
+};
+
+const toHHMM = (mins) => {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+};
+
+const to12Hour = (mins) => {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  const ampm = h >= 12 ? "PM" : "AM";
+  const dispH = h % 12 || 12;
+  return `${String(dispH).padStart(2, "0")}:${String(m).padStart(2, "0")} ${ampm}`;
+};
+
+/**
+ * Generates day-wise, shift-wise, break-aware available slots for a doctor on a given date.
+ */
+export const generateShiftSlotsForDate = async (prisma, doctorId, dateInput) => {
+  const numericDoctorId = Number(doctorId);
+  const dayCode = getDayCodeFromDate(dateInput);
+
+  // Check if doctor (or their department) has ANY OPD schedules configured
+  const directCount = await prisma.opdSchedule.count({
+    where: { doctorId: numericDoctorId },
+  });
+
+  let hasAnyOpdSchedule = directCount > 0;
+  if (!hasAnyOpdSchedule) {
+    const membership = await prisma.organizationMember.findFirst({
+      where: {
+        doctorId: numericDoctorId,
+        status: "APPROVED",
+        departmentId: { not: null },
+      },
+      select: { organizationId: true, departmentId: true },
+    });
+    if (membership?.departmentId) {
+      const deptCount = await prisma.opdSchedule.count({
+        where: {
+          organizationId: membership.organizationId,
+          departmentId: membership.departmentId,
+          doctorId: null,
+        },
+      });
+      hasAnyOpdSchedule = deptCount > 0;
+    }
+  }
+
+  if (!hasAnyOpdSchedule) {
+    return { hasAnyOpdSchedule: false, dayCode, slots: [] };
+  }
+
+  const daySchedules = await getActiveOpdSchedulesForDate(prisma, numericDoctorId, dateInput);
+  const onlineSchedules = daySchedules.filter((s) => s.allowOnline);
+
+  if (onlineSchedules.length === 0) {
+    return { hasAnyOpdSchedule: true, dayCode, slots: [] };
+  }
+
+  // Count existing appointments on this date to enforce shift patientCapacity
+  const parsedDate = new Date(dateInput);
+  const dayStart = new Date(parsedDate);
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const dayEnd = new Date(parsedDate);
+  dayEnd.setUTCHours(23, 59, 59, 999);
+
+  const dayAppts = await prisma.appointment.findMany({
+    where: {
+      doctorId: numericDoctorId,
+      status: { not: "CANCELLED" },
+      OR: [{ date: parsedDate }, { date: { gte: dayStart, lte: dayEnd } }],
+    },
+    select: { time: true },
+  });
+
+  const bookedTimes = dayAppts.map((a) => normalizeTimeTo24Hour(a.time || "")).filter(Boolean);
+
+  const slotsMap = new Map();
+  for (const sch of onlineSchedules) {
+    const startMins = toMinutes(sch.startTime);
+    const endMins = toMinutes(sch.endTime);
+    const step = Math.max(5, Number(sch.slotDurationMinutes) || 30);
+    const hasBreak = Boolean(sch.breakStart && sch.breakEnd);
+    const breakStartMins = hasBreak ? toMinutes(sch.breakStart) : -1;
+    const breakEndMins = hasBreak ? toMinutes(sch.breakEnd) : -1;
+
+    const shiftBookedCount = bookedTimes.filter(
+      (t) => t >= sch.startTime && t < sch.endTime
+    ).length;
+    const isShiftFull = shiftBookedCount >= sch.patientCapacity;
+
+    for (let mins = startMins; mins < endMins; mins += step) {
+      if (hasBreak && mins >= breakStartMins && mins < breakEndMins) {
+        continue; // Skip break window
+      }
+      const value = toHHMM(mins);
+      if (!slotsMap.has(value)) {
+        const h = Math.floor(mins / 60);
+        slotsMap.set(value, {
+          value,
+          label: to12Hour(mins),
+          period: h < 12 ? "Morning" : h < 17 ? "Afternoon" : "Evening",
+          shiftName: sch.shiftName,
+          shiftFull: isShiftFull,
+        });
+      }
+    }
+  }
+
+  const slots = Array.from(slotsMap.values()).sort((a, b) => a.value.localeCompare(b.value));
+  return { hasAnyOpdSchedule: true, dayCode, slots };
+};
+

@@ -24,6 +24,8 @@ export default function PatientAppointments() {
   const [rescheduleDate, setRescheduleDate] = useState("");
   const [rescheduleTime, setRescheduleTime] = useState("");
   const [rescheduleBookedSlots, setRescheduleBookedSlots] = useState([]);
+  const [rescheduleShiftSlots, setRescheduleShiftSlots] = useState([]);
+  const [rescheduleHasOpd, setRescheduleHasOpd] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -46,16 +48,26 @@ export default function PatientAppointments() {
   useEffect(() => {
     if (!rescheduleAppt?.doctorId || !rescheduleDate) {
       setRescheduleBookedSlots([]);
+      setRescheduleShiftSlots([]);
+      setRescheduleHasOpd(false);
       return;
     }
     let cancelled = false;
     setLoadingSlots(true);
     API.get(`/patient-appointments/booked-slots?doctorId=${rescheduleAppt.doctorId}&date=${rescheduleDate}`)
       .then((res) => {
-        if (!cancelled) setRescheduleBookedSlots(res.data?.bookedSlots || []);
+        if (!cancelled) {
+          setRescheduleBookedSlots(res.data?.bookedSlots || []);
+          setRescheduleHasOpd(Boolean(res.data?.hasOpdSchedules));
+          setRescheduleShiftSlots(Array.isArray(res.data?.shiftSlots) ? res.data.shiftSlots : []);
+        }
       })
       .catch(() => {
-        if (!cancelled) setRescheduleBookedSlots([]);
+        if (!cancelled) {
+          setRescheduleBookedSlots([]);
+          setRescheduleShiftSlots([]);
+          setRescheduleHasOpd(false);
+        }
       })
       .finally(() => {
         if (!cancelled) setLoadingSlots(false);
@@ -121,7 +133,9 @@ export default function PatientAppointments() {
     return filteredAppointments.slice(start, start + limit);
   }, [filteredAppointments, page, totalPages]);
 
-  const rescheduleSlots = rescheduleAppt?.doctor?.timing
+  const rescheduleSlots = rescheduleHasOpd
+    ? rescheduleShiftSlots
+    : rescheduleAppt?.doctor?.timing
     ? generateDoctorSlots(rescheduleAppt.doctor.timing)
     : generateDoctorSlots();
 
@@ -340,6 +354,8 @@ export default function PatientAppointments() {
                 <label className="appt-label">New Time Slot</label>
                 {loadingSlots ? (
                   <p className="appt-cell-muted">Loading available slots...</p>
+                ) : rescheduleSlots.length === 0 ? (
+                  <p className="appt-cell-muted">No OPD shift scheduled on this day.</p>
                 ) : (
                   <div className="appt-modal-slots">
                     {rescheduleSlots.map((slot) => {
@@ -347,7 +363,7 @@ export default function PatientAppointments() {
                         rescheduleBookedSlots.includes(slot.value) ||
                         rescheduleBookedSlots.includes(slot.label);
                       const isPast = isSlotPastForToday(rescheduleDate, slot.value);
-                      const disabled = isBooked || isPast;
+                      const disabled = isBooked || isPast || Boolean(slot.shiftFull);
                       return (
                         <button
                           key={slot.value}

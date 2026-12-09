@@ -17,7 +17,49 @@ export const getDoctorAndMembership = async (userId) => {
     },
   });
   if (!doctor) return { doctor: null, membership: null };
-  const membership = doctor.orgMemberships?.[0] || null;
+
+  // Prefer APPROVED ORG_ADMIN membership if multiple exist
+  let membership =
+    doctor.orgMemberships?.find((m) => m.status === "APPROVED" && m.role === "ORG_ADMIN") ||
+    doctor.orgMemberships?.find((m) => m.status === "APPROVED") ||
+    doctor.orgMemberships?.[0] ||
+    null;
+
+  // Auto-heal if the doctor created an organization but membership row is missing
+  if (!membership) {
+    const ownedOrg = await prisma.organization.findFirst({
+      where: {
+        OR: [
+          { createdByUserId: userId },
+          ...(doctor.organizationId ? [{ id: doctor.organizationId }] : []),
+        ],
+      },
+    });
+    if (ownedOrg) {
+      const isCreator = ownedOrg.createdByUserId === userId;
+      membership = await prisma.organizationMember.upsert({
+        where: {
+          organizationId_doctorId: {
+            organizationId: ownedOrg.id,
+            doctorId: doctor.id,
+          },
+        },
+        update: {},
+        create: {
+          organizationId: ownedOrg.id,
+          doctorId: doctor.id,
+          userId,
+          role: isCreator ? "ORG_ADMIN" : "DOCTOR",
+          status: isCreator ? "APPROVED" : "PENDING",
+        },
+        include: {
+          organization: true,
+          department: true,
+        },
+      });
+    }
+  }
+
   return { doctor, membership };
 };
 

@@ -1006,7 +1006,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     className="doc-guest-btn-secondary"
-                    onClick={() => navigate("/register?role=doctor")}
+                    onClick={() => navigate("/register", { state: { role: "doctor" } })}
                   >
                     Register Your Clinic
                   </button>

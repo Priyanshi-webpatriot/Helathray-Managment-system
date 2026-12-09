@@ -62,21 +62,26 @@ export default function FindClinics() {
   const [bookingDate, setBookingDate] = useState("");
   const [bookingTime, setBookingTime] = useState("");
   const [bookedSlots, setBookedSlots] = useState([]);
+  const [shiftSlots, setShiftSlots] = useState([]);
+  const [hasOpdSchedules, setHasOpdSchedules] = useState(false);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
-  // Dynamically compute available slots from active doctor's OPD timing
+  // Dynamically compute available slots: prefer day-wise OPD shift slots if configured
   const dynamicSlots = useMemo(() => {
+    if (hasOpdSchedules) return shiftSlots;
     if (!activeClinic?.timing) return [];
     return generateDoctorSlots(activeClinic.timing);
-  }, [activeClinic?.timing]);
+  }, [hasOpdSchedules, shiftSlots, activeClinic?.timing]);
 
-  // Fetch booked slots for the selected clinic doctor on the selected date
+  // Fetch booked slots + day-wise OPD shift slots for the selected clinic doctor on the selected date
   useEffect(() => {
     if (!activeClinic || !bookingDate) {
       setBookedSlots([]);
+      setShiftSlots([]);
+      setHasOpdSchedules(false);
       return;
     }
 
@@ -88,11 +93,17 @@ export default function FindClinics() {
       .then((res) => {
         if (!isCancelled) {
           setBookedSlots(res.data?.bookedSlots || []);
+          setHasOpdSchedules(Boolean(res.data?.hasOpdSchedules));
+          setShiftSlots(Array.isArray(res.data?.shiftSlots) ? res.data.shiftSlots : []);
         }
       })
       .catch((err) => {
         console.error("Failed to fetch doctor booked slots:", err);
-        if (!isCancelled) setBookedSlots([]);
+        if (!isCancelled) {
+          setBookedSlots([]);
+          setShiftSlots([]);
+          setHasOpdSchedules(false);
+        }
       })
       .finally(() => {
         if (!isCancelled) setLoadingSlots(false);
@@ -606,6 +617,8 @@ export default function FindClinics() {
                           ? "-- First Choose Date --"
                           : loadingSlots
                           ? "-- Checking Doctor Availability... --"
+                          : hasOpdSchedules && dynamicSlots.length === 0
+                          ? "-- No OPD Shift Scheduled on This Day --"
                           : "-- Choose Slot --"}
                       </option>
                       {dynamicSlots.map((slot) => {
@@ -613,10 +626,12 @@ export default function FindClinics() {
                           bookedSlots.includes(slot.value) ||
                           bookedSlots.includes(slot.label);
                         const isPast = isSlotPastForToday(bookingDate, slot.value);
-                        const isDisabled = isSlotBooked || isPast;
+                        const isShiftFull = Boolean(slot.shiftFull);
+                        const isDisabled = isSlotBooked || isPast || isShiftFull;
 
                         let statusNote = "";
                         if (isSlotBooked) statusNote = " (Booked)";
+                        else if (isShiftFull) statusNote = " (Shift Full)";
                         else if (isPast) statusNote = " (Passed)";
 
                         return (
@@ -625,7 +640,7 @@ export default function FindClinics() {
                             value={slot.value}
                             disabled={isDisabled}
                           >
-                            {slot.label} - {slot.period} Slot{statusNote}
+                            {slot.label} - {slot.shiftName || `${slot.period} Slot`}{statusNote}
                           </option>
                         );
                       })}

@@ -3,16 +3,17 @@ import API from "../api";
 import "../styles/auth.css";
 import { BsHospital, BsShieldLock } from "react-icons/bs";
 import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck } from "react-icons/fa";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 
 export default function Register() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const location = useLocation();
+  const stateRole = location.state?.role;
   const initialRole =
-    searchParams.get("role") === "doctor" ||
-    (!searchParams.get("role") && localStorage.getItem("guestPortal") === "doctor")
+    stateRole === "doctor" ||
+    (!stateRole && localStorage.getItem("guestPortal") === "doctor")
       ? "doctor"
       : "patient";
   const [form, setForm] = useState({
@@ -46,11 +47,11 @@ export default function Register() {
   }, []);
 
   useEffect(() => {
-    const paramRole = searchParams.get("role");
-    if (paramRole === "doctor" || paramRole === "patient") {
-      setForm((prev) => ({ ...prev, role: paramRole }));
+    const nextRole = location.state?.role;
+    if (nextRole === "doctor" || nextRole === "patient") {
+      setForm((prev) => ({ ...prev, role: nextRole }));
     }
-  }, [searchParams]);
+  }, [location.state]);
 
   const handleRegister = async () => {
     try {

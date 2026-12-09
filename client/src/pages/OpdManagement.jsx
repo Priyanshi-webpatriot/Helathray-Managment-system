@@ -89,8 +89,8 @@ export default function OpdManagement() {
   const members = orgData?.members || [];
   const currentDoctor = orgData?.doctor;
 
-  const isApproved = membership?.status === "APPROVED";
-  const isOrgAdmin = isApproved && membership?.role === "ORG_ADMIN";
+  const isApproved = String(membership?.status || "").toUpperCase() === "APPROVED";
+  const isOrgAdmin = isApproved && String(membership?.role || "").toUpperCase() === "ORG_ADMIN";
   const canManageTeamOrDepts = isOrgAdmin;
 
   const approvedMembers = members.filter((m) => m.status === "APPROVED" && m.doctor);
