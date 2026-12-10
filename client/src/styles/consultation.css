@@ -136,8 +136,10 @@
 
 .cn-safety-card-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 8px;
   margin-bottom: 7px;
   padding-bottom: 5px;
   border-bottom: 1px solid #f1f5f9;
@@ -160,6 +162,7 @@
 }
 
 .cn-safety-source-badge {
+  flex-shrink: 0;
   font-size: 9px;
   font-weight: 700;
   color: #0d9488;
@@ -535,14 +538,14 @@
 }
 
 .cn-mic-btn.idle {
-  background: linear-gradient(135deg, #0284c7, #0369a1);
+  background: linear-gradient(135deg, #14bef0, #0284c7);
   color: #ffffff;
-  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.3);
+  box-shadow: 0 10px 24px rgba(2, 132, 199, 0.24);
 }
 
 .cn-mic-btn.idle:hover {
   transform: translateY(-2px) scale(1.03);
-  box-shadow: 0 14px 28px rgba(2, 132, 199, 0.38);
+  box-shadow: 0 14px 28px rgba(2, 132, 199, 0.32);
 }
 
 .cn-mic-btn.active {

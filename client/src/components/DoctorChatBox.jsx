@@ -1,6 +1,8 @@
+import "../styles/chatbox.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useState, useEffect, useRef } from "react";
 import API from "../api";
-import "../styles/chatbox.css";
+
 import ReactMarkdown from "react-markdown";
 import DOMPurify from "dompurify";
 import { FaTimes, FaClipboardList, FaPills, FaExclamationTriangle } from "react-icons/fa";
@@ -210,7 +212,7 @@ export default function DoctorChatBox({ patient }) {
       {/* FLOATING ICON */}
 
       <div
-        className="chat-icon"
+        className={tw("chat-icon")}
         onClick={() => {
           if (!patient?.id) {
             toast.info("Please select a patient using Analyze first");
@@ -225,18 +227,18 @@ export default function DoctorChatBox({ patient }) {
       {/* CHATBOX */}
 
       {isOpen && (
-        <div className="chatbox">
+        <div className={tw("chatbox")}>
 
           {/* HEADER */}
 
-          <div className="doctor-ai-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div className={tw("doctor-ai-header")} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
               <FaUserDoctor style={{ fontSize: "16px" }} />
               <span>AI Assistant · {patient?.name}</span>
             </div>
             <button
               type="button"
-              className="clear-chat-btn"
+              className={tw("clear-chat-btn")}
               onClick={clearDoctorChatHistory}
               title="Clear clinical chat history for this patient"
               style={{
@@ -253,15 +255,18 @@ export default function DoctorChatBox({ patient }) {
             >
               Clear Chat
             </button>
+            <button type="button" className={tw("chat-close-btn")} onClick={() => setIsOpen(false)} aria-label="Close chat">
+              <FaTimes />
+            </button>
           </div>
 
           {/* MESSAGES */}
 
-          <div className="messages" ref={messagesContainerRef}>
+          <div className={tw("messages min-h-0")} ref={messagesContainerRef}>
             {chat.map((c, i) => (
               <div
                 key={i}
-                className={`msg ${c.type}`}
+                className={`min-w-0 max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${c.type === "user" ? "self-end rounded-br-[2px] bg-sky-600 text-white" : "self-start rounded-bl-[2px] border border-slate-200 bg-white text-slate-900"}`}
               >
                 <ReactMarkdown
                   skipHtml={true}
@@ -269,6 +274,9 @@ export default function DoctorChatBox({ patient }) {
                   unwrapDisallowed={true}
                   urlTransform={(url) => (/^(https?:|mailto:|tel:|\/|#)/i.test(String(url || "").trim()) ? url : "")}
                   components={{
+                    p: ({ children }) => <p className="m-0 mb-2 last:mb-0 break-words">{children}</p>,
+                    ul: ({ children }) => <ul className="my-1 list-disc pl-5">{children}</ul>,
+                    ol: ({ children }) => <ol className="my-1 list-decimal pl-5">{children}</ol>,
                     a: ({ href, children }) => (
                       <a href={href} target="_blank" rel="noopener noreferrer">
                         {children}
@@ -282,7 +290,7 @@ export default function DoctorChatBox({ patient }) {
             ))}
 
             {loading && (
-              <div className="msg bot">
+              <div className="min-w-0 max-w-[85%] break-words rounded-2xl rounded-bl-[2px] border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-900 shadow-sm">
                 Thinking and reviewing clinical data...
               </div>
             )}
@@ -358,8 +366,9 @@ export default function DoctorChatBox({ patient }) {
 
           {/* INPUT AREA */}
 
-          <div className="input-area">
+          <div className={tw("input-area")}>
             <input
+              className="min-w-0 flex-1"
               value={message}
               onChange={(e) =>
                 setMessage(e.target.value)
@@ -370,7 +379,11 @@ export default function DoctorChatBox({ patient }) {
               }
             />
 
-            <button onClick={() => sendMessage()} disabled={loading}>
+            <button
+              className="!h-10 !w-auto !min-w-[64px] shrink-0 rounded-lg !bg-sky-700 px-4 text-sm font-bold text-white transition hover:!bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => sendMessage()}
+              disabled={loading}
+            >
               Send
             </button>
           </div>

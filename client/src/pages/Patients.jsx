@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
-import API from "../api";
 import "../styles/patient.css";
 import "../styles/chatbox.css";
+import { tw } from "../utils/cssUtilities.js";
+import { useEffect, useState } from "react";
+import API from "../api";
+
+
 import ChatBox from "../components/ChatBox.jsx";
 import { useNavigate } from "react-router-dom";
 import { FaUserInjured, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaChevronLeft, FaChevronRight } from "react-icons/fa";
@@ -237,12 +240,12 @@ export default function Patients() {
   };
 
   return (
-    <div className="patients-page">
+    <div className={tw("patients-page")}>
       {/* Header */}
-      <div className="header">
-        <div className="header-title-group">
+      <div className={tw("header")}>
+        <div className={tw("header-title-group")}>
           <button
-            className="back-btn"
+            className={tw("back-btn")}
             onClick={() => navigate(-1)}
             title="Go back"
           >
@@ -250,17 +253,17 @@ export default function Patients() {
             <span>Back</span>
           </button>
           <h2>
-            <FaUserInjured className="header-icon" />
+            <FaUserInjured className={tw("header-icon")} />
             <span>Patient Management</span>
           </h2>
         </div>
-        <span className="header-badge">{patients.length} Records</span>
+        <span className={tw("header-badge")}>{patients.length} Records</span>
       </div>
 
       {/* Form Panel */}
-      <div className="form">
-        <div className="form-group">
-          <label className="form-label">Patient Name</label>
+      <div className={tw("form")}>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Patient Name</label>
           <input
             placeholder="Full Name"
             value={form.name}
@@ -269,11 +272,11 @@ export default function Patients() {
               setErrors({ ...errors, name: "" });
             }}
           />
-          {errors.name && <span className="error">{errors.name}</span>}
+          {errors.name && <span className={tw("error")}>{errors.name}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Age</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Age</label>
           <input
             type="number"
             placeholder="Age"
@@ -283,11 +286,11 @@ export default function Patients() {
               setErrors({ ...errors, age: "" });
             }}
           />
-          {errors.age && <span className="error">{errors.age}</span>}
+          {errors.age && <span className={tw("error")}>{errors.age}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Gender</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Gender</label>
           <CustomSelect
             value={form.gender}
             onChange={(e) => {
@@ -299,11 +302,11 @@ export default function Patients() {
             <option value="Male">Male</option>
             <option value="Female">Female</option>
           </CustomSelect>
-          {errors.gender && <span className="error">{errors.gender}</span>}
+          {errors.gender && <span className={tw("error")}>{errors.gender}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Contact Phone</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Contact Phone</label>
           <PhoneInput
             value={form.contact}
             onChange={(val) => {
@@ -311,11 +314,11 @@ export default function Patients() {
               setErrors({ ...errors, contact: "" });
             }}
           />
-          {errors.contact && <span className="error">{errors.contact}</span>}
+          {errors.contact && <span className={tw("error")}>{errors.contact}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Blood Group</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Blood Group</label>
           <CustomSelect
             value={form.bloodGroup}
             onChange={(e) => {
@@ -333,11 +336,11 @@ export default function Patients() {
             <option value="AB+">AB+</option>
             <option value="AB-">AB-</option>
           </CustomSelect>
-          {errors.bloodGroup && <span className="error">{errors.bloodGroup}</span>}
+          {errors.bloodGroup && <span className={tw("error")}>{errors.bloodGroup}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Clinical Status</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Clinical Status</label>
           <CustomSelect
             value={form.status}
             onChange={(e) => {
@@ -350,11 +353,11 @@ export default function Patients() {
             <option value="CRITICAL">Critical</option>
             <option value="DISCHARGED">Discharged</option>
           </CustomSelect>
-          {errors.status && <span className="error">{errors.status}</span>}
+          {errors.status && <span className={tw("error")}>{errors.status}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Email Address</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Email Address</label>
           <input
             placeholder="patient@mail.com"
             value={form.email}
@@ -362,8 +365,8 @@ export default function Patients() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Medical Notes</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Medical Notes</label>
           <input
             placeholder="e.g. Allergy, hypertension history"
             value={form.medicalNotes}
@@ -371,8 +374,8 @@ export default function Patients() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Password {editingId && "(Leave blank to keep)"}</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Password {editingId && "(Leave blank to keep)"}</label>
           <input
             type="password"
             placeholder="Password"
@@ -381,20 +384,20 @@ export default function Patients() {
           />
         </div>
 
-        <div className="form-actions-row">
+        <div className={tw("form-actions-row")}>
           {editingId ? (
             <>
-              <button className="update-btn" onClick={handleUpdate}>
+              <button className={tw("update-btn")} onClick={handleUpdate}>
                 <FaCheck />
                 <span>Save Changes</span>
               </button>
-              <button className="cancel-btn" onClick={resetForm}>
+              <button className={tw("cancel-btn")} onClick={resetForm}>
                 <FaTimes />
                 <span>Cancel</span>
               </button>
             </>
           ) : (
-            <button className="add-btn" onClick={handleCreate}>
+            <button className={tw("add-btn")} onClick={handleCreate}>
               <FaPlus />
               <span>Register Patient</span>
             </button>
@@ -403,9 +406,9 @@ export default function Patients() {
       </div>
 
       {/* Table */}
-      <div className="table-wrapper">
+      <div className={tw("table-wrapper")}>
         {patients.length === 0 ? (
-          <div className="empty">
+          <div className={tw("empty")}>
             <BsInbox size={28} style={{ marginBottom: "8px", opacity: 0.5 }} />
             <p>No patient records registered</p>
           </div>
@@ -429,40 +432,40 @@ export default function Patients() {
                 {currentPatients.map((p) => (
                   <tr key={p.id}>
                     <td>
-                      <div className="table-cell-bold">{p.name}</div>
+                      <div className={tw("table-cell-bold")}>{p.name}</div>
                     </td>
                     <td>
                       <span>{p.age} yrs • {p.gender}</span>
                     </td>
                     <td>
-                      <span className="table-cell-muted">{p.contact}</span>
+                      <span className={tw("table-cell-muted")}>{p.contact}</span>
                     </td>
                     <td>
-                      <span className="blood-group-badge">{p.bloodGroup || "N/A"}</span>
+                      <span className={tw("blood-group-badge")}>{p.bloodGroup || "N/A"}</span>
                     </td>
                     <td>
-                      <span className={`status status-${p.status?.toLowerCase()}`}>
-                        <span className="status-dot"></span>
+                      <span className={tw(`status status-${p.status?.toLowerCase()}`)}>
+                        <span className={tw("status-dot")}></span>
                         {p.status || "N/A"}
                       </span>
                     </td>
                     <td>
-                      <span className="table-cell-muted">{p.user?.email || "—"}</span>
+                      <span className={tw("table-cell-muted")}>{p.user?.email || "—"}</span>
                     </td>
                     <td>
-                      <span className="notes-snippet">{p.medicalNotes || "—"}</span>
+                      <span className={tw("notes-snippet")}>{p.medicalNotes || "—"}</span>
                     </td>
                     <td>
-                      <div className="action-menu">
-                        <button className="dots-btn" title="Actions">
+                      <div className={tw("action-menu")}>
+                        <button className={tw("dots-btn")} title="Actions">
                           <BsThreeDotsVertical />
                         </button>
 
-                        <div className="dropdown">
+                        <div className={tw("dropdown")}>
                           <button onClick={() => handleEdit(p)}>
                             <FaEdit /> Edit
                           </button>
-                          <button className="delete-opt" onClick={() => handleDelete(p.id)}>
+                          <button className={tw("delete-opt")} onClick={() => handleDelete(p.id)}>
                             <FaTrash /> Delete
                           </button>
                         </div>
@@ -474,7 +477,7 @@ export default function Patients() {
             </table>
 
             {/* Pagination UI */}
-            <div className="pagination">
+            <div className={tw("pagination")}>
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(currentPage - 1)}
@@ -483,7 +486,7 @@ export default function Patients() {
                 <span>Prev</span>
               </button>
 
-              <span className="pagination-page-indicator">
+              <span className={tw("pagination-page-indicator")}>
                 Page {currentPage} of {totalPages || 1}
               </span>
 

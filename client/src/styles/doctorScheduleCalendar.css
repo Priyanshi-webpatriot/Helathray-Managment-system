@@ -82,8 +82,9 @@
 /* ── Main Layout: Calendar Grid + Agenda Split ── */
 .doc-cal-main-layout {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 24px;
+  min-width: 0;
 }
 
 @media (max-width: 960px) {
@@ -94,6 +95,7 @@
 
 /* ── Left Column: Monthly Calendar ── */
 .doc-cal-left-panel {
+  min-width: 0;
   background: #f8fafc;
   border: 1px solid #e2e8f0;
   border-radius: 20px;
@@ -166,7 +168,7 @@
 /* Weekday header row */
 .doc-cal-weekdays-row {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-bottom: 8px;
   text-align: center;
@@ -183,11 +185,13 @@
 /* Day Cells Grid */
 .doc-cal-days-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
+  min-width: 0;
 }
 
 .doc-cal-day-cell {
+  min-width: 0;
   min-height: 70px;
   background: #ffffff;
   border: 1px solid #e2e8f0;
@@ -259,6 +263,7 @@
 .doc-cal-badge-wrap {
   display: flex;
   margin-top: 4px;
+  min-width: 0;
 }
 
 .doc-cal-appt-chip {
@@ -270,6 +275,9 @@
   border-radius: 6px;
   white-space: nowrap;
   display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── Right Column: Selected Day Patient Agenda ── */
@@ -500,7 +508,75 @@
 
   .doc-cal-day-cell {
     min-height: 52px;
-    padding: 6px;
+    padding: 5px 4px;
+    border-radius: 9px;
+  }
+
+  .doc-cal-left-panel,
+  .doc-cal-right-panel {
+    min-width: 0;
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .doc-cal-weekdays-row,
+  .doc-cal-days-grid {
+    gap: 4px;
+  }
+
+  .doc-cal-weekday-label {
+    min-width: 0;
+    font-size: 9px;
+  }
+
+  .doc-cal-day-num {
+    font-size: 11px;
+  }
+
+  .doc-cal-appt-chip {
+    font-size: 8px;
+    padding: 2px 3px;
+    border-radius: 5px;
+  }
+
+  .doc-cal-nav-header {
+    align-items: center;
+  }
+
+  .doc-cal-month-title {
+    min-width: 0;
+    font-size: 16px;
+    gap: 7px;
+  }
+
+  .doc-cal-nav-controls {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .doctor-calendar-container {
+    padding: 12px;
+  }
+
+  .doc-cal-left-panel,
+  .doc-cal-right-panel {
+    padding: 9px;
+  }
+
+  .doc-cal-weekdays-row,
+  .doc-cal-days-grid {
+    gap: 3px;
+  }
+
+  .doc-cal-day-cell {
+    min-height: 46px;
+    padding: 4px 3px;
+  }
+
+  .doc-cal-appt-chip {
+    font-size: 7px;
+    padding: 2px;
   }
 }
 

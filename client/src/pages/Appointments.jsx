@@ -1,6 +1,8 @@
+import "../styles/appointment.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState, useMemo, useRef } from "react";
 import API from "../api";
-import "../styles/appointment.css";
+
 import { useNavigate } from "react-router-dom";
 import {
   BsCalendar2Check, BsCalendarCheck, BsClock, BsInbox,
@@ -362,42 +364,42 @@ export default function Appointments() {
     : generateDoctorSlots();
 
   return (
-    <div className="appt-page">
+    <div className={tw("appt-page")}>
 
       {/* ── PAGE HEADER ── */}
-      <div className="appt-page-header">
-        <div className="appt-header-left">
-          <div className="appt-title-block">
-            <span className="appt-eyebrow">Doctor Portal</span>
-            <h1 className="appt-page-title">Appointment Management</h1>
+      <div className={tw("appt-page-header")}>
+        <div className={tw("appt-header-left")}>
+          <div className={tw("appt-title-block")}>
+            <span className={tw("appt-eyebrow")}>Doctor Portal</span>
+            <h1 className={tw("appt-page-title")}>Appointment Management</h1>
           </div>
         </div>
-        <span className="appt-page-badge">
+        <span className={tw("appt-page-badge")}>
           Page {page} of {totalPages || 1}
         </span>
       </div>
 
       {/* ── BOOKING FORM CARD ── */}
-      <div className="appt-form-card">
-        <div className="appt-form-card-header">
-          <div className="appt-form-icon">
+      <div className={tw("appt-form-card")}>
+        <div className={tw("appt-form-card-header")}>
+          <div className={tw("appt-form-icon")}>
             <BsCalendar2Check />
           </div>
           <div>
-            <h2 className="appt-form-card-title">Book New Appointment</h2>
-            <p className="appt-form-card-sub">Fill in the details below to schedule a consultation</p>
+            <h2 className={tw("appt-form-card-title")}>Book New Appointment</h2>
+            <p className={tw("appt-form-card-sub")}>Fill in the details below to schedule a consultation</p>
           </div>
         </div>
 
-        <div className="appt-form-grid">
+        <div className={tw("appt-form-grid")}>
           {/* Patient select (non-patient roles only) */}
           {user?.role !== "patient" && (
-            <div className="appt-form-group">
-              <label className="appt-form-label">
+            <div className={tw("appt-form-group")}>
+              <label className={tw("appt-form-label")}>
                 <FaUserInjured /> Select Patient
               </label>
               <CustomSelect
-                className="appt-form-select"
+                className={tw("appt-form-select")}
                 value={form.patientId}
                 onChange={(e) => {
                   setForm({ ...form, patientId: e.target.value });
@@ -410,22 +412,22 @@ export default function Appointments() {
                 ))}
               </CustomSelect>
               {errors.patientId && (
-                <span className="appt-field-error"><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.patientId}</span>
+                <span className={tw("appt-field-error")}><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.patientId}</span>
               )}
             </div>
           )}
 
           {/* Attending Doctor (Single Clean Unified Selection with Doctor & Specialty Search) */}
-          <div className="appt-form-group appt-unified-doc-group" ref={docDropdownRef}>
-            <label className="appt-form-label">
+          <div className={tw("appt-form-group appt-unified-doc-group")} ref={docDropdownRef}>
+            <label className={tw("appt-form-label")}>
               <FaUserMd /> Attending Doctor
             </label>
 
-            <div className="appt-unified-doc-wrapper">
+            <div className={tw("appt-unified-doc-wrapper")}>
               {/* If a doctor is selected and dropdown is closed, show clean selection with quick-clear */}
               {selectedDoctorObj && (!docDropdownOpen || user?.role === "doctor") ? (
                 <div
-                  className="appt-selected-doc-box"
+                  className={tw("appt-selected-doc-box")}
                   onClick={() => {
                     if (user?.role === "doctor") return;
                     setDocDropdownOpen(true);
@@ -434,18 +436,18 @@ export default function Appointments() {
                   style={user?.role === "doctor" ? { cursor: "default" } : undefined}
                   title={user?.role === "doctor" ? "Logged-in attending doctor" : "Click to change attending doctor"}
                 >
-                  <div className="appt-selected-doc-info">
-                    <span className="appt-selected-doc-name">{selectedDoctorObj.name}</span>
-                    {isDoctorMe(selectedDoctorObj) && <span className="appt-doc-you-tag">You</span>}
-                    <span className="appt-selected-doc-spec">{selectedDoctorObj.specialty}</span>
+                  <div className={tw("appt-selected-doc-info")}>
+                    <span className={tw("appt-selected-doc-name")}>{selectedDoctorObj.name}</span>
+                    {isDoctorMe(selectedDoctorObj) && <span className={tw("appt-doc-you-tag")}>You</span>}
+                    <span className={tw("appt-selected-doc-spec")}>{selectedDoctorObj.specialty}</span>
                     {selectedDoctorObj.clinicName && (
-                      <span className="appt-selected-doc-clinic">({selectedDoctorObj.clinicName})</span>
+                      <span className={tw("appt-selected-doc-clinic")}>({selectedDoctorObj.clinicName})</span>
                     )}
                   </div>
                   {user?.role !== "doctor" && (
                     <button
                       type="button"
-                      className="appt-selected-doc-remove"
+                      className={tw("appt-selected-doc-remove")}
                       onClick={(e) => {
                         e.stopPropagation();
                         setForm((prev) => ({ ...prev, doctorId: "" }));
@@ -460,11 +462,11 @@ export default function Appointments() {
                 </div>
               ) : (
                 /* Single unified search & selection input */
-                <div className="appt-doc-search-single">
-                  <FaSearch className="appt-doc-search-single-icon" />
+                <div className={tw("appt-doc-search-single")}>
+                  <FaSearch className={tw("appt-doc-search-single-icon")} />
                   <input
                     type="text"
-                    className="appt-form-input appt-doc-search-single-input"
+                    className={tw("appt-form-input appt-doc-search-single-input")}
                     placeholder="Search doctor or specialty (e.g. Cardiology, Dr. John)..."
                     value={docSearchTerm}
                     onFocus={() => setDocDropdownOpen(true)}
@@ -476,7 +478,7 @@ export default function Appointments() {
                   {docSearchTerm && (
                     <button
                       type="button"
-                      className="appt-doc-search-single-clear"
+                      className={tw("appt-doc-search-single-clear")}
                       onClick={() => setDocSearchTerm("")}
                       title="Clear search"
                     >
@@ -488,19 +490,19 @@ export default function Appointments() {
 
               {/* Unified Floating Dropdown Menu Grouped by Specialty */}
               {docDropdownOpen && (
-                <div className="appt-unified-doc-dropdown">
+                <div className={tw("appt-unified-doc-dropdown")}>
                   {filteredDoctors.length === 0 ? (
-                    <div className="appt-doc-empty-state">
+                    <div className={tw("appt-doc-empty-state")}>
                       No doctors or specialties found matching "{docSearchTerm}"
                     </div>
                   ) : (
-                    <div className="appt-doc-list-scroll">
+                    <div className={tw("appt-doc-list-scroll")}>
                       {Object.entries(doctorsBySpecialty).map(([specialty, docList]) => (
-                        <div key={specialty} className="appt-doc-spec-section">
-                          <div className="appt-doc-spec-badge-header">
-                            <FaStethoscope className="appt-spec-header-icon" />
+                        <div key={specialty} className={tw("appt-doc-spec-section")}>
+                          <div className={tw("appt-doc-spec-badge-header")}>
+                            <FaStethoscope className={tw("appt-spec-header-icon")} />
                             <span>{specialty}</span>
-                            <span className="appt-spec-header-count">{docList.length}</span>
+                            <span className={tw("appt-spec-header-count")}>{docList.length}</span>
                           </div>
                           {docList.map((d) => {
                             const isSelected = String(form.doctorId) === String(d.id);
@@ -508,7 +510,7 @@ export default function Appointments() {
                             return (
                               <div
                                 key={d.id}
-                                className={`appt-doc-dropdown-item ${isSelected ? "selected" : ""}`}
+                                className={tw(`appt-doc-dropdown-item ${isSelected ? "selected" : ""}`)}
                                 onClick={() => {
                                   setForm((prev) => ({ ...prev, doctorId: d.id }));
                                   setErrors((prev) => ({ ...prev, doctorId: "" }));
@@ -516,23 +518,23 @@ export default function Appointments() {
                                   setDocSearchTerm("");
                                 }}
                               >
-                                <div className="appt-doc-dropdown-avatar">
+                                <div className={tw("appt-doc-dropdown-avatar")}>
                                   {d.name?.[0]?.toUpperCase() || "D"}
                                 </div>
-                                <div className="appt-doc-dropdown-meta">
-                                  <div className="appt-doc-dropdown-title-row">
-                                    <span className="appt-doc-dropdown-name">{d.name}</span>
-                                    {isCurrentUser && <span className="appt-doc-you-tag">You</span>}
-                                    <span className="appt-doc-dropdown-pill">{d.specialty}</span>
+                                <div className={tw("appt-doc-dropdown-meta")}>
+                                  <div className={tw("appt-doc-dropdown-title-row")}>
+                                    <span className={tw("appt-doc-dropdown-name")}>{d.name}</span>
+                                    {isCurrentUser && <span className={tw("appt-doc-you-tag")}>You</span>}
+                                    <span className={tw("appt-doc-dropdown-pill")}>{d.specialty}</span>
                                   </div>
                                   {d.clinicName && (
-                                    <div className="appt-doc-dropdown-clinic">
+                                    <div className={tw("appt-doc-dropdown-clinic")}>
                                       {d.clinicName}{d.city ? `, ${d.city}` : ""}
                                     </div>
                                   )}
                                 </div>
                                 {isSelected && (
-                                  <FaCheck className="appt-doc-dropdown-check" />
+                                  <FaCheck className={tw("appt-doc-dropdown-check")} />
                                 )}
                               </div>
                             );
@@ -546,7 +548,7 @@ export default function Appointments() {
             </div>
 
             {errors.doctorId && (
-              <span className="appt-field-error">
+              <span className={tw("appt-field-error")}>
                 <FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />
                 {errors.doctorId}
               </span>
@@ -554,13 +556,13 @@ export default function Appointments() {
           </div>
 
           {/* Date */}
-          <div className="appt-form-group">
-            <label className="appt-form-label">
+          <div className={tw("appt-form-group")}>
+            <label className={tw("appt-form-label")}>
               <BsCalendarCheck /> Consultation Date
             </label>
             <input
               type="date"
-              className="appt-form-input"
+              className={tw("appt-form-input")}
               min={getTodayDateStr()}
               value={form.date}
               onChange={(e) => {
@@ -569,19 +571,19 @@ export default function Appointments() {
               }}
             />
             {errors.date && (
-              <span className="appt-field-error"><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.date}</span>
+              <span className={tw("appt-field-error")}><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.date}</span>
             )}
           </div>
 
           {/* Time (Only displayed once Consultation Date is selected) */}
           {form.date && (
-          <div className="appt-form-group">
-            <label className="appt-form-label">
+          <div className={tw("appt-form-group")}>
+            <label className={tw("appt-form-label")}>
               <BsClock /> Time Slot
             </label>
             {form.doctorId ? (
               <CustomSelect
-                className="appt-form-input"
+                className={tw("appt-form-input")}
                 value={form.time}
                 onChange={(e) => {
                   setForm({ ...form, time: e.target.value });
@@ -622,7 +624,7 @@ export default function Appointments() {
             ) : (
               <input
                 type="time"
-                className="appt-form-input"
+                className={tw("appt-form-input")}
                 value={form.time}
                 onChange={(e) => {
                   setForm({ ...form, time: e.target.value });
@@ -632,14 +634,14 @@ export default function Appointments() {
               />
             )}
             {errors.time && (
-              <span className="appt-field-error"><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.time}</span>
+              <span className={tw("appt-field-error")}><FaExclamationCircle style={{ marginRight: 4, fontSize: 11 }} />{errors.time}</span>
             )}
           </div>
           )}
         </div>
 
-        <div className="appt-form-footer">
-          <button className="appt-book-btn" onClick={handleCreate}>
+        <div className={tw("appt-form-footer")}>
+          <button className={tw("appt-book-btn")} onClick={handleCreate}>
             <BsCalendarCheck />
             <span>Book Appointment</span>
           </button>
@@ -647,9 +649,9 @@ export default function Appointments() {
       </div>
 
       {/* ── APPOINTMENTS LIST ── */}
-      <div className="appt-list-card">
-        <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
-          <h3 className="appt-list-title">
+      <div className={tw("appt-list-card")}>
+        <div className={tw("appt-list-header")} style={{ flexWrap: "wrap", gap: "12px" }}>
+          <h3 className={tw("appt-list-title")}>
             <BsCalendar2Check />
             Appointments
           </h3>
@@ -694,23 +696,23 @@ export default function Appointments() {
               <option value="AFTERNOON">Afternoon (12–5 PM)</option>
               <option value="EVENING">Evening (5 PM+)</option>
             </CustomSelect>
-            <span className="appt-list-count">{filteredAppointments.length} total</span>
+            <span className={tw("appt-list-count")}>{filteredAppointments.length} total</span>
           </div>
         </div>
 
         {filteredAppointments.length === 0 ? (
-          <div className="appt-empty">
-            <BsInbox className="appt-empty-icon" />
-            <h4 className="appt-empty-title">No appointments found</h4>
-            <p className="appt-empty-desc">
+          <div className={tw("appt-empty")}>
+            <BsInbox className={tw("appt-empty-icon")} />
+            <h4 className={tw("appt-empty-title")}>No appointments found</h4>
+            <p className={tw("appt-empty-desc")}>
               {appointments.length === 0
                 ? "Use the form above to schedule a new consultation."
                 : "No appointments match your selected date/time filters."}
             </p>
           </div>
         ) : (
-          <div className="appt-table-wrap">
-            <table className="appt-table">
+          <div className={tw("appt-table-wrap")}>
+            <table className={tw("appt-table")}>
               <thead>
                 <tr>
                   {user?.role !== "patient" && <th>Patient</th>}
@@ -727,44 +729,44 @@ export default function Appointments() {
                   <tr key={a.id}>
                     {user?.role !== "patient" && (
                       <td>
-                        <div className="appt-patient-row">
-                          <div className="appt-patient-avatar">
+                        <div className={tw("appt-patient-row")}>
+                          <div className={tw("appt-patient-avatar")}>
                             {a.patient?.name?.[0]?.toUpperCase() || "P"}
                           </div>
                           <div>
-                            <div className="appt-cell-primary">{a.patient?.name || "N/A"}</div>
+                            <div className={tw("appt-cell-primary")}>{a.patient?.name || "N/A"}</div>
                           </div>
                         </div>
                       </td>
                     )}
                     {user?.role !== "patient" && (
                       <td>
-                        <span className="appt-cell-muted" title={a.patient?.user?.email || ""}>
+                        <span className={tw("appt-cell-muted")} title={a.patient?.user?.email || ""}>
                           {a.patient?.user?.email || "—"}
                         </span>
                       </td>
                     )}
                     <td>
-                      <div className="appt-doctor-row">
-                        <div className="appt-doctor-avatar">
+                      <div className={tw("appt-doctor-row")}>
+                        <div className={tw("appt-doctor-avatar")}>
                           {a.doctor?.name?.[0]?.toUpperCase() || "D"}
                         </div>
                         <div>
-                          <div className="appt-cell-primary">{a.doctor?.name}</div>
+                          <div className={tw("appt-cell-primary")}>{a.doctor?.name}</div>
                           <div>
-                            <span className="appt-spec-chip">{a.doctor?.specialty}</span>
+                            <span className={tw("appt-spec-chip")}>{a.doctor?.specialty}</span>
                           </div>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <div className="appt-date-cell">
+                      <div className={tw("appt-date-cell")}>
                         <BsCalendarCheck />
                         {formatDateToDDMMYYYY(a.date)}
                       </div>
                     </td>
                     <td>
-                      <div className="appt-date-cell">
+                      <div className={tw("appt-date-cell")}>
                         <BsClock />
                         {formatTimeTo12Hour(a.time) || "—"}
                       </div>
@@ -789,8 +791,8 @@ export default function Appointments() {
                             ? "Rescheduled"
                             : "Scheduled";
                         return (
-                          <span className={statusClass}>
-                            <span className="appt-status-dot" />
+                          <span className={tw(statusClass)}>
+                            <span className={tw("appt-status-dot")} />
                             {label}
                           </span>
                         );
@@ -798,10 +800,10 @@ export default function Appointments() {
                     </td>
                     {canManageAppointments && (
                       <td>
-                        <div className="appt-actions-cell">
+                        <div className={tw("appt-actions-cell")}>
                           <button
                             type="button"
-                            className="appt-action-btn reschedule"
+                            className={tw("appt-action-btn reschedule")}
                             disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes((a.status || "").toUpperCase())}
                             onClick={() => openRescheduleModal(a)}
                           >
@@ -809,7 +811,7 @@ export default function Appointments() {
                           </button>
                           <button
                             type="button"
-                            className="appt-action-btn cancel"
+                            className={tw("appt-action-btn cancel")}
                             disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes((a.status || "").toUpperCase())}
                             onClick={() => handleCancelAppointment(a)}
                           >
@@ -826,21 +828,21 @@ export default function Appointments() {
         )}
 
         {/* Pagination */}
-        <div className="appt-pagination">
+        <div className={tw("appt-pagination")}>
           <button
-            className="appt-page-btn"
+            className={tw("appt-page-btn")}
             disabled={page === 1}
             onClick={() => setPage(page - 1)}
           >
             <FaChevronLeft /> Prev
           </button>
 
-          <span className="appt-page-info">
+          <span className={tw("appt-page-info")}>
             Page {page} of {totalPages || 1}
           </span>
 
           <button
-            className="appt-page-btn"
+            className={tw("appt-page-btn")}
             disabled={page === totalPages || totalPages === 0}
             onClick={() => setPage(page + 1)}
           >
@@ -851,9 +853,9 @@ export default function Appointments() {
 
       {/* ── RESCHEDULE MODAL ── */}
       {rescheduleAppt && (
-        <div className="patient-modal-overlay" onClick={() => !actionLoading && setRescheduleAppt(null)}>
-          <div className="patient-modal-card" style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+        <div className={tw("patient-modal-overlay")} onClick={() => !actionLoading && setRescheduleAppt(null)}>
+          <div className={tw("patient-modal-card")} style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>Reschedule Appointment</h3>
                 <p>
@@ -862,7 +864,7 @@ export default function Appointments() {
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
                 aria-label="Close modal"
@@ -871,8 +873,8 @@ export default function Appointments() {
               </button>
             </div>
 
-            <div className="patient-modal-body">
-              <div className="modal-form-field">
+            <div className={tw("patient-modal-body")}>
+              <div className={tw("modal-form-field")}>
                 <label>New Date</label>
                 <input
                   type="date"
@@ -886,14 +888,14 @@ export default function Appointments() {
               </div>
 
               {rescheduleDate && (
-              <div className="modal-form-field" style={{ marginTop: 16 }}>
+              <div className={tw("modal-form-field")} style={{ marginTop: 16 }}>
                 <label>New Time Slot</label>
                 {loadingRescheduleSlots ? (
-                  <p className="appt-cell-muted">Loading available slots...</p>
+                  <p className={tw("appt-cell-muted")}>Loading available slots...</p>
                 ) : rescheduleSlots.length === 0 ? (
-                  <p className="appt-cell-muted">No OPD shift scheduled on this day.</p>
+                  <p className={tw("appt-cell-muted")}>No OPD shift scheduled on this day.</p>
                 ) : (
-                  <div className="appt-modal-slots">
+                  <div className={tw("appt-modal-slots")}>
                     {rescheduleSlots.map((slot) => {
                       const isBooked =
                         rescheduleBookedSlots.includes(slot.value) ||
@@ -905,7 +907,7 @@ export default function Appointments() {
                           key={slot.value}
                           type="button"
                           disabled={disabled}
-                          className={`appt-slot-chip ${rescheduleTime === slot.value ? "selected" : ""}`}
+                          className={tw(`appt-slot-chip ${rescheduleTime === slot.value ? "selected" : ""}`)}
                           onClick={() => setRescheduleTime(slot.value)}
                         >
                           {slot.label}
@@ -918,10 +920,10 @@ export default function Appointments() {
               )}
             </div>
 
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
               >
@@ -929,7 +931,7 @@ export default function Appointments() {
               </button>
               <button
                 type="button"
-                className="modal-save-btn"
+                className={tw("modal-save-btn")}
                 disabled={actionLoading || !rescheduleDate || !rescheduleTime}
                 onClick={handleRescheduleSubmit}
               >

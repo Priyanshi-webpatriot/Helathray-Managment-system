@@ -1,6 +1,8 @@
+import "../styles/auth.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
-import "../styles/auth.css";
+
 import { BsHospital, BsShieldLock } from "react-icons/bs";
 import { FaUserPlus, FaUserMd, FaUserInjured, FaBuilding, FaUserCheck, FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -157,65 +159,65 @@ export default function Register() {
   };
 
   return (
-    <div className="auth-page">
+    <div className={tw("auth-page font-sans")}>
 
       {/* ── LEFT BRAND PANEL ── */}
-      <div className="auth-brand-panel">
-        <div className="auth-logo-row">
-          <div className="auth-logo-box">
+      <div className={tw("auth-brand-panel")}>
+        <div className={tw("auth-logo-row")}>
+          <div className={tw("auth-logo-box")}>
             <BsHospital />
           </div>
           <div>
-            <p className="auth-logo-name">CareScribe</p>
-            <span className="auth-logo-sub">Clinical AI Portal</span>
+            <p className={tw("auth-logo-name")}>CareScribe</p>
+            <span className={tw("auth-logo-sub")}>Clinical AI Portal</span>
           </div>
         </div>
 
-        <h2 className="auth-panel-headline">
+        <h2 className={tw("auth-panel-headline")}>
           Your Health,<br />
           <span>Our Priority</span>
         </h2>
-        <p className="auth-panel-desc">
+        <p className={tw("auth-panel-desc")}>
           Join CareScribe — a modern healthcare management platform for patients seeking quality care and medical professionals delivering it.
         </p>
 
-        <div className="auth-panel-features">
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+        <div className={tw("auth-panel-features")}>
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             Book appointments with specialist doctors
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             Access your consultation notes anytime
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             AI-powered clinical SOAP note generation
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             Secure, HIPAA-compliant health records
           </div>
         </div>
       </div>
 
       {/* ── RIGHT FORM PANEL ── */}
-      <div className="auth-form-panel">
-        <div className="auth-form-box">
+      <div className={tw("auth-form-panel")}>
+        <div className={tw("auth-form-box")}>
 
-          <div className="auth-form-header">
-            <p className="auth-form-eyebrow">Get Started</p>
-            <h1 className="auth-form-title">Create your account</h1>
-            <p className="auth-form-subtitle">
+          <div className={tw("auth-form-header")}>
+            <p className={tw("auth-form-eyebrow")}>Get Started</p>
+            <h1 className={tw("auth-form-title")}>Create your account</h1>
+            <p className={tw("auth-form-subtitle")}>
               Register as a patient or medical professional to get started.
             </p>
           </div>
 
           {/* Role Selector */}
-          <div className="auth-role-selector">
+          <div className={tw("auth-role-selector")}>
             <button
               type="button"
-              className={`auth-role-btn ${form.role === "patient" ? "active" : ""}`}
+              className={tw(`auth-role-btn ${form.role === "patient" ? "active" : ""}`)}
               onClick={() => setForm({ ...form, role: "patient" })}
             >
               <FaUserInjured />
@@ -223,7 +225,7 @@ export default function Register() {
             </button>
             <button
               type="button"
-              className={`auth-role-btn doctor ${form.role === "doctor" ? "active" : ""}`}
+              className={tw(`auth-role-btn doctor ${form.role === "doctor" ? "active" : ""}`)}
               onClick={() => setForm({ ...form, role: "doctor" })}
             >
               <FaUserMd />
@@ -232,22 +234,22 @@ export default function Register() {
           </div>
 
           {/* Common Fields */}
-          <div className="auth-section-divider">
-            <span className="auth-section-label">Account Details</span>
+          <div className={tw("auth-section-divider")}>
+            <span className={tw("auth-section-label")}>Account Details</span>
           </div>
 
-          <div className="auth-fields-stack">
-            <div className="auth-fields-grid-2">
-              <div className="auth-field">
+          <div className={tw("auth-fields-stack")}>
+            <div className={tw("auth-fields-grid-2")}>
+              <div className={tw("auth-field")}>
                 <label>Full Name *</label>
                 <input
-                  className="auth-input"
+                  className={tw("auth-input")}
                   placeholder={form.role === "doctor" ? "Dr. Sarah Jenkins" : "John Doe"}
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
                 />
               </div>
-              <div className="auth-field">
+              <div className={tw("auth-field")}>
                 <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "8px" }}>
                   <span>Email Address *</span>
                   {emailVerified && (
@@ -258,7 +260,7 @@ export default function Register() {
                 </label>
                 <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
                   <input
-                    className="auth-input"
+                    className={tw("auth-input")}
                     type="email"
                     placeholder="name@example.com"
                     value={form.email}
@@ -296,7 +298,7 @@ export default function Register() {
                 {otpSent && !emailVerified && (
                   <div style={{ display: "flex", gap: "8px", marginTop: "8px", alignItems: "center" }}>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       type="text"
                       inputMode="numeric"
                       maxLength={6}
@@ -330,12 +332,12 @@ export default function Register() {
               </div>
             </div>
 
-            <div className="auth-fields-grid-2">
-              <div className="auth-field">
+            <div className={tw("auth-fields-grid-2")}>
+              <div className={tw("auth-field")}>
                 <label>Password *</label>
                 <div style={{ position: "relative" }}>
                   <input
-                    className="auth-input"
+                    className={tw("auth-input")}
                     type={showPassword ? "text" : "password"}
                     placeholder="Create a strong password"
                     value={form.password}
@@ -366,11 +368,11 @@ export default function Register() {
                 </div>
               </div>
 
-              <div className="auth-field">
+              <div className={tw("auth-field")}>
                 <label>Confirm Password *</label>
                 <div style={{ position: "relative" }}>
                   <input
-                    className="auth-input"
+                    className={tw("auth-input")}
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Re-enter your password"
                     value={confirmPassword}
@@ -406,22 +408,22 @@ export default function Register() {
           {/* PATIENT FIELDS */}
           {form.role === "patient" && (
             <>
-              <div className="auth-section-divider">
-                <span className="auth-section-label">Patient Details</span>
+              <div className={tw("auth-section-divider")}>
+                <span className={tw("auth-section-label")}>Patient Details</span>
               </div>
-              <div className="auth-fields-stack">
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
+              <div className={tw("auth-fields-stack")}>
+                <div className={tw("auth-fields-grid-2")}>
+                  <div className={tw("auth-field")}>
                     <label>Age</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. 28"
                       type="number"
                       value={form.age}
                       onChange={e => setForm({ ...form, age: e.target.value })}
                     />
                   </div>
-                  <div className="auth-field">
+                  <div className={tw("auth-field")}>
                     <label>Gender</label>
                     <CustomSelect
                       value={form.gender}
@@ -434,8 +436,8 @@ export default function Register() {
                     </CustomSelect>
                   </div>
                 </div>
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
+                <div className={tw("auth-fields-grid-2")}>
+                  <div className={tw("auth-field")}>
                     <label>Emergency Contact</label>
                     <PhoneInput
                       value={form.contact}
@@ -450,14 +452,14 @@ export default function Register() {
           {/* DOCTOR FIELDS */}
           {form.role === "doctor" && (
             <>
-              <div className="auth-section-divider">
-                <span className="auth-section-label">Organization Setup</span>
+              <div className={tw("auth-section-divider")}>
+                <span className={tw("auth-section-label")}>Organization Setup</span>
               </div>
-              <div className="auth-fields-stack">
-                <div className="auth-role-selector" style={{ marginBottom: "4px" }}>
+              <div className={tw("auth-fields-stack")}>
+                <div className={tw("auth-role-selector")} style={{ marginBottom: "4px" }}>
                   <button
                     type="button"
-                    className={`auth-role-btn ${form.orgAction === "create" ? "active" : ""}`}
+                    className={tw(`auth-role-btn ${form.orgAction === "create" ? "active" : ""}`)}
                     onClick={() => setForm({ ...form, orgAction: "create" })}
                   >
                     <FaBuilding />
@@ -465,7 +467,7 @@ export default function Register() {
                   </button>
                   <button
                     type="button"
-                    className={`auth-role-btn doctor ${form.orgAction === "join" ? "active" : ""}`}
+                    className={tw(`auth-role-btn doctor ${form.orgAction === "join" ? "active" : ""}`)}
                     onClick={() => setForm({ ...form, orgAction: "join" })}
                   >
                     <FaUserCheck />
@@ -474,17 +476,17 @@ export default function Register() {
                 </div>
 
                 {form.orgAction === "create" ? (
-                  <div className="auth-fields-grid-2">
-                    <div className="auth-field">
+                  <div className={tw("auth-fields-grid-2")}>
+                    <div className={tw("auth-field")}>
                       <label>Organization Name *</label>
                       <input
-                        className="auth-input"
+                        className={tw("auth-input")}
                         placeholder="e.g. CareScribe Heart Institute"
                         value={form.organizationName || ""}
                         onChange={e => setForm({ ...form, organizationName: e.target.value })}
                       />
                     </div>
-                    <div className="auth-field">
+                    <div className={tw("auth-field")}>
                       <label>Organization Type *</label>
                       <CustomSelect
                         value={form.organizationType}
@@ -496,7 +498,7 @@ export default function Register() {
                     </div>
                   </div>
                 ) : (
-                  <div className="auth-field">
+                  <div className={tw("auth-field")}>
                     <label>Select Multi-Specialty Clinic *</label>
                     <CustomSelect
                       value={form.organizationId || ""}
@@ -521,24 +523,24 @@ export default function Register() {
                 </p>
               </div>
 
-              <div className="auth-section-divider">
-                <span className="auth-section-label">Professional Details</span>
+              <div className={tw("auth-section-divider")}>
+                <span className={tw("auth-section-label")}>Professional Details</span>
               </div>
-              <div className="auth-fields-stack">
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
+              <div className={tw("auth-fields-stack")}>
+                <div className={tw("auth-fields-grid-2")}>
+                  <div className={tw("auth-field")}>
                     <label>Medical Specialty</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. Cardiology"
                       value={form.specialty || ""}
                       onChange={e => setForm({ ...form, specialty: e.target.value })}
                     />
                   </div>
-                  <div className="auth-field">
+                  <div className={tw("auth-field")}>
                     <label>Experience (Years)</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. 12 or 0.5"
                       type="text"
                       inputMode="decimal"
@@ -553,18 +555,18 @@ export default function Register() {
                     />
                   </div>
                 </div>
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
+                <div className={tw("auth-fields-grid-2")}>
+                  <div className={tw("auth-field")}>
                     <label>Mobile Number</label>
                     <PhoneInput
                       value={form.mobile || ""}
                       onChange={(val) => setForm({ ...form, mobile: val })}
                     />
                   </div>
-                  <div className="auth-field">
+                  <div className={tw("auth-field")}>
                     <label>City</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. Ahmedabad"
                       value={form.city || ""}
                       onChange={e => setForm({ ...form, city: e.target.value })}
@@ -572,20 +574,20 @@ export default function Register() {
                   </div>
                 </div>
 
-                <div className="auth-fields-grid-2">
-                  <div className="auth-field">
+                <div className={tw("auth-fields-grid-2")}>
+                  <div className={tw("auth-field")}>
                     <label>State</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. Gujarat"
                       value={form.state || ""}
                       onChange={e => setForm({ ...form, state: e.target.value })}
                     />
                   </div>
-                  <div className="auth-field">
+                  <div className={tw("auth-field")}>
                     <label>Full Address</label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       placeholder="e.g. Khedi Road, Near Civil Lines"
                       value={form.address || ""}
                       onChange={e => setForm({ ...form, address: e.target.value })}
@@ -598,7 +600,7 @@ export default function Register() {
 
           {/* Submit */}
           <button
-            className="auth-submit-btn"
+            className={tw("auth-submit-btn")}
             onClick={handleRegister}
             disabled={loading}
           >
@@ -606,11 +608,11 @@ export default function Register() {
             <span>{loading ? "Creating Account..." : "Complete Registration"}</span>
           </button>
 
-          <div className="auth-footer-link">
+          <div className={tw("auth-footer-link")}>
             Already have an account? <Link to="/">Sign In</Link>
           </div>
 
-          <div className="auth-security-note">
+          <div className={tw("auth-security-note")}>
             <BsShieldLock />
             <span>HIPAA Compliant · 256-bit Encrypted · Secure Medical Directory</span>
           </div>

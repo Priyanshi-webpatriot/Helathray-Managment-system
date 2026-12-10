@@ -1,8 +1,12 @@
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import "../styles/layout.css";
 import "../styles/patientWebsite.css";
 import "../styles/doctorWebsite.css";
+import { tw } from "../utils/cssUtilities.js";
+import { useState } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+
+
 import { BsHospital, BsCalendar2Check, BsPeople, BsActivity, BsShieldLock, BsFileEarmarkMedical, BsCheckCircleFill, BsClockHistory } from "react-icons/bs";
 import { FaUserMd, FaUserInjured, FaSignOutAlt, FaPhoneAlt, FaMapMarkerAlt, FaLock, FaShieldAlt, FaStethoscope, FaBars, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -40,60 +44,60 @@ export default function Layout() {
   if (!user) {
     const isDocGuest = guestRole === "doctor";
     return (
-      <div className={isDocGuest ? "doctor-website-root" : "patient-website-root"}>
-        <header className={isDocGuest ? "doctor-navbar" : "practo-navbar"}>
-          <div className={isDocGuest ? "doctor-navbar-container" : "practo-navbar-container"}>
+      <div className={tw(isDocGuest ? "doctor-website-root" : "patient-website-root")}>
+        <header className={tw(isDocGuest ? "doctor-navbar" : "practo-navbar")}>
+          <div className={tw(isDocGuest ? "doctor-navbar-container" : "practo-navbar-container")}>
             <div
-              className={isDocGuest ? "doctor-brand" : "practo-brand"}
+              className={tw(isDocGuest ? "doctor-brand" : "practo-brand")}
               onClick={() => navigate("/")}
               title="CareScribe Home"
             >
-              <div className={isDocGuest ? "doctor-brand-icon-box" : "practo-brand-icon-box"}>
+              <div className={tw(isDocGuest ? "doctor-brand-icon-box" : "practo-brand-icon-box")}>
                 <BsHospital />
-                <span className="brand-glow-ring"></span>
+                <span className={tw("brand-glow-ring")}></span>
       </div>
-              <div className={isDocGuest ? "doctor-brand-text" : "practo-brand-text"}>
-                <div className={isDocGuest ? "doctor-brand-title" : "practo-brand-title"}>
-                  <span className="brand-main-practo">CareScribe</span>
-                  <span className={isDocGuest ? "brand-badge-doc" : "brand-badge-super"}>
+              <div className={tw(isDocGuest ? "doctor-brand-text" : "practo-brand-text")}>
+                <div className={tw(isDocGuest ? "doctor-brand-title" : "practo-brand-title")}>
+                  <span className={tw("brand-main-practo")}>CareScribe</span>
+                  <span className={tw(isDocGuest ? "brand-badge-doc" : "brand-badge-super")}>
                     {isDocGuest ? "DOCTOR" : "+ CLINICAL"}
                   </span>
       </div>
-                <span className="brand-sub-practo">
+                <span className={tw("brand-sub-practo")}>
                   {isDocGuest ? "Clinical OPD & Practice Management" : "Modern Healthcare Portal"}
                 </span>
       </div>
       </div>
 
-            <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
-              <nav className={isDocGuest ? "doctor-nav-menu" : "practo-nav-menu"}>
+            <div className={tw("practo-header-center flex-1 justify-center")} style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
+              <nav className={tw(isDocGuest ? "doctor-nav-menu" : "practo-nav-menu")}>
                 {isDocGuest ? (
                   <>
-                    <NavLink to="/preview/doctor/appointments" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
-                      <BsCalendar2Check className="nav-icon" />
+                    <NavLink to="/preview/doctor/appointments" className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}>
+                      <BsCalendar2Check className={tw("nav-icon")} />
                       <span>Appointments</span>
                     </NavLink>
-                    <NavLink to="/preview/doctor/ehr" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
-                      <FaUserInjured className="nav-icon" />
+                    <NavLink to="/preview/doctor/ehr" className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}>
+                      <FaUserInjured className={tw("nav-icon")} />
                       <span>Patient EHR</span>
                     </NavLink>
-                    <NavLink to="/preview/doctor/history" className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}>
-                      <BsClockHistory className="nav-icon" />
+                    <NavLink to="/preview/doctor/history" className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}>
+                      <BsClockHistory className={tw("nav-icon")} />
                       <span>Patient History</span>
                     </NavLink>
                   </>
                 ) : (
                   <>
-                    <NavLink to="/preview/patient/appointments" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <BsCalendar2Check className="nav-icon" />
+                    <NavLink to="/preview/patient/appointments" className={({ isActive }) => tw(isActive ? "practo-nav-link active" : "practo-nav-link")}>
+                      <BsCalendar2Check className={tw("nav-icon")} />
                       <span>Appointments</span>
                     </NavLink>
-                    <NavLink to="/preview/patient/notes" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <BsFileEarmarkMedical className="nav-icon" />
+                    <NavLink to="/preview/patient/notes" className={({ isActive }) => tw(isActive ? "practo-nav-link active" : "practo-nav-link")}>
+                      <BsFileEarmarkMedical className={tw("nav-icon")} />
                       <span>Health Notes</span>
                     </NavLink>
-                    <NavLink to="/preview/patient/profile" className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}>
-                      <FaUserInjured className="nav-icon" />
+                    <NavLink to="/preview/patient/profile" className={({ isActive }) => tw(isActive ? "practo-nav-link active" : "practo-nav-link")}>
+                      <FaUserInjured className={tw("nav-icon")} />
                       <span>Health Profile</span>
                     </NavLink>
                   </>
@@ -101,10 +105,10 @@ export default function Layout() {
               </nav>
             </div>
 
-            <div className="practo-nav-actions portal-header-actions" style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+            <div className={tw("practo-nav-actions portal-header-actions")} style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               {/* Portal Switcher: Choose Patient or Doctor */}
               <div
-                className="portal-switcher"
+                className={tw("portal-switcher")}
                 role="group"
                 aria-label="Choose Portal"
                 style={{
@@ -155,7 +159,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => navigate("/login")}
-                className="doctor-logout-btn portal-auth-btn"
+                className={tw("doctor-logout-btn portal-auth-btn")}
                 style={{
                   borderColor: "#bae6fd",
                   background: "#f0f9ff",
@@ -167,7 +171,7 @@ export default function Layout() {
               <button
                 type="button"
                 onClick={() => navigate("/register", { state: { role: isDocGuest ? "doctor" : "patient" } })}
-                className="doctor-logout-btn portal-auth-btn"
+                className={tw("doctor-logout-btn portal-auth-btn")}
                 style={{
                   borderColor: "#0284c7",
                   background: "#0284c7",
@@ -180,7 +184,7 @@ export default function Layout() {
 
             <button
               type="button"
-              className="mobile-menu-toggle"
+              className={tw("mobile-menu-toggle")}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
@@ -189,20 +193,20 @@ export default function Layout() {
       </div>
 
           {mobileMenuOpen && (
-            <div className="mobile-nav-drawer">
-              <div className="mobile-drawer-section">
-                <span className="mobile-drawer-label">Portal Mode</span>
-                <div className="mobile-portal-toggle" role="group" aria-label="Choose Portal">
+            <div className={tw("mobile-nav-drawer")}>
+              <div className={tw("mobile-drawer-section")}>
+                <span className={tw("mobile-drawer-label")}>Portal Mode</span>
+                <div className={tw("mobile-portal-toggle")} role="group" aria-label="Choose Portal">
                   <button
                     type="button"
-                    className={!isDocGuest ? "active" : ""}
+                    className={tw(!isDocGuest ? "active" : "")}
                     onClick={() => switchGuestPortal("patient")}
                   >
                     <FaUserInjured /> Patient
                   </button>
                   <button
                     type="button"
-                    className={isDocGuest ? "active" : ""}
+                    className={tw(isDocGuest ? "active" : "")}
                     onClick={() => switchGuestPortal("doctor")}
                   >
                     <FaUserMd /> Doctor
@@ -210,45 +214,45 @@ export default function Layout() {
                 </div>
               </div>
 
-              <div className="mobile-drawer-links">
+              <div className={tw("mobile-drawer-links")}>
                 {isDocGuest ? (
                   <>
-                    <NavLink to="/preview/doctor/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/doctor/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <BsCalendar2Check /> <span>Appointments</span>
                     </NavLink>
-                    <NavLink to="/preview/doctor/ehr" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/doctor/ehr" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <FaUserInjured /> <span>Patient EHR</span>
                     </NavLink>
-                    <NavLink to="/preview/doctor/history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/doctor/history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <BsClockHistory /> <span>Patient History</span>
                     </NavLink>
                   </>
                 ) : (
                   <>
-                    <NavLink to="/preview/patient/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/patient/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <BsCalendar2Check /> <span>Appointments</span>
                     </NavLink>
-                    <NavLink to="/preview/patient/notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/patient/notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <BsFileEarmarkMedical /> <span>Health Notes</span>
                     </NavLink>
-                    <NavLink to="/preview/patient/profile" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                    <NavLink to="/preview/patient/profile" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                       <FaUserInjured /> <span>Health Profile</span>
                     </NavLink>
                   </>
                 )}
               </div>
 
-              <div className="mobile-drawer-auth">
+              <div className={tw("mobile-drawer-auth")}>
                 <button
                   type="button"
-                  className="mobile-auth-btn secondary"
+                  className={tw("mobile-auth-btn secondary")}
                   onClick={() => { setMobileMenuOpen(false); navigate("/login"); }}
                 >
                   Login
                 </button>
                 <button
                   type="button"
-                  className="mobile-auth-btn primary"
+                  className={tw("mobile-auth-btn primary")}
                   onClick={() => { setMobileMenuOpen(false); navigate("/register", { state: { role: isDocGuest ? "doctor" : "patient" } }); }}
                 >
                   Sign Up
@@ -258,7 +262,7 @@ export default function Layout() {
           )}
         </header>
 
-        <main className={isDocGuest ? "doctor-web-main" : "patient-web-main"}>
+        <main className={tw(isDocGuest ? "doctor-web-main" : "patient-web-main")}>
           <Outlet />
         </main>
 
@@ -274,68 +278,68 @@ export default function Layout() {
   // ─────────────────────────────────────────────────────────────
   if (user?.role === "patient") {
     return (
-      <div className="patient-website-root">
+      <div className={tw("patient-website-root")}>
     
 
         {/* Ultra-Modern Glassmorphic Header & Navbar */}
-        <header className="practo-navbar">
-          <div className="practo-navbar-container">
+        <header className={tw("practo-navbar")}>
+          <div className={tw("practo-navbar-container")}>
             {/* 1. Left: Brand Logo */}
-            <div className="practo-brand" onClick={() => navigate("/dashboard")} title="CareScribe Home">
-              <div className="practo-brand-icon-box">
+            <div className={tw("practo-brand")} onClick={() => navigate("/dashboard")} title="CareScribe Home">
+              <div className={tw("practo-brand-icon-box")}>
                 <BsHospital />
-                <span className="brand-glow-ring"></span>
+                <span className={tw("brand-glow-ring")}></span>
       </div>
-              <div className="practo-brand-text">
-                <div className="practo-brand-title">
-                  <span className="brand-main-practo">CareScribe</span>
-                  <span className="brand-badge-super">+ CLINICAL</span>
+              <div className={tw("practo-brand-text")}>
+                <div className={tw("practo-brand-title")}>
+                  <span className={tw("brand-main-practo")}>CareScribe</span>
+                  <span className={tw("brand-badge-super")}>+ CLINICAL</span>
       </div>
-                <span className="brand-sub-practo">Modern Healthcare Portal</span>
+                <span className={tw("brand-sub-practo")}>Modern Healthcare Portal</span>
       </div>
       </div>
 
             {/* 2. Center Pillar: Navigation Capsule */}
-            <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
-              <nav className="practo-nav-menu">
+            <div className={tw("practo-header-center flex-1 justify-center")} style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
+              <nav className={tw("practo-nav-menu")}>
                 <NavLink 
                   to="/my-appointments" 
-                  className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "practo-nav-link active" : "practo-nav-link")}
                 >
-                  <BsCalendar2Check className="nav-icon" />
+                  <BsCalendar2Check className={tw("nav-icon")} />
                   <span>My Appointments</span>
                 </NavLink>
 
                 <NavLink 
                   to="/patient-notes" 
-                  className={({ isActive }) => isActive ? "practo-nav-link active" : "practo-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "practo-nav-link active" : "practo-nav-link")}
                 >
-                  <BsFileEarmarkMedical className="nav-icon" />
+                  <BsFileEarmarkMedical className={tw("nav-icon")} />
                   <span>Consultation Notes</span>
                 </NavLink>
               </nav>
       </div>
 
             {/* 3. Right: Header User Controls */}
-            <div className="practo-nav-actions">
+            <div className={tw("practo-nav-actions")}>
               <div 
-                className="practo-user-pill" 
+                className={tw("practo-user-pill")}
                 onClick={() => navigate("/patient-profile")}
                 title="View your patient medical records & profile"
               >
-                <div className="practo-user-avatar">
+                <div className={tw("practo-user-avatar")}>
                   {user?.name?.[0]?.toUpperCase() || "P"}
-                  <span className="user-online-dot"></span>
+                  <span className={tw("user-online-dot")}></span>
       </div>
-                <div className="practo-user-meta">
-                  <span className="practo-user-name">{user?.name || "Patient"}</span>
-                  <span className="practo-user-badge">
+                <div className={tw("practo-user-meta")}>
+                  <span className={tw("practo-user-name")}>{user?.name || "Patient"}</span>
+                  <span className={tw("practo-user-badge")}>
                     
                   </span>
       </div>
       </div>
 
-              <button className="doctor-logout-btn" onClick={logout} title="Log Out of Portal">
+              <button className={tw("doctor-logout-btn")} onClick={logout} title="Log Out of Portal">
                 <FaSignOutAlt />
                 <span>Log out</span>
               </button>
@@ -343,7 +347,7 @@ export default function Layout() {
 
             <button
               type="button"
-              className="mobile-menu-toggle"
+              className={tw("mobile-menu-toggle")}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
@@ -352,22 +356,22 @@ export default function Layout() {
       </div>
 
           {mobileMenuOpen && (
-            <div className="mobile-nav-drawer">
-              <div className="mobile-drawer-links">
-                <NavLink to="/my-appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+            <div className={tw("mobile-nav-drawer")}>
+              <div className={tw("mobile-drawer-links")}>
+                <NavLink to="/my-appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <BsCalendar2Check /> <span>My Appointments</span>
                 </NavLink>
-                <NavLink to="/patient-notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                <NavLink to="/patient-notes" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <BsFileEarmarkMedical /> <span>Consultation Notes</span>
                 </NavLink>
               </div>
 
-              <div className="mobile-drawer-user-row">
-                <div className="mobile-drawer-user" onClick={() => { setMobileMenuOpen(false); navigate("/patient-profile"); }}>
-                  <div className="practo-user-avatar">{user?.name?.[0]?.toUpperCase() || "P"}</div>
+              <div className={tw("mobile-drawer-user-row")}>
+                <div className={tw("mobile-drawer-user")} onClick={() => { setMobileMenuOpen(false); navigate("/patient-profile"); }}>
+                  <div className={tw("practo-user-avatar")}>{user?.name?.[0]?.toUpperCase() || "P"}</div>
                   <span>{user?.name || "Patient"}</span>
                 </div>
-                <button type="button" className="mobile-logout-btn" onClick={() => { setMobileMenuOpen(false); logout(); }}>
+                <button type="button" className={tw("mobile-logout-btn")} onClick={() => { setMobileMenuOpen(false); logout(); }}>
                   <FaSignOutAlt /> <span>Log out</span>
                 </button>
               </div>
@@ -376,41 +380,41 @@ export default function Layout() {
         </header>
 
         {/* Main Viewport */}
-        <main className="patient-web-main">
+        <main className={tw("patient-web-main")}>
           <Outlet />
         </main>
 
         {/* User-Friendly Healthcare Patient Footer */}
-        <footer className="practo-footer">
-          <div className="practo-footer-container">
+        <footer className={tw("practo-footer")}>
+          <div className={tw("practo-footer-container")}>
             {/* Col 1: CareScribe Platform Info */}
-            <div className="practo-footer-col">
-              <div className="practo-footer-brand">
-                <div className="practo-brand-icon-box" style={{ width: 34, height: 34, fontSize: 16 }}>
+            <div className={tw("practo-footer-col")}>
+              <div className={tw("practo-footer-brand")}>
+                <div className={tw("practo-brand-icon-box")} style={{ width: 34, height: 34, fontSize: 16 }}>
                   <BsHospital />
       </div>
                 <div>
                   <strong style={{ fontSize: "16px", color: "#0f172a" }}>CareScribe</strong>
-                  <span className="brand-badge-super" style={{ marginLeft: "6px", fontSize: "9px" }}>+ CLINICAL</span>
+                  <span className={tw("brand-badge-super")} style={{ marginLeft: "6px", fontSize: "9px" }}>+ CLINICAL</span>
       </div>
       </div>
-              <p className="footer-tagline">
+              <p className={tw("footer-tagline")}>
                 Next-generation digital outpatient healthcare portal connecting patients with verified medical specialists, smart clinic visits, and real-time electronic health records.
               </p>
-              <div className="footer-trust-chips">
-                <span className="footer-trust-chip">
+              <div className={tw("footer-trust-chips")}>
+                <span className={tw("footer-trust-chip")}>
                   <FaShieldAlt style={{ color: "#0284c7" }} /> ISO 27001 &amp; HIPAA Certified
                 </span>
-                <span className="footer-trust-chip">
+                <span className={tw("footer-trust-chip")}>
                   <FaLock style={{ color: "#10b981" }} /> 256-Bit Encrypted Health Vault
                 </span>
       </div>
       </div>
 
             {/* Col 2: Unique Patient Navigation Links (Zero Duplicates!) */}
-            <div className="practo-footer-col">
+            <div className={tw("practo-footer-col")}>
               <h4>Patient Care Desk</h4>
-              <ul className="practo-footer-links">
+              <ul className={tw("practo-footer-links")}>
                 <li><NavLink to="/dashboard">Dashboard Overview</NavLink></li>
                 <li><NavLink to="/my-appointments">My Appointments</NavLink></li>
                 <li><NavLink to="/patient-doctors">Find &amp; Book Doctor</NavLink></li>
@@ -421,9 +425,9 @@ export default function Layout() {
       </div>
 
             {/* Col 3: Clinical Care Resources */}
-            <div className="practo-footer-col">
+            <div className={tw("practo-footer-col")}>
               <h4>Clinical Features</h4>
-              <ul className="practo-footer-links">
+              <ul className={tw("practo-footer-links")}>
                 <li><span>Verified OPD Specialists</span></li>
                 <li><span>Real-time Doctor Availability</span></li>
                 <li><span>Digital Prescriptions &amp; Notes</span></li>
@@ -433,24 +437,24 @@ export default function Layout() {
       </div>
 
             {/* Col 4: 24/7 Patient Helpdesk */}
-            <div className="practo-footer-col">
+            <div className={tw("practo-footer-col")}>
               <h4>Patient Support</h4>
-              <div className="footer-helpline-card">
-                <div className="helpline-card-badge">
+              <div className={tw("footer-helpline-card")}>
+                <div className={tw("helpline-card-badge")}>
                   <FaPhoneAlt /> Live Care Hotline
       </div>
-                <div className="helpline-phone">1800-CARE-SCRIBE</div>
-                <div className="helpline-email">care@carescribe.com</div>
-                <div className="helpline-hours">Available 24/7 • Dedicated Support Desk</div>
+                <div className={tw("helpline-phone")}>1800-CARE-SCRIBE</div>
+                <div className={tw("helpline-email")}>care@carescribe.com</div>
+                <div className={tw("helpline-hours")}>Available 24/7 • Dedicated Support Desk</div>
       </div>
       </div>
       </div>
 
-          <div className="practo-footer-bottom">
-            <div className="footer-bottom-inner">
+          <div className={tw("practo-footer-bottom")}>
+            <div className={tw("footer-bottom-inner")}>
               <p>© {new Date().getFullYear()} CareScribe Technologies. All rights reserved.</p>
-              <div className="footer-system-status">
-                <span className="system-status-dot"></span>
+              <div className={tw("footer-system-status")}>
+                <span className={tw("system-status-dot")}></span>
                 <span>System Operational • All Clinical Services Live</span>
       </div>
       </div>
@@ -468,94 +472,94 @@ export default function Layout() {
   // ─────────────────────────────────────────────────────────────
   if (user?.role === "doctor") {
     return (
-      <div className="doctor-website-root">
+      <div className={tw("doctor-website-root")}>
         {/* Practo Pro & NexOPD-inspired Glassmorphic Header & Navbar */}
-        <header className="doctor-navbar">
-          <div className="doctor-navbar-container">
+        <header className={tw("doctor-navbar")}>
+          <div className={tw("doctor-navbar-container")}>
             {/* Brand Logo */}
-            <div className="doctor-brand" onClick={() => navigate("/dashboard")} title="CareScribe Practice Home">
-              <div className="doctor-brand-icon-box">
+            <div className={tw("doctor-brand")} onClick={() => navigate("/dashboard")} title="CareScribe Practice Home">
+              <div className={tw("doctor-brand-icon-box")}>
                 <BsHospital />
-                <span className="brand-glow-ring"></span>
+                <span className={tw("brand-glow-ring")}></span>
       </div>
-              <div className="doctor-brand-text">
-                <div className="doctor-brand-title">
-                  <span className="brand-main-practo">CareScribe</span>
-                  <span className="brand-badge-doc">DOCTOR</span>
+              <div className={tw("doctor-brand-text")}>
+                <div className={tw("doctor-brand-title")}>
+                  <span className={tw("brand-main-practo")}>CareScribe</span>
+                  <span className={tw("brand-badge-doc")}>DOCTOR</span>
       </div>
-                <span className="brand-sub-practo">Clinical OPD &amp; Practice Management</span>
+                <span className={tw("brand-sub-practo")}>Clinical OPD &amp; Practice Management</span>
       </div>
       </div>
 
             {/* Doctor Navigation Menu */}
-            <div className="practo-header-center" style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
-              <nav className="doctor-nav-menu">
+            <div className={tw("practo-header-center flex-1 justify-center")} style={{ display: "flex", alignItems: "center", margin: "0 auto" }}>
+              <nav className={tw("doctor-nav-menu")}>
                 <NavLink 
                   to="/appointments" 
-                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}
                 >
-                  <BsCalendar2Check className="nav-icon" />
+                  <BsCalendar2Check className={tw("nav-icon")} />
                   <span>Appointments</span>
                 </NavLink>
 
                 <NavLink 
                   to="/patients-details" 
-                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}
                 >
-                  <FaUserInjured className="nav-icon" />
+                  <FaUserInjured className={tw("nav-icon")} />
                   <span>Patient EHR &amp; Analysis</span>
                 </NavLink>
 
                 <NavLink 
                   to="/patient-history" 
-                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}
                 >
-                  <BsClockHistory className="nav-icon" />
+                  <BsClockHistory className={tw("nav-icon")} />
                   <span>Patient History</span>
                 </NavLink>
 
                 <NavLink 
                   to="/opd-management" 
-                  className={({ isActive }) => isActive ? "doctor-nav-link active" : "doctor-nav-link"}
+                  className={({ isActive }) => tw(isActive ? "doctor-nav-link active" : "doctor-nav-link")}
                 >
-                  <BsHospital className="nav-icon" />
+                  <BsHospital className={tw("nav-icon")} />
                   <span>OPD Management</span>
                 </NavLink>
               </nav>
             </div>
 
             {/* Right Actions: Notifications Bell, Doctor Profile Pill & Sign Out */}
-            <div className="doctor-nav-actions">
+            <div className={tw("doctor-nav-actions")}>
               <DoctorNavbarBell />
 
               <div 
-                className="doctor-user-pill" 
+                className={tw("doctor-user-pill")}
                 onClick={() => navigate("/doctor-profile")}
                 title={`Doctor Practice Profile: Dr. ${user?.name}`}
               >
-                <div className="doctor-user-avatar">
+                <div className={tw("doctor-user-avatar")}>
                   {user?.name?.[0]?.toUpperCase() || "D"}
-                  <span className="user-online-dot"></span>
+                  <span className={tw("user-online-dot")}></span>
       </div>
-                <div className="doctor-user-meta">
-                  <span className="doctor-user-name">Dr. {user?.name || "Doctor"}</span>
-                  <span className="doctor-user-badge">
+                <div className={tw("doctor-user-meta")}>
+                  <span className={tw("doctor-user-name")}>Dr. {user?.name || "Doctor"}</span>
+                  <span className={tw("doctor-user-badge")}>
                     
                   </span>
       </div>
       </div>
 
-              <button className="doctor-logout-btn" onClick={logout} title="Log Out of Portal">
+              <button className={tw("doctor-logout-btn")} onClick={logout} title="Log Out of Portal">
                 <FaSignOutAlt />
                 <span>Log out</span>
               </button>
       </div>
 
-            <div className="mobile-doc-controls">
+            <div className={tw("mobile-doc-controls")}>
               <DoctorNavbarBell />
               <button
                 type="button"
-                className="mobile-menu-toggle"
+                className={tw("mobile-menu-toggle")}
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
               >
@@ -565,28 +569,28 @@ export default function Layout() {
       </div>
 
           {mobileMenuOpen && (
-            <div className="mobile-nav-drawer">
-              <div className="mobile-drawer-links">
-                <NavLink to="/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+            <div className={tw("mobile-nav-drawer")}>
+              <div className={tw("mobile-drawer-links")}>
+                <NavLink to="/appointments" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <BsCalendar2Check /> <span>Appointments</span>
                 </NavLink>
-                <NavLink to="/patients-details" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                <NavLink to="/patients-details" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <FaUserInjured /> <span>Patient EHR &amp; Analysis</span>
                 </NavLink>
-                <NavLink to="/patient-history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                <NavLink to="/patient-history" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <BsClockHistory /> <span>Patient History</span>
                 </NavLink>
-                <NavLink to="/opd-management" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => isActive ? "mobile-drawer-link active" : "mobile-drawer-link"}>
+                <NavLink to="/opd-management" onClick={() => setMobileMenuOpen(false)} className={({ isActive }) => tw(isActive ? "mobile-drawer-link active" : "mobile-drawer-link")}>
                   <BsHospital /> <span>OPD Management</span>
                 </NavLink>
               </div>
 
-              <div className="mobile-drawer-user-row">
-                <div className="mobile-drawer-user" onClick={() => { setMobileMenuOpen(false); navigate("/doctor-profile"); }}>
-                  <div className="doctor-user-avatar">{user?.name?.[0]?.toUpperCase() || "D"}</div>
+              <div className={tw("mobile-drawer-user-row")}>
+                <div className={tw("mobile-drawer-user")} onClick={() => { setMobileMenuOpen(false); navigate("/doctor-profile"); }}>
+                  <div className={tw("doctor-user-avatar")}>{user?.name?.[0]?.toUpperCase() || "D"}</div>
                   <span>Dr. {user?.name || "Doctor"}</span>
                 </div>
-                <button type="button" className="mobile-logout-btn" onClick={() => { setMobileMenuOpen(false); logout(); }}>
+                <button type="button" className={tw("mobile-logout-btn")} onClick={() => { setMobileMenuOpen(false); logout(); }}>
                   <FaSignOutAlt /> <span>Log out</span>
                 </button>
               </div>
@@ -595,41 +599,41 @@ export default function Layout() {
         </header>
 
         {/* Main Viewport for Doctor */}
-        <main className="doctor-web-main">
+        <main className={tw("doctor-web-main")}>
           <Outlet />
         </main>
 
         {/* User-Friendly Healthcare Doctor Footer */}
-        <footer className="doctor-footer">
-          <div className="doctor-footer-container">
+        <footer className={tw("doctor-footer")}>
+          <div className={tw("doctor-footer-container")}>
             {/* Col 1: Doctor Practice Pro Info */}
-            <div className="doctor-footer-col">
-              <div className="doctor-footer-brand">
-                <div className="doctor-brand-icon-box" style={{ width: 34, height: 34, fontSize: 16 }}>
+            <div className={tw("doctor-footer-col")}>
+              <div className={tw("doctor-footer-brand")}>
+                <div className={tw("doctor-brand-icon-box")} style={{ width: 34, height: 34, fontSize: 16 }}>
                   <BsHospital />
       </div>
                 <div>
                   <strong style={{ fontSize: "16px", color: "#0f172a" }}>CareScribe</strong>
-                  <span className="brand-badge-doc" style={{ marginLeft: "6px", fontSize: "9px" }}>DOCTOR</span>
+                  <span className={tw("brand-badge-doc")} style={{ marginLeft: "6px", fontSize: "9px" }}>DOCTOR</span>
       </div>
       </div>
-              <p className="footer-tagline">
+              <p className={tw("footer-tagline")}>
                 Clinical practice portal empowering attending physicians with smart OPD scheduling, AI consultation transcription, and electronic health records.
               </p>
-              <div className="footer-trust-chips">
-                <span className="footer-trust-chip">
+              <div className={tw("footer-trust-chips")}>
+                <span className={tw("footer-trust-chip")}>
                   <FaShieldAlt style={{ color: "#0284c7" }} /> Clinical HIPAA Compliance
                 </span>
-                <span className="footer-trust-chip">
+                <span className={tw("footer-trust-chip")}>
                   <FaLock style={{ color: "#10b981" }} /> 256-Bit Encrypted EHR Vault
                 </span>
       </div>
       </div>
 
             {/* Col 2: Unique Doctor Workspace Links (Zero Duplicates!) */}
-            <div className="doctor-footer-col">
+            <div className={tw("doctor-footer-col")}>
               <h4>Doctor Workspace</h4>
-              <ul className="doctor-footer-links">
+              <ul className={tw("doctor-footer-links")}>
                 <li><NavLink to="/dashboard">Practice Overview &amp; KPIs</NavLink></li>
                 <li><NavLink to="/appointments">Consultation Schedule &amp; Slots</NavLink></li>
                 <li><NavLink to="/patients-details">Patient EHR Directory</NavLink></li>
@@ -638,9 +642,9 @@ export default function Layout() {
       </div>
 
             {/* Col 3: Clinical Operations Standards */}
-            <div className="doctor-footer-col">
+            <div className={tw("doctor-footer-col")}>
               <h4>Clinical Operations</h4>
-              <ul className="doctor-footer-links">
+              <ul className={tw("doctor-footer-links")}>
                 <li><span>AI SOAP Notes Generation</span></li>
                 <li><span>OPD Queue &amp; Patient Check-in</span></li>
                 <li><span>Digital Rx &amp; Diagnosis Filing</span></li>
@@ -650,24 +654,24 @@ export default function Layout() {
       </div>
 
             {/* Col 4: Physician Support Desk */}
-            <div className="doctor-footer-col">
+            <div className={tw("doctor-footer-col")}>
               <h4>Physician Support Desk</h4>
-              <div className="footer-helpline-card">
-                <div className="helpline-card-badge">
+              <div className={tw("footer-helpline-card")}>
+                <div className={tw("helpline-card-badge")}>
                   <FaPhoneAlt /> Priority Doctor Line
       </div>
-                <div className="helpline-phone">1800-CARE-SCRIBE</div>
-                <div className="helpline-email">doctorsupport@carescribe.com</div>
-                <div className="helpline-hours">Dedicated Clinical IT Desk • 24/7</div>
+                <div className={tw("helpline-phone")}>1800-CARE-SCRIBE</div>
+                <div className={tw("helpline-email")}>doctorsupport@carescribe.com</div>
+                <div className={tw("helpline-hours")}>Dedicated Clinical IT Desk • 24/7</div>
       </div>
       </div>
       </div>
 
-          <div className="doctor-footer-bottom">
-            <div className="footer-bottom-inner">
+          <div className={tw("doctor-footer-bottom")}>
+            <div className={tw("footer-bottom-inner")}>
               <p>© {new Date().getFullYear()} CareScribe Technologies. All rights reserved.</p>
-              <div className="footer-system-status">
-                <span className="system-status-dot"></span>
+              <div className={tw("footer-system-status")}>
+                <span className={tw("system-status-dot")}></span>
                 <span>Doctor Portal Online • Encrypted Clinical Vault</span>
       </div>
       </div>
@@ -681,46 +685,46 @@ export default function Layout() {
   // 3. ADMIN VIEW: DASHBOARD WORKSPACE (UNCHANGED)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="clinic-workspace">
+    <div className={tw("clinic-workspace")}>
       
       {/* ── LEFT CLINIC SIDEBAR ── */}
-      <aside className="clinic-sidebar">
+      <aside className={tw("clinic-sidebar")}>
         {/* Brand Logo */}
-        <div className="sidebar-brand" onClick={() => navigate("/dashboard")}>
-          <div className="brand-icon-box">
+        <div className={tw("sidebar-brand")} onClick={() => navigate("/dashboard")}>
+          <div className={tw("brand-icon-box")}>
             <BsHospital />
       </div>
-          <div className="brand-name-box">
-            <span className="brand-company">CareScribe</span>
-            <span className="brand-dept">Clinical Portal</span>
+          <div className={tw("brand-name-box")}>
+            <span className={tw("brand-company")}>CareScribe</span>
+            <span className={tw("brand-dept")}>Clinical Portal</span>
       </div>
       </div>
 
         {/* Sidebar Navigation */}
-        <nav className="sidebar-nav">
-          <div className="nav-group-label">General</div>
-          <NavLink to="/dashboard" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-            <BsActivity className="link-icon" />
+        <nav className={tw("sidebar-nav")}>
+          <div className={tw("nav-group-label")}>General</div>
+          <NavLink to="/dashboard" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+            <BsActivity className={tw("link-icon")} />
             <span>Workspace</span>
           </NavLink>
 
           {user?.role === "admin" && (
             <>
-              <div className="nav-group-label">Management</div>
-              <NavLink to="/patients" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <FaUserInjured className="link-icon" />
+              <div className={tw("nav-group-label")}>Management</div>
+              <NavLink to="/patients" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <FaUserInjured className={tw("link-icon")} />
                 <span>Patients Directory</span>
               </NavLink>
-              <NavLink to="/doctors" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <FaUserMd className="link-icon" />
+              <NavLink to="/doctors" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <FaUserMd className={tw("link-icon")} />
                 <span>Medical Staff</span>
               </NavLink>
-              <NavLink to="/appointments" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsCalendar2Check className="link-icon" />
+              <NavLink to="/appointments" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsCalendar2Check className={tw("link-icon")} />
                 <span>Appointments</span>
               </NavLink>
-              <NavLink to="/patients-details" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsPeople className="link-icon" />
+              <NavLink to="/patients-details" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsPeople className={tw("link-icon")} />
                 <span>Analysis</span>
               </NavLink>
             </>
@@ -728,38 +732,38 @@ export default function Layout() {
 
           {user?.role === "doctor" && (
             <>
-              <div className="nav-group-label">Clinical</div>
-              <NavLink to="/appointments" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsCalendar2Check className="link-icon" />
+              <div className={tw("nav-group-label")}>Clinical</div>
+              <NavLink to="/appointments" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsCalendar2Check className={tw("link-icon")} />
                 <span>Schedule Calendar</span>
               </NavLink>
-              <NavLink to="/patients-details" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <FaUserInjured className="link-icon" />
+              <NavLink to="/patients-details" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <FaUserInjured className={tw("link-icon")} />
                 <span>My Patient List</span>
               </NavLink>
-              <NavLink to="/patient-history" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsClockHistory className="link-icon" />
+              <NavLink to="/patient-history" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsClockHistory className={tw("link-icon")} />
                 <span>Patient History</span>
               </NavLink>
             </>
           )}
            {user?.role === "patient" && (
             <>
-              <div className="nav-group-label">Patient Desk</div>
-              <NavLink to="/find-clinics" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsHospital className="link-icon" />
+              <div className={tw("nav-group-label")}>Patient Desk</div>
+              <NavLink to="/find-clinics" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsHospital className={tw("link-icon")} />
                 <span>Find Clinics by City</span>
               </NavLink>
-              <NavLink to="/patient-profile" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsShieldLock className="link-icon" />
+              <NavLink to="/patient-profile" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsShieldLock className={tw("link-icon")} />
                 <span>My Health Profile</span>
               </NavLink>
-              <NavLink to="/patient-doctors" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <FaUserMd className="link-icon" />
+              <NavLink to="/patient-doctors" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <FaUserMd className={tw("link-icon")} />
                 <span>Find & Book Doctor</span>
               </NavLink>
-              <NavLink to="/patient-notes" className={({ isActive }) => isActive ? "sidebar-link active" : "sidebar-link"}>
-                <BsFileEarmarkMedical className="link-icon" />
+              <NavLink to="/patient-notes" className={({ isActive }) => tw(isActive ? "sidebar-link active" : "sidebar-link")}>
+                <BsFileEarmarkMedical className={tw("link-icon")} />
                 <span>Consultation Notes</span>
               </NavLink>
             </>
@@ -767,33 +771,33 @@ export default function Layout() {
         </nav>
 
         {/* Sidebar User Profile Footer */}
-        <div className="sidebar-profile-footer">
-          <div className="user-profile-summary">
-            <div className="user-avatar-initial">
+        <div className={tw("sidebar-profile-footer")}>
+          <div className={tw("user-profile-summary")}>
+            <div className={tw("user-avatar-initial")}>
               {user?.name?.[0]?.toUpperCase() || "U"}
       </div>
-            <div className="user-profile-meta">
-              <span className="user-profile-name">{user?.name || "User"}</span>
-              <span className="user-profile-role">{user?.role}</span>
+            <div className={tw("user-profile-meta")}>
+              <span className={tw("user-profile-name")}>{user?.name || "User"}</span>
+              <span className={tw("user-profile-role")}>{user?.role}</span>
       </div>
       </div>
       </div>
       </aside>
 
       {/* ── RIGHT VIEWPORT ── */}
-      <div className="clinic-viewport">
+      <div className={tw("clinic-viewport")}>
         
         {/* Top Header Bar */}
-        <header className="clinic-topbar">
-          <div className="topbar-search-bar">
-            <span className="topbar-status-indicator">
-              <span className="pulse-dot"></span>
+        <header className={tw("clinic-topbar")}>
+          <div className={tw("topbar-search-bar")}>
+            <span className={tw("topbar-status-indicator")}>
+              <span className={tw("pulse-dot")}></span>
               <span>HMS Operational • Clinical Services</span>
             </span>
       </div>
 
-          <div className="topbar-actions">
-            <button className="topbar-logout-btn" onClick={logout}>
+          <div className={tw("topbar-actions")}>
+            <button className={tw("topbar-logout-btn")} onClick={logout}>
               <FaSignOutAlt />
               <span>Log out</span>
             </button>
@@ -801,7 +805,7 @@ export default function Layout() {
         </header>
 
         {/* Main Content Area */}
-        <main className="clinic-main-content">
+        <main className={tw("clinic-main-content")}>
           <Outlet />
         </main>
       </div>

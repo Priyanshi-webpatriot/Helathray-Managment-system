@@ -1,6 +1,8 @@
+import "../styles/patientDoctors.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState, useRef } from "react";
 import API from "../api";
-import "../styles/patientDoctors.css";
+
 import { toast } from "react-toastify";
 import CustomSelect from "../components/CustomSelect";
 
@@ -730,12 +732,12 @@ export default function PatientDoctors() {
   };
 
   return (
-    <div className="pd-shell">
+    <div className={tw("pd-shell")}>
       {/* ── BREADCRUMB / BACK ── */}
-      <div className="pd-nav-bar">
+      <div className={tw("pd-nav-bar")}>
         <button
           type="button"
-          className="pd-back-action-btn"
+          className={tw("pd-back-action-btn")}
           onClick={() => navigate(-1)}
           title="Go back"
         >
@@ -745,20 +747,20 @@ export default function PatientDoctors() {
       </div>
 
       {/* ── HEADER BANNER ── */}
-      <div className="pd-header-card">
-        <div className="pd-title-group">
-          <span className="pd-eyebrow">Patient Portal · Doctor Consultations</span>
-          <h1 className="pd-main-title">Find &amp; Book Doctors</h1>
-          <p className="pd-sub-title">
+      <div className={tw("pd-header-card")}>
+        <div className={tw("pd-title-group")}>
+          <span className={tw("pd-eyebrow")}>Patient Portal · Doctor Consultations</span>
+          <h1 className={tw("pd-main-title")}>Find &amp; Book Doctors</h1>
+          <p className={tw("pd-sub-title")}>
             Connect with leading specialists for clinic visits and expert healthcare.
           </p>
         </div>
 
-        <div className="pd-header-right-col">
-          <div className="pd-view-toggle">
+        <div className={tw("pd-header-right-col")}>
+          <div className={tw("pd-view-toggle")}>
             <button
               type="button"
-              className={`pd-toggle-btn ${viewMode === "cards" ? "active" : ""}`}
+              className={tw(`pd-toggle-btn ${viewMode === "cards" ? "active" : ""}`)}
               onClick={() => setViewMode("cards")}
               title="Card view"
             >
@@ -767,7 +769,7 @@ export default function PatientDoctors() {
             </button>
             <button
               type="button"
-              className={`pd-toggle-btn ${viewMode === "table" ? "active" : ""}`}
+              className={tw(`pd-toggle-btn ${viewMode === "table" ? "active" : ""}`)}
               onClick={() => setViewMode("table")}
               title="Table view"
             >
@@ -776,10 +778,10 @@ export default function PatientDoctors() {
             </button>
           </div>
 
-          <div className="pd-export-group">
+          <div className={tw("pd-export-group")}>
             <button
               type="button"
-              className="pd-export-btn excel"
+              className={tw("pd-export-btn excel")}
               onClick={exportToExcel}
               title="Export doctor list to Excel"
             >
@@ -788,7 +790,7 @@ export default function PatientDoctors() {
             </button>
             <button
               type="button"
-              className="pd-export-btn pdf"
+              className={tw("pd-export-btn pdf")}
               onClick={downloadPDF}
               title="Export doctor list to PDF"
             >
@@ -800,14 +802,14 @@ export default function PatientDoctors() {
       </div>
 
       {/* ── INTEGRATED SEARCH & LOCATION BAR ── */}
-      <div className="pd-search-card">
-        <div className="pd-search-row">
+      <div className={tw("pd-search-card")}>
+        <div className={tw("pd-search-row")}>
           {/* Doctor / Specialty Search */}
-          <div className="pd-input-block search-block">
-            <FaSearch className="pd-input-icon" />
+          <div className={tw("pd-input-block search-block")}>
+            <FaSearch className={tw("pd-input-icon")} />
             <input
               type="text"
-              className="pd-text-input"
+              className={tw("pd-text-input")}
               placeholder="Search by doctor name, specialty, or clinic..."
               value={searchTerm}
               onChange={(e) => {
@@ -818,7 +820,7 @@ export default function PatientDoctors() {
             {searchTerm && (
               <button
                 type="button"
-                className="pd-clear-icon-btn"
+                className={tw("pd-clear-icon-btn")}
                 onClick={() => {
                   setSearchTerm("");
                   setCurrentPage(1);
@@ -830,14 +832,14 @@ export default function PatientDoctors() {
             )}
           </div>
 
-          <div className="pd-search-divider" />
+          <div className={tw("pd-search-divider")} />
 
           {/* Location & Near Me Input */}
-          <div className="pd-input-block location-block">
-            <FaMapMarkerAlt className="pd-input-icon location" />
+          <div className={tw("pd-input-block location-block")}>
+            <FaMapMarkerAlt className={tw("pd-input-icon location")} />
             <input
               type="text"
-              className="pd-text-input"
+              className={tw("pd-text-input")}
               placeholder="City, area or clinic address..."
               value={locationSearch}
               onChange={(e) => {
@@ -849,7 +851,7 @@ export default function PatientDoctors() {
             {locationSearch && (
               <button
                 type="button"
-                className="pd-clear-icon-btn"
+                className={tw("pd-clear-icon-btn")}
                 onClick={() => {
                   setLocationSearch("");
                   setIsNearMeActive(false);
@@ -865,7 +867,7 @@ export default function PatientDoctors() {
 
             <button
               type="button"
-              className={`pd-nearme-btn ${isNearMeActive ? "active" : ""}`}
+              className={tw(`pd-nearme-btn ${isNearMeActive ? "active" : ""}`)}
               onClick={handleDetectLocation}
               title="Show doctors near your location"
             >
@@ -876,19 +878,19 @@ export default function PatientDoctors() {
         </div>
 
         {/* ── SPECIALTY PILLS SCROLLER ── */}
-        <div className={`pd-specialty-bar ${isSpecialtiesExpanded ? "expanded" : ""}`}>
-          <div className="pd-specialty-header">
-            <span className="pd-specialty-lbl">
-              <FaStethoscope className="pd-spec-lbl-icon" />
+        <div className={tw(`pd-specialty-bar ${isSpecialtiesExpanded ? "expanded" : ""}`)}>
+          <div className={tw("pd-specialty-header")}>
+            <span className={tw("pd-specialty-lbl")}>
+              <FaStethoscope className={tw("pd-spec-lbl-icon")} />
               Specialty
             </span>
           </div>
 
-          <div className="pd-specialty-scroll-wrapper">
+          <div className={tw("pd-specialty-scroll-wrapper")}>
             {!isSpecialtiesExpanded && specialtyCategories.length > 5 && (
               <button
                 type="button"
-                className="pd-scroll-arrow-btn left"
+                className={tw("pd-scroll-arrow-btn left")}
                 onClick={() => scrollSpecialties("left")}
                 title="Scroll left"
                 aria-label="Scroll left"
@@ -899,7 +901,7 @@ export default function PatientDoctors() {
 
             <div
               ref={specialtyScrollRef}
-              className={`pd-specialty-scroll ${isSpecialtiesExpanded ? "expanded" : ""}`}
+              className={tw(`pd-specialty-scroll ${isSpecialtiesExpanded ? "expanded" : ""}`)}
             >
               {specialtyCategories.map((spec) => {
                 const IconComp = spec.icon;
@@ -910,16 +912,16 @@ export default function PatientDoctors() {
                   <button
                     key={spec.id}
                     type="button"
-                    className={`pd-spec-chip ${isActive ? "active" : ""}`}
+                    className={tw(`pd-spec-chip ${isActive ? "active" : ""}`)}
                     onClick={() => {
                       setSelectedSpecialty(isActive && spec.id !== "All" ? "All" : spec.id);
                       setCurrentPage(1);
                     }}
                     title={`Filter by ${spec.label} (${spec.count} doctor${spec.count === 1 ? "" : "s"})`}
                   >
-                    <IconComp className="pd-spec-chip-icon" />
-                    <span className="pd-spec-chip-label">{spec.label}</span>
-                    <span className="pd-spec-chip-badge">{spec.count}</span>
+                    <IconComp className={tw("pd-spec-chip-icon")} />
+                    <span className={tw("pd-spec-chip-label")}>{spec.label}</span>
+                    <span className={tw("pd-spec-chip-badge")}>{spec.count}</span>
                   </button>
                 );
               })}
@@ -928,7 +930,7 @@ export default function PatientDoctors() {
             {!isSpecialtiesExpanded && specialtyCategories.length > 5 && (
               <button
                 type="button"
-                className="pd-scroll-arrow-btn right"
+                className={tw("pd-scroll-arrow-btn right")}
                 onClick={() => scrollSpecialties("right")}
                 title="Scroll right"
                 aria-label="Scroll right"
@@ -941,7 +943,7 @@ export default function PatientDoctors() {
           {specialtyCategories.length > 6 && (
             <button
               type="button"
-              className={`pd-expand-specialties-btn ${isSpecialtiesExpanded ? "active" : ""}`}
+              className={tw(`pd-expand-specialties-btn ${isSpecialtiesExpanded ? "active" : ""}`)}
               onClick={() => setIsSpecialtiesExpanded(!isSpecialtiesExpanded)}
               title={isSpecialtiesExpanded ? "Collapse to single row" : "View all specialties in grid"}
             >
@@ -953,16 +955,16 @@ export default function PatientDoctors() {
 
         {/* Active Filters Summary Strip */}
         {hasActiveFilters && (
-          <div className="pd-active-filter-strip">
-            <div className="pd-filter-strip-left">
-              <span className="pd-filter-pill-tag">
+          <div className={tw("pd-active-filter-strip")}>
+            <div className={tw("pd-filter-strip-left")}>
+              <span className={tw("pd-filter-pill-tag")}>
                 <FaFilter /> Filter Active
               </span>
-              <span className="pd-filter-status-text">
+              <span className={tw("pd-filter-status-text")}>
                 Showing <strong>{filteredDoctors.length}</strong> of <strong>{doctors.length}</strong> doctors
               </span>
               {selectedSpecialty !== "All" && (
-                <span className="pd-applied-badge">
+                <span className={tw("pd-applied-badge")}>
                   Specialty: <strong>{selectedSpecialty}</strong>
                   <button
                     type="button"
@@ -970,7 +972,7 @@ export default function PatientDoctors() {
                       setSelectedSpecialty("All");
                       setCurrentPage(1);
                     }}
-                    className="pd-applied-remove"
+                    className={tw("pd-applied-remove")}
                     title="Remove specialty filter"
                   >
                     <FaTimes />
@@ -978,7 +980,7 @@ export default function PatientDoctors() {
                 </span>
               )}
               {searchTerm && (
-                <span className="pd-applied-badge">
+                <span className={tw("pd-applied-badge")}>
                   Search: <strong>{searchTerm}</strong>
                   <button
                     type="button"
@@ -986,7 +988,7 @@ export default function PatientDoctors() {
                       setSearchTerm("");
                       setCurrentPage(1);
                     }}
-                    className="pd-applied-remove"
+                    className={tw("pd-applied-remove")}
                     title="Clear search query"
                   >
                     <FaTimes />
@@ -994,7 +996,7 @@ export default function PatientDoctors() {
                 </span>
               )}
               {locationSearch && (
-                <span className="pd-applied-badge">
+                <span className={tw("pd-applied-badge")}>
                   Location: <strong>{locationSearch}</strong>
                   <button
                     type="button"
@@ -1002,7 +1004,7 @@ export default function PatientDoctors() {
                       setLocationSearch("");
                       setCurrentPage(1);
                     }}
-                    className="pd-applied-remove"
+                    className={tw("pd-applied-remove")}
                     title="Clear location"
                   >
                     <FaTimes />
@@ -1010,7 +1012,7 @@ export default function PatientDoctors() {
                 </span>
               )}
               {isNearMeActive && (
-                <span className="pd-applied-badge">
+                <span className={tw("pd-applied-badge")}>
                   <strong>Near Me</strong>
                   <button
                     type="button"
@@ -1020,7 +1022,7 @@ export default function PatientDoctors() {
                       setUserCity("");
                       setLocationSearch("");
                     }}
-                    className="pd-applied-remove"
+                    className={tw("pd-applied-remove")}
                     title="Disable near me"
                   >
                     <FaTimes />
@@ -1030,7 +1032,7 @@ export default function PatientDoctors() {
             </div>
             <button
               type="button"
-              className="pd-reset-strip-btn"
+              className={tw("pd-reset-strip-btn")}
               onClick={handleResetFilters}
             >
               <FaUndo /> Reset all
@@ -1041,26 +1043,26 @@ export default function PatientDoctors() {
 
       {/* ── DOCTORS LIST / CARDS VIEW ── */}
       {viewMode === "cards" ? (
-        <div className="pd-cards-container">
+        <div className={tw("pd-cards-container")}>
           {currentDoctors.length === 0 ? (
-            <div className="pd-empty-card">
-              <div className="pd-empty-icon-wrap">
+            <div className={tw("pd-empty-card")}>
+              <div className={tw("pd-empty-icon-wrap")}>
                 <FaSearchMinus />
               </div>
-              <h3 className="pd-empty-title">No doctors found matching your criteria</h3>
-              <p className="pd-empty-desc">
+              <h3 className={tw("pd-empty-title")}>No doctors found matching your criteria</h3>
+              <p className={tw("pd-empty-desc")}>
                 We couldn&apos;t find any doctors matching your current filters. Try searching for a
                 different specialty, clearing the location, or resetting filters.
               </p>
 
-              <div className="pd-empty-suggestions">
-                <span className="pd-sugg-label">Try searching:</span>
+              <div className={tw("pd-empty-suggestions")}>
+                <span className={tw("pd-sugg-label")}>Try searching:</span>
                 {["Cardiology", "Dermatology", "Pediatrics", "Orthopedics", "Ahmedabad"].map(
                   (sugg) => (
                     <button
                       key={sugg}
                       type="button"
-                      className="pd-sugg-pill"
+                      className={tw("pd-sugg-pill")}
                       onClick={() => {
                         setSearchTerm(sugg);
                         setSelectedSpecialty("All");
@@ -1075,7 +1077,7 @@ export default function PatientDoctors() {
 
               <button
                 type="button"
-                className="pd-empty-reset-action"
+                className={tw("pd-empty-reset-action")}
                 onClick={handleResetFilters}
               >
                 <FaUndo /> Reset All Filters
@@ -1102,22 +1104,22 @@ export default function PatientDoctors() {
                   : "");
 
               return (
-                <div key={d.id} className="pd-doctor-card">
+                <div key={d.id} className={tw("pd-doctor-card")}>
                   {/* Left: Doctor Profile Information */}
-                  <div className="pd-doc-main">
-                    <div className="pd-doc-header-row">
+                  <div className={tw("pd-doc-main")}>
+                    <div className={tw("pd-doc-header-row")}>
                       <div
-                        className="pd-avatar"
+                        className={tw("pd-avatar")}
                         style={{ background: specColor.avatar }}
                       >
                         {getDoctorInitials(d.name)}
                       </div>
 
-                      <div className="pd-doc-title-block">
-                        <div className="pd-doc-name-line">
-                          <h2 className="pd-doc-name">Dr. {d.name}</h2>
+                      <div className={tw("pd-doc-title-block")}>
+                        <div className={tw("pd-doc-name-line")}>
+                          <h2 className={tw("pd-doc-name")}>Dr. {d.name}</h2>
                           <span
-                            className="pd-doc-spec-badge"
+                            className={tw("pd-doc-spec-badge")}
                             style={{
                               backgroundColor: specColor.bg,
                               color: specColor.text,
@@ -1128,26 +1130,26 @@ export default function PatientDoctors() {
                           </span>
                         </div>
 
-                        <div className="pd-meta-grid">
-                          <div className="pd-meta-item">
-                            <FaAward className="pd-meta-icon award" />
+                        <div className={tw("pd-meta-grid")}>
+                          <div className={tw("pd-meta-item")}>
+                            <FaAward className={tw("pd-meta-icon award")} />
                             <span>
                               <strong>{d.experience || "5+"} Years</strong> Experience
                             </span>
                           </div>
 
-                          <div className="pd-meta-item">
-                            <FaHospital className="pd-meta-icon hospital" />
+                          <div className={tw("pd-meta-item")}>
+                            <FaHospital className={tw("pd-meta-icon hospital")} />
                             <span>{d.clinicName || "CareScribe Clinic"}</span>
                           </div>
 
-                          <div className="pd-meta-item">
-                            <FaMapMarkerAlt className="pd-meta-icon location" />
+                          <div className={tw("pd-meta-item")}>
+                            <FaMapMarkerAlt className={tw("pd-meta-icon location")} />
                             <span>{d.address || d.city || "Ahmedabad"}</span>
                           </div>
 
                           {d.distanceKm !== null && d.distanceKm !== undefined && (
-                            <div className={`pd-distance-pill ${d.distanceKm <= 50 ? "near" : "far"}`}>
+                            <div className={tw(`pd-distance-pill ${d.distanceKm <= 50 ? "near" : "far"}`)}>
                               <span>
                                 <FaMapMarkerAlt style={{ marginRight: 4 }} />
                                 {d.distanceKm < 1 ? "< 1 km away" : `${d.distanceKm} km away`}
@@ -1157,8 +1159,8 @@ export default function PatientDoctors() {
                           )}
 
                           {d.mobile && (
-                            <div className="pd-meta-item">
-                              <FaPhoneAlt className="pd-meta-icon phone" />
+                            <div className={tw("pd-meta-item")}>
+                              <FaPhoneAlt className={tw("pd-meta-icon phone")} />
                               <span>{d.mobile}</span>
                             </div>
                           )}
@@ -1167,11 +1169,11 @@ export default function PatientDoctors() {
                     </div>
 
                     {/* Conditions / Services Chips */}
-                    <div className="pd-treats-row">
-                      <span className="pd-treats-lbl">Services:</span>
-                      <div className="pd-treats-chips">
+                    <div className={tw("pd-treats-row")}>
+                      <span className={tw("pd-treats-lbl")}>Services:</span>
+                      <div className={tw("pd-treats-chips")}>
                         {conditionsTreated.map((item, idx) => (
-                          <span key={idx} className="pd-treat-tag">
+                          <span key={idx} className={tw("pd-treat-tag")}>
                             {item}
                           </span>
                         ))}
@@ -1180,15 +1182,15 @@ export default function PatientDoctors() {
                   </div>
 
                   {/* Right: Appointment Slot Booking Box */}
-                  <div className={`pd-booking-box ${isDoctorBooked ? "booked" : ""}`}>
-                    <div className="pd-booking-header">
-                      <span className={`pd-status-pill ${isDoctorBooked ? "booked" : "available"}`}>
-                        <span className="pd-status-indicator-dot" />
+                  <div className={tw(`pd-booking-box ${isDoctorBooked ? "booked" : ""}`)}>
+                    <div className={tw("pd-booking-header")}>
+                      <span className={tw(`pd-status-pill ${isDoctorBooked ? "booked" : "available"}`)}>
+                        <span className={tw("pd-status-indicator-dot")} />
                         {isDoctorBooked ? "Upcoming Confirmed" : "Available Today"}
                       </span>
                       {!isDoctorBooked && pastAppointment && (
                         <span
-                          className="pd-past-visit-tag"
+                          className={tw("pd-past-visit-tag")}
                           style={{
                             fontSize: "11px",
                             color: "#64748b",
@@ -1203,14 +1205,14 @@ export default function PatientDoctors() {
                       )}
                     </div>
 
-                    <div className="pd-slots-form">
-                      <div className="pd-slot-field">
-                        <label className="pd-slot-label">
+                    <div className={tw("pd-slots-form")}>
+                      <div className={tw("pd-slot-field")}>
+                        <label className={tw("pd-slot-label")}>
                           <FaCalendarAlt /> Date
                         </label>
                         <input
                           type="date"
-                          className="pd-slot-input"
+                          className={tw("pd-slot-input")}
                           value={selectedDate}
                           min={getTodayDateStr()}
                           onChange={(e) => {
@@ -1224,8 +1226,8 @@ export default function PatientDoctors() {
                       </div>
 
                       {(selectedDate || isDoctorBooked) && (
-                      <div className="pd-slot-field">
-                        <label className="pd-slot-label">
+                      <div className={tw("pd-slot-field")}>
+                        <label className={tw("pd-slot-label")}>
                           <FaClock /> Time Slot
                         </label>
                         {(() => {
@@ -1278,7 +1280,7 @@ export default function PatientDoctors() {
 
                     <button
                       type="button"
-                      className={`pd-book-btn ${isDoctorBooked ? "confirmed" : ""}`}
+                      className={tw(`pd-book-btn ${isDoctorBooked ? "confirmed" : ""}`)}
                       onClick={() => handleBook(d.id)}
                       disabled={isDoctorBooked}
                     >
@@ -1294,19 +1296,19 @@ export default function PatientDoctors() {
                     </button>
 
                     {isDoctorBooked && (
-                      <div className="pd-booked-actions">
+                      <div className={tw("pd-booked-actions")}>
                         <a
                           href={makeGoogleCalendarUrl(d, selectedDate, selectedTime)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="pd-cal-link-btn"
+                          className={tw("pd-cal-link-btn")}
                           title="Add to Google Calendar for phone alerts"
                         >
                           <FaCalendarAlt /> Add to Google Calendar
                         </a>
                         <button
                           type="button"
-                          className="pd-book-another-btn"
+                          className={tw("pd-book-another-btn")}
                           onClick={() => openBookingModal(d)}
                         >
                           + Book Another Appointment
@@ -1321,9 +1323,9 @@ export default function PatientDoctors() {
         </div>
       ) : (
         /* ── TABLE VIEW ── */
-        <div className="pd-table-card">
-          <div className="pd-table-wrap">
-            <table className="pd-table">
+        <div className={tw("pd-table-card")}>
+          <div className={tw("pd-table-wrap")}>
+            <table className={tw("pd-table")}>
               <thead>
                 <tr>
                   <th>Doctor</th>
@@ -1354,26 +1356,26 @@ export default function PatientDoctors() {
                       : "");
 
                   return (
-                    <tr key={d.id} className={isDoctorBooked ? "row-booked" : ""}>
+                    <tr key={d.id} className={tw(isDoctorBooked ? "row-booked" : "")}>
                       <td>
-                        <div className="pd-table-doc-cell">
+                        <div className={tw("pd-table-doc-cell")}>
                           <div
-                            className="pd-table-avatar"
+                            className={tw("pd-table-avatar")}
                             style={{ background: specColor.avatar }}
                           >
                             {getDoctorInitials(d.name)}
                           </div>
-                          <div className="pd-table-doc-meta">
-                            <strong className="pd-table-doc-name">Dr. {d.name}</strong>
-                            <span className="pd-table-doc-sub">
-                              <span className="pulse-dot-tiny"></span> Verified Doctor
+                          <div className={tw("pd-table-doc-meta")}>
+                            <strong className={tw("pd-table-doc-name")}>Dr. {d.name}</strong>
+                            <span className={tw("pd-table-doc-sub")}>
+                              <span className={tw("pulse-dot-tiny")}></span> Verified Doctor
                             </span>
                           </div>
                         </div>
                       </td>
                       <td>
                         <span
-                          className="pd-doc-spec-badge"
+                          className={tw("pd-doc-spec-badge")}
                           style={{
                             backgroundColor: specColor.bg,
                             color: specColor.text,
@@ -1384,15 +1386,15 @@ export default function PatientDoctors() {
                         </span>
                       </td>
                       <td>
-                        <div className="pd-table-exp-pill">
+                        <div className={tw("pd-table-exp-pill")}>
                           {d.experience ? `${d.experience} Years` : "3+ Years"}
                         </div>
                       </td>
                       <td>
-                        <div className="pd-table-loc-block">
-                          <strong className="pd-table-clinic-name">{d.clinicName || "CareScribe Clinic"}</strong>
-                          <span className="pd-table-loc-sub">
-                            <FaMapMarkerAlt className="loc-pin-icon" />
+                        <div className={tw("pd-table-loc-block")}>
+                          <strong className={tw("pd-table-clinic-name")}>{d.clinicName || "CareScribe Clinic"}</strong>
+                          <span className={tw("pd-table-loc-sub")}>
+                            <FaMapMarkerAlt className={tw("loc-pin-icon")} />
                             {d.address || d.city || "Ahmedabad"}
                             {d.distanceKm !== null && d.distanceKm !== undefined
                               ? ` · ${d.distanceKm < 1 ? "< 1 km away" : `${d.distanceKm} km away`}${d.distanceKm <= 35 ? " (Nearby)" : ""}`
@@ -1401,19 +1403,19 @@ export default function PatientDoctors() {
                         </div>
                       </td>
                       <td>
-                        <div className="pd-table-contact-cell">
-                          <FaPhoneAlt className="contact-icon" />
+                        <div className={tw("pd-table-contact-cell")}>
+                          <FaPhoneAlt className={tw("contact-icon")} />
                           <span>{d.mobile || "—"}</span>
                         </div>
                       </td>
                       <td>
-                        <div className="pd-table-action-cell">
+                        <div className={tw("pd-table-action-cell")}>
                           {isDoctorBooked ? (
-                            <div className="pd-table-booked-group">
-                              <span className="pd-table-confirmed-tag">
+                            <div className={tw("pd-table-booked-group")}>
+                              <span className={tw("pd-table-confirmed-tag")}>
                                 <FaCheckCircle /> Confirmed
                               </span>
-                              <span className="pd-table-slot-text">
+                              <span className={tw("pd-table-slot-text")}>
                                 {selectedDate} · {formatTimeTo12Hour(selectedTime)}
                               </span>
                               <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
@@ -1421,7 +1423,7 @@ export default function PatientDoctors() {
                                   href={makeGoogleCalendarUrl(d, selectedDate, selectedTime)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="pd-table-gcal-link"
+                                  className={tw("pd-table-gcal-link")}
                                   title="Add to Google Calendar"
                                 >
                                   <FaCalendarAlt /> Sync
@@ -1448,7 +1450,7 @@ export default function PatientDoctors() {
                           ) : (
                             <button
                               type="button"
-                              className="pd-table-book-action-btn"
+                              className={tw("pd-table-book-action-btn")}
                               onClick={() => openBookingModal(d)}
                             >
                               <FaCalendarCheck /> Book Appointment
@@ -1467,16 +1469,16 @@ export default function PatientDoctors() {
 
       {/* ── APPOINTMENT BOOKING MODAL FOR TABLE VIEW ── */}
       {modalDoctor && (
-        <div className="patient-modal-overlay" onClick={() => !isSubmittingModal && setModalDoctor(null)}>
-          <div className="patient-modal-card" style={{ maxWidth: "560px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+        <div className={tw("patient-modal-overlay")} onClick={() => !isSubmittingModal && setModalDoctor(null)}>
+          <div className={tw("patient-modal-card")} style={{ maxWidth: "560px" }} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>Book Doctor Consultation</h3>
                 <p>Confirmed OPD Visit</p>
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => !isSubmittingModal && setModalDoctor(null)}
                 aria-label="Close modal"
               >
@@ -1484,32 +1486,32 @@ export default function PatientDoctors() {
               </button>
             </div>
 
-            <div className="patient-modal-body">
+            <div className={tw("patient-modal-body")}>
               {/* Doctor summary */}
-              <div className="pd-modal-doc-summary" style={{ margin: "0 0 18px 0" }}>
+              <div className={tw("pd-modal-doc-summary")} style={{ margin: "0 0 18px 0" }}>
                 <div
-                  className="pd-modal-avatar"
+                  className={tw("pd-modal-avatar")}
                   style={{ background: getSpecialtyColor(modalDoctor.specialty).avatar }}
                 >
                   {getDoctorInitials(modalDoctor.name)}
                 </div>
-                <div className="pd-modal-doc-info">
+                <div className={tw("pd-modal-doc-info")}>
                   <h4>Dr. {modalDoctor.name}</h4>
-                  <span className="pd-modal-spec">
+                  <span className={tw("pd-modal-spec")}>
                     {modalDoctor.specialty || "N/A"}
                   </span>
-                  <p className="pd-modal-clinic">
+                  <p className={tw("pd-modal-clinic")}>
                     <FaMapMarkerAlt /> {modalDoctor.clinicName || "N/A"}, {modalDoctor.city || "N/A"}
                   </p>
-                  <p className="pd-modal-clinic" style={{ marginTop: "4px", color: "#0284c7" }}>
+                  <p className={tw("pd-modal-clinic")} style={{ marginTop: "4px", color: "#0284c7" }}>
                     <FaClock /> OPD Timing: <strong>{modalDoctor.timing || "N/A"}</strong>
                   </p>
                 </div>
               </div>
 
               {/* Booking Form */}
-              <div className="modal-form-grid">
-                <div className="modal-form-field">
+              <div className={tw("modal-form-grid")}>
+                <div className={tw("modal-form-field")}>
                   <label>
                     <FaCalendarAlt /> Appointment Date
                   </label>
@@ -1526,7 +1528,7 @@ export default function PatientDoctors() {
                 </div>
 
                 {modalDate && (
-                <div className="modal-form-field">
+                <div className={tw("modal-form-field")}>
                   <label>
                     <FaClock /> Consultation Time Slot
                   </label>
@@ -1570,16 +1572,16 @@ export default function PatientDoctors() {
                 )}
               </div>
 
-              <div className="pd-modal-guarantee-note" style={{ margin: 0 }}>
-                <FaCheckCircle className="text-green" />
+              <div className={tw("pd-modal-guarantee-note")} style={{ margin: 0 }}>
+                <FaCheckCircle className={tw("text-green")} />
                 <span>Instant confirmed slot with automated reminders &amp; Google Calendar sync</span>
               </div>
             </div>
 
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setModalDoctor(null)}
                 disabled={isSubmittingModal}
               >
@@ -1587,7 +1589,7 @@ export default function PatientDoctors() {
               </button>
               <button
                 type="button"
-                className="modal-save-btn"
+                className={tw("modal-save-btn")}
                 onClick={handleModalConfirm}
                 disabled={isSubmittingModal}
               >
@@ -1603,23 +1605,23 @@ export default function PatientDoctors() {
       )}
 
       {/* ── PAGINATION CONTROLS ── */}
-      <div className="pd-pagination-bar">
+      <div className={tw("pd-pagination-bar")}>
         <button
           type="button"
-          className="pd-page-nav-btn"
+          className={tw("pd-page-nav-btn")}
           onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
           disabled={currentPage === 1}
         >
           <FaChevronLeft style={{ marginRight: 6 }} /> Previous
         </button>
 
-        <span className="pd-page-indicator-pill">
+        <span className={tw("pd-page-indicator-pill")}>
           Page {currentPage} of {totalPages}
         </span>
 
         <button
           type="button"
-          className="pd-page-nav-btn"
+          className={tw("pd-page-nav-btn")}
           onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
           disabled={currentPage === totalPages}
         >

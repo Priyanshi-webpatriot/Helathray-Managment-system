@@ -9,10 +9,11 @@ import Doctors from "./pages/Doctors";
 import Appointments from "./pages/Appointments";
 import PatientsDetails from "./pages/PatientsDetails";
 import Layout from "./pages/Layout";
-import "./index.css";
+
 import PatientDoctors from "./pages/PatientDoctors";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import "./styles/designSystem.css";
 import PatientProfile from "./pages/PatientProfile";
 import PatientAppointments from "./pages/PatientAppointments";
 import PatientNotesPage from "./pages/PatientNotesPage";
@@ -22,7 +23,6 @@ import DoctorPatientHistory from "./pages/DoctorPatientHistory";
 import GuestFeaturePreview from "./pages/GuestFeaturePreview";
 import OpdManagement from "./pages/OpdManagement";
 import CustomCursor from "./components/CustomCursor";
-import "./styles/designSystem.css";
 
 const RequireAuth = ({ children, roles }) => {
   const token = localStorage.getItem("token");

@@ -2333,7 +2333,7 @@
   border-top-color: #0284c7;
 }
 .gfp-cap-card.gfp-cap-teal {
-  border-top-color: #0284c7;
+  border-top-color: #10b981;
 }
 .gfp-cap-card.gfp-cap-indigo {
   border-top-color: #6366f1;
@@ -2360,8 +2360,8 @@
 }
 
 .gfp-cap-teal .gfp-cap-icon {
-  background: #e0f2fe;
-  color: #0284c7;
+  background: #ecfdf5;
+  color: #10b981;
 }
 
 .gfp-cap-indigo .gfp-cap-icon {

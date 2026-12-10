@@ -1,7 +1,9 @@
+import "../styles/appointment.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
 import API from "../api";
-import "../styles/appointment.css";
+
 import { BsCalendar2Check, BsCalendarCheck, BsClock, BsInbox } from "react-icons/bs";
 import { FaChevronLeft, FaChevronRight, FaTimes, FaUserMd } from "react-icons/fa";
 import { toast } from "react-toastify";
@@ -147,19 +149,19 @@ export default function PatientAppointments() {
     : generateDoctorSlots();
 
   return (
-    <div className="appt-page" style={{ maxWidth: 1120, margin: "0 auto", paddingTop: 28 }}>
-      <div className="appt-page-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
-        <div className="appt-header-left">
-          <div className="appt-header-icon">
+    <div className={tw("appt-page")} style={{ maxWidth: 1120, margin: "0 auto", paddingTop: 28 }}>
+      <div className={tw("appt-page-header")} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 14 }}>
+        <div className={tw("appt-header-left")}>
+          <div className={tw("appt-header-icon")}>
             <BsCalendar2Check />
           </div>
           <div>
-            <h1 className="appt-page-title">My Appointments</h1>
-            <p className="appt-page-subtitle">View and manage your doctor visits, including completed consultations</p>
+            <h1 className={tw("appt-page-title")}>My Appointments</h1>
+            <p className={tw("appt-page-subtitle")}>View and manage your doctor visits, including completed consultations</p>
           </div>
         </div>
 
-        <Link to="/patient-doctors" className="appt-book-btn" style={{ textDecoration: "none" }}>
+        <Link to="/patient-doctors" className={tw("appt-book-btn")} style={{ textDecoration: "none" }}>
           <FaUserMd />
           <span>Book New Appointment</span>
         </Link>
@@ -177,7 +179,7 @@ export default function PatientAppointments() {
           <button
             key={tab.key}
             type="button"
-            className="appt-page-btn"
+            className={tw("appt-page-btn")}
             style={{
               background: filter === tab.key ? "#0284c7" : "#ffffff",
               color: filter === tab.key ? "#ffffff" : "#475569",
@@ -193,9 +195,9 @@ export default function PatientAppointments() {
         ))}
       </div>
 
-      <div className="appt-list-card">
-        <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
-          <h3 className="appt-list-title">
+      <div className={tw("appt-list-card")}>
+        <div className={tw("appt-list-header")} style={{ flexWrap: "wrap", gap: "12px" }}>
+          <h3 className={tw("appt-list-title")}>
             <BsCalendar2Check />
             Appointments
           </h3>
@@ -226,23 +228,23 @@ export default function PatientAppointments() {
               <option value="AFTERNOON">Afternoon (12–5 PM)</option>
               <option value="EVENING">Evening (5 PM+)</option>
             </CustomSelect>
-            <span className="appt-list-count">{filteredAppointments.length} total</span>
+            <span className={tw("appt-list-count")}>{filteredAppointments.length} total</span>
           </div>
         </div>
 
         {loading ? (
-          <div className="appt-empty">
-            <p className="appt-empty-desc">Loading your appointments...</p>
+          <div className={tw("appt-empty")}>
+            <p className={tw("appt-empty-desc")}>Loading your appointments...</p>
           </div>
         ) : filteredAppointments.length === 0 ? (
-          <div className="appt-empty">
-            <BsInbox className="appt-empty-icon" />
-            <h4 className="appt-empty-title">No appointments found</h4>
-            <p className="appt-empty-desc">Book a consultation with any verified specialist.</p>
+          <div className={tw("appt-empty")}>
+            <BsInbox className={tw("appt-empty-icon")} />
+            <h4 className={tw("appt-empty-title")}>No appointments found</h4>
+            <p className={tw("appt-empty-desc")}>Book a consultation with any verified specialist.</p>
           </div>
         ) : (
-          <div className="appt-table-wrap">
-            <table className="appt-table">
+          <div className={tw("appt-table-wrap")}>
+            <table className={tw("appt-table")}>
               <thead>
                 <tr>
                   <th>Doctor</th>
@@ -268,41 +270,41 @@ export default function PatientAppointments() {
                   return (
                     <tr key={a.id}>
                       <td>
-                        <div className="appt-doctor-row">
-                          <div className="appt-doctor-avatar">
+                        <div className={tw("appt-doctor-row")}>
+                          <div className={tw("appt-doctor-avatar")}>
                             {a.doctor?.name?.[0]?.toUpperCase() || "D"}
                           </div>
                           <div>
-                            <div className="appt-cell-primary">Dr. {a.doctor?.name || "Doctor"}</div>
+                            <div className={tw("appt-cell-primary")}>Dr. {a.doctor?.name || "Doctor"}</div>
                             {a.doctor?.specialty && (
-                              <span className="appt-spec-chip">{a.doctor.specialty}</span>
+                              <span className={tw("appt-spec-chip")}>{a.doctor.specialty}</span>
                             )}
                           </div>
                         </div>
                       </td>
                       <td>
-                        <div className="appt-date-cell">
+                        <div className={tw("appt-date-cell")}>
                           <BsCalendarCheck />
                           {formatDateToDDMMYYYY(a.date)}
                         </div>
                       </td>
                       <td>
-                        <div className="appt-date-cell">
+                        <div className={tw("appt-date-cell")}>
                           <BsClock />
                           {formatTimeTo12Hour(a.time) || "—"}
                         </div>
                       </td>
                       <td>
-                        <span className={statusClass}>
-                          <span className="appt-status-dot" />
+                        <span className={tw(statusClass)}>
+                          <span className={tw("appt-status-dot")} />
                           {label}
                         </span>
                       </td>
                       <td>
-                        <div className="appt-actions-cell">
+                        <div className={tw("appt-actions-cell")}>
                           <button
                             type="button"
-                            className="appt-action-btn reschedule"
+                            className={tw("appt-action-btn reschedule")}
                             disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes(st)}
                             onClick={() => openReschedule(a)}
                           >
@@ -310,7 +312,7 @@ export default function PatientAppointments() {
                           </button>
                           <button
                             type="button"
-                            className="appt-action-btn cancel"
+                            className={tw("appt-action-btn cancel")}
                             disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes(st)}
                             onClick={() => handleCancel(a)}
                           >
@@ -327,23 +329,23 @@ export default function PatientAppointments() {
         )}
 
         {/* Pagination */}
-        <div className="appt-pagination">
+        <div className={tw("appt-pagination")}>
           <button
             type="button"
-            className="appt-page-btn"
+            className={tw("appt-page-btn")}
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
           >
             <FaChevronLeft /> Prev
           </button>
 
-          <span className="appt-page-info">
+          <span className={tw("appt-page-info")}>
             Page {Math.min(page, totalPages)} of {totalPages}
           </span>
 
           <button
             type="button"
-            className="appt-page-btn"
+            className={tw("appt-page-btn")}
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
           >
@@ -354,9 +356,9 @@ export default function PatientAppointments() {
 
       {/* ── RESCHEDULE MODAL ── */}
       {rescheduleAppt && (
-        <div className="patient-modal-overlay" onClick={() => !actionLoading && setRescheduleAppt(null)}>
-          <div className="patient-modal-card" style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+        <div className={tw("patient-modal-overlay")} onClick={() => !actionLoading && setRescheduleAppt(null)}>
+          <div className={tw("patient-modal-card")} style={{ maxWidth: "500px" }} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>Reschedule Appointment</h3>
                 <p>
@@ -365,7 +367,7 @@ export default function PatientAppointments() {
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
                 aria-label="Close modal"
@@ -374,8 +376,8 @@ export default function PatientAppointments() {
               </button>
             </div>
 
-            <div className="patient-modal-body">
-              <div className="modal-form-field">
+            <div className={tw("patient-modal-body")}>
+              <div className={tw("modal-form-field")}>
                 <label>New Date</label>
                 <input
                   type="date"
@@ -389,14 +391,14 @@ export default function PatientAppointments() {
               </div>
 
               {rescheduleDate && (
-              <div className="modal-form-field" style={{ marginTop: 16 }}>
+              <div className={tw("modal-form-field")} style={{ marginTop: 16 }}>
                 <label>New Time Slot</label>
                 {loadingSlots ? (
-                  <p className="appt-cell-muted">Loading available slots...</p>
+                  <p className={tw("appt-cell-muted")}>Loading available slots...</p>
                 ) : rescheduleSlots.length === 0 ? (
-                  <p className="appt-cell-muted">No OPD shift scheduled on this day.</p>
+                  <p className={tw("appt-cell-muted")}>No OPD shift scheduled on this day.</p>
                 ) : (
-                  <div className="appt-modal-slots">
+                  <div className={tw("appt-modal-slots")}>
                     {rescheduleSlots.map((slot) => {
                       const isBooked =
                         rescheduleBookedSlots.includes(slot.value) ||
@@ -408,7 +410,7 @@ export default function PatientAppointments() {
                           key={slot.value}
                           type="button"
                           disabled={disabled}
-                          className={`appt-slot-chip ${rescheduleTime === slot.value ? "selected" : ""}`}
+                          className={tw(`appt-slot-chip ${rescheduleTime === slot.value ? "selected" : ""}`)}
                           onClick={() => setRescheduleTime(slot.value)}
                         >
                           {slot.label}
@@ -421,10 +423,10 @@ export default function PatientAppointments() {
               )}
             </div>
 
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setRescheduleAppt(null)}
                 disabled={actionLoading}
               >
@@ -432,7 +434,7 @@ export default function PatientAppointments() {
               </button>
               <button
                 type="button"
-                className="modal-save-btn"
+                className={tw("modal-save-btn")}
                 disabled={actionLoading || !rescheduleDate || !rescheduleTime}
                 onClick={handleRescheduleSubmit}
               >

@@ -1,6 +1,8 @@
+import "../styles/auth.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useState, useEffect } from "react";
 import API from "../api";
-import "../styles/auth.css";
+
 import { BsHospital, BsShieldLock, BsShieldCheck } from "react-icons/bs";
 import {
   FaLock,
@@ -150,43 +152,43 @@ export default function Login() {
   };
 
   return (
-    <div className="auth-page">
+    <div className={tw("auth-page font-sans")}>
 
       {/* ── LEFT BRAND PANEL ── */}
-      <div className="auth-brand-panel">
-        <div className="auth-logo-row">
-          <div className="auth-logo-box">
+      <div className={tw("auth-brand-panel")}>
+        <div className={tw("auth-logo-row")}>
+          <div className={tw("auth-logo-box")}>
             <BsHospital />
           </div>
           <div>
-            <p className="auth-logo-name">CareScribe</p>
-            <span className="auth-logo-sub">Clinical AI Portal</span>
+            <p className={tw("auth-logo-name")}>CareScribe</p>
+            <span className={tw("auth-logo-sub")}>Clinical AI Portal</span>
           </div>
         </div>
 
-        <h2 className="auth-panel-headline">
+        <h2 className={tw("auth-panel-headline")}>
           Welcome<br />
           <span>Back</span>
         </h2>
-        <p className="auth-panel-desc">
+        <p className={tw("auth-panel-desc")}>
           Sign in to access your personal health dashboard, appointment history, consultation notes, and clinical workspace.
         </p>
 
-        <div className="auth-panel-features">
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+        <div className={tw("auth-panel-features")}>
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             View upcoming appointments instantly
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             Access AI-generated clinical SOAP notes
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             Manage your health profile securely
           </div>
-          <div className="auth-feature-item">
-            <span className="auth-feature-dot" />
+          <div className={tw("auth-feature-item")}>
+            <span className={tw("auth-feature-dot")} />
             256-bit encrypted & HIPAA compliant
           </div>
         </div>
@@ -213,26 +215,26 @@ export default function Login() {
       </div>
 
       {/* ── RIGHT FORM PANEL ── */}
-      <div className="auth-form-panel">
-        <div className="auth-form-box">
+      <div className={tw("auth-form-panel")}>
+        <div className={tw("auth-form-box")}>
 
-          <div className="auth-form-header">
-            <p className="auth-form-eyebrow">Secure Access</p>
-            <h1 className="auth-form-title">Sign in to your account</h1>
-            <p className="auth-form-subtitle">
+          <div className={tw("auth-form-header")}>
+            <p className={tw("auth-form-eyebrow")}>Secure Access</p>
+            <h1 className={tw("auth-form-title")}>Sign in to your account</h1>
+            <p className={tw("auth-form-subtitle")}>
               Enter your registered email and password to continue.
             </p>
           </div>
 
-          <div className="auth-fields-stack">
+          <div className={tw("auth-fields-stack")}>
             {/* Email */}
-            <div className="auth-field">
+            <div className={tw("auth-field")}>
               <label>
                 <FaEnvelope style={{ marginRight: 6, color: "#0284c7", verticalAlign: "-2px" }} />
                 Email Address
               </label>
               <input
-                className={`auth-input${errors.email ? " auth-input-error" : ""}`}
+                className={tw(`auth-input${errors.email ? " auth-input-error" : ""}`)}
                 type="email"
                 placeholder="you@example.com"
                 value={form.email}
@@ -250,14 +252,14 @@ export default function Login() {
             </div>
 
             {/* Password */}
-            <div className="auth-field" style={{ position: "relative" }}>
+            <div className={tw("auth-field")} style={{ position: "relative" }}>
               <label>
                 <FaLock style={{ marginRight: 6, color: "#0284c7", verticalAlign: "-2px" }} />
                 Password
               </label>
               <div style={{ position: "relative" }}>
                 <input
-                  className={`auth-input${errors.password ? " auth-input-error" : ""}`}
+                  className={tw(`auth-input${errors.password ? " auth-input-error" : ""}`)}
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   value={form.password}
@@ -321,7 +323,7 @@ export default function Login() {
 
           {/* Submit */}
           <button
-            className="auth-submit-btn"
+            className={tw("auth-submit-btn")}
             onClick={handleLogin}
             disabled={loading}
           >
@@ -329,12 +331,12 @@ export default function Login() {
             <span>{loading ? "Signing In..." : "Sign In to Portal"}</span>
           </button>
 
-          <div className="auth-footer-link">
+          <div className={tw("auth-footer-link")}>
             Don&apos;t have an account?{" "}
             <Link to="/register">Create an account</Link>
           </div>
 
-          <div className="auth-security-note">
+          <div className={tw("auth-security-note")}>
             <BsShieldLock />
             <span>HIPAA Compliant · 256-bit Encrypted · Secure Medical Directory</span>
           </div>
@@ -345,18 +347,18 @@ export default function Login() {
       {/* ── FORGOT PASSWORD MODAL ── */}
       {forgotModalOpen && (
         <div
-          className="patient-modal-overlay"
+          className={tw("patient-modal-overlay auth-forgot-modal-overlay")}
           onClick={(e) => {
             if (e.target === e.currentTarget) closeForgotModal();
           }}
         >
           <div
-            className="patient-modal-card"
+            className={tw("patient-modal-card auth-forgot-modal-card")}
             style={{ maxWidth: 460 }}
           >
             {/* Modal Header */}
-            <div className="patient-modal-header">
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <div className={tw("patient-modal-header auth-forgot-modal-header")}>
+              <div className={tw("auth-forgot-modal-heading")} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 <div
                   style={{
                     width: 38,
@@ -385,7 +387,7 @@ export default function Login() {
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={closeForgotModal}
                 aria-label="Close modal"
               >
@@ -394,7 +396,7 @@ export default function Login() {
             </div>
 
             {/* Modal Body */}
-            <div className="patient-modal-body">
+            <div className={tw("patient-modal-body auth-forgot-modal-body")}>
               {forgotError && (
                 <div
                   style={{
@@ -422,13 +424,13 @@ export default function Login() {
                     Enter the email address associated with your account. We will send you a 6-digit verification code.
                   </p>
 
-                  <div className="auth-field" style={{ marginBottom: 20 }}>
+                  <div className={tw("auth-field")} style={{ marginBottom: 20 }}>
                     <label>
                       <FaEnvelope style={{ marginRight: 6, color: "#0284c7" }} />
                       Registered Email Address
                     </label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       type="email"
                       placeholder="e.g. yourname@example.com"
                       value={forgotEmail}
@@ -439,7 +441,7 @@ export default function Login() {
 
                   <button
                     type="submit"
-                    className="auth-submit-btn"
+                    className={tw("auth-submit-btn")}
                     style={{ width: "100%", justifyContent: "center" }}
                     disabled={forgotLoading}
                   >
@@ -452,6 +454,7 @@ export default function Login() {
               {forgotStep === 2 && (
                 <form onSubmit={handleResetPassword}>
                   <div
+                    className={tw("auth-reset-email-notice")}
                     style={{
                       background: "#f8fafc",
                       border: "1px solid #e2e8f0",
@@ -460,9 +463,6 @@ export default function Login() {
                       marginBottom: 16,
                       fontSize: 12.5,
                       color: "#475569",
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
                     }}
                   >
                     <span>Code sent to: <strong>{forgotEmail}</strong></span>
@@ -476,13 +476,13 @@ export default function Login() {
                   </div>
 
                   {/* 6-digit OTP */}
-                  <div className="auth-field" style={{ marginBottom: 16 }}>
+                  <div className={tw("auth-field")} style={{ marginBottom: 16 }}>
                     <label>
                       <FaKey style={{ marginRight: 6, color: "#0284c7" }} />
                       6-Digit Verification Code
                     </label>
                     <input
-                      className="auth-input"
+                      className={tw("auth-input")}
                       type="text"
                       maxLength={6}
                       placeholder="e.g. 123456"
@@ -494,14 +494,14 @@ export default function Login() {
                   </div>
 
                   {/* New Password */}
-                  <div className="auth-field" style={{ marginBottom: 16 }}>
+                  <div className={tw("auth-field")} style={{ marginBottom: 16 }}>
                     <label>
                       <FaLock style={{ marginRight: 6, color: "#0284c7" }} />
                       New Password (min. 8 characters)
                     </label>
                     <div style={{ position: "relative" }}>
                       <input
-                        className="auth-input"
+                        className={tw("auth-input")}
                         type={showNewPass ? "text" : "password"}
                         placeholder="Create new password"
                         value={newPassword}
@@ -529,14 +529,14 @@ export default function Login() {
                   </div>
 
                   {/* Confirm New Password */}
-                  <div className="auth-field" style={{ marginBottom: 20 }}>
+                  <div className={tw("auth-field")} style={{ marginBottom: 20 }}>
                     <label>
                       <FaLock style={{ marginRight: 6, color: "#0284c7" }} />
                       Confirm New Password
                     </label>
                     <div style={{ position: "relative" }}>
                       <input
-                        className="auth-input"
+                        className={tw("auth-input")}
                         type={showConfirmPass ? "text" : "password"}
                         placeholder="Re-enter new password"
                         value={confirmPassword}
@@ -565,7 +565,7 @@ export default function Login() {
 
                   <button
                     type="submit"
-                    className="auth-submit-btn"
+                    className={tw("auth-submit-btn")}
                     style={{ width: "100%", justifyContent: "center" }}
                     disabled={forgotLoading}
                   >
@@ -626,7 +626,7 @@ export default function Login() {
                   </p>
                   <button
                     type="button"
-                    className="auth-submit-btn"
+                    className={tw("auth-submit-btn")}
                     onClick={handleFinishReset}
                     style={{ width: "100%", justifyContent: "center" }}
                   >

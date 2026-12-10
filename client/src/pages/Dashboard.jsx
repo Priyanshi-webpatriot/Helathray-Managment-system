@@ -1,7 +1,11 @@
-import { useEffect, useState } from "react";
 import "../styles/dashboard.css";
 import "../styles/patientWebsite.css";
 import "../styles/doctorWebsite.css";
+import { tw } from "../utils/cssUtilities.js";
+import { useEffect, useState } from "react";
+
+
+
 import { 
   FaUserInjured, FaUserMd, FaCalendarCheck, FaUserCircle, FaHeartbeat, FaChartLine,
   FaSearch, FaMapMarkerAlt, FaNotesMedical, FaStar, FaPhoneAlt, FaCheckCircle,
@@ -489,35 +493,35 @@ export default function Dashboard() {
     };
 
     return (
-      <div className="patient-website-home">
+      <div className={tw("patient-website-home")}>
         {/* ── 1. PRACTO & NEXOPD SIGNATURE HERO & DUAL SEARCH BAR ── */}
-        <section className="practo-hero-banner">
-          <div className="practo-hero-inner">
-            <div className="hero-eyebrow-pill">
-              <span className="hero-sparkle-dot"></span>
+        <section className={tw("practo-hero-banner")}>
+          <div className={tw("practo-hero-inner")}>
+            <div className={tw("hero-eyebrow-pill")}>
+              <span className={tw("hero-sparkle-dot")}></span>
               <span>Smart &amp; Reliable Healthcare</span>
             </div>
 
-            <h1 className="practo-hero-heading">
+            <h1 className={tw("practo-hero-heading")}>
               Your Home for Health, {user?.name || "Patient"}
             </h1>
-            <p className="practo-hero-subheading">
+            <p className={tw("practo-hero-subheading")}>
               Find and book confirmed in-clinic appointments or consult top verified doctors online
             </p>
 
             {/* Search Bar */}
-            <form className="practo-search-container" onSubmit={handleSearchSubmit}>
-              <div className="practo-search-doctor">
+            <form className={tw("practo-search-container")} onSubmit={handleSearchSubmit}>
+              <div className={tw("practo-search-doctor")}>
                 <FaSearch />
                 <input
                   type="text"
-                  className="practo-search-input"
+                  className={tw("practo-search-input")}
                   placeholder="Search doctors, specialties (e.g. Cardiologist, Orthopedic)..."
                   value={patientSearch}
                   onChange={(e) => setPatientSearch(e.target.value)}
                 />
               </div>
-              <button type="submit" className="practo-search-submit-btn">
+              <button type="submit" className={tw("practo-search-submit-btn")}>
                 <FaSearch style={{ marginRight: "6px", fontSize: "13px" }} />
                 Find Doctors
               </button>
@@ -527,8 +531,8 @@ export default function Dashboard() {
 
         {/* ── 2. SEPARATE DESIGN: DEDICATED CLINIC & OPD LOCATION DIRECTORY SECTION ── */}
         <section style={{ background: "linear-gradient(180deg, #f8fafc 0%, #e0f2fe 100%)", padding: "40px 0", borderBottom: "1px solid #e2e8f0" }}>
-          <div className="patient-web-container">
-            <div className="clinic-directory-banner-card">
+          <div className={tw("patient-web-container")}>
+            <div className={tw("clinic-directory-banner-card")}>
               <div>
                 <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", background: "#e0f2fe", color: "#0284c7", padding: "4px 14px", borderRadius: "20px", fontSize: "12px", fontWeight: "800", textTransform: "uppercase", marginBottom: "16px" }}>
                   <BsHospital /> Registered Clinic Directory
@@ -584,38 +588,38 @@ export default function Dashboard() {
         </section>
 
         {/* ── 5. PATIENT CONSULTATION ACTIVITY TREND ── */}
-        <section className="home-section-spacious home-section-bg-soft">
-          <div className="patient-web-container">
-            <div className="home-section-header">
-              <span className="home-section-eyebrow">MY CONSULTATION ACTIVITY</span>
-              <h2 className="home-section-title">Your Consultation Activity Trend</h2>
-              <p className="home-section-desc">
+        <section className={tw("home-section-spacious home-section-bg-soft")}>
+          <div className={tw("patient-web-container")}>
+            <div className={tw("home-section-header")}>
+              <span className={tw("home-section-eyebrow")}>MY CONSULTATION ACTIVITY</span>
+              <h2 className={tw("home-section-title")}>Your Consultation Activity Trend</h2>
+              <p className={tw("home-section-desc")}>
                 Track your appointment frequency and consultation timeline with CareScribe doctors
               </p>
             </div>
 
-            <div className="practo-dashboard-insights">
+            <div className={tw("practo-dashboard-insights")}>
               {/* Trend Graph */}
-              <div className="practo-chart-card">
-                <div className="practo-chart-card-header">
-                  <div className="practo-chart-title">
+              <div className={tw("practo-chart-card")}>
+                <div className={tw("practo-chart-card-header")}>
+                  <div className={tw("practo-chart-title")}>
                     <h3>
                       <FaChartLine style={{ color: "#14bef0" }} />
                       <span>My Consultation Activity Trend</span>
                     </h3>
                     <p>Aggregated timeline of your appointments with CareScribe doctors</p>
                   </div>
-                  <div className="chart-filters">
+                  <div className={tw("chart-filters")}>
                     <button
                       type="button"
-                      className={`chart-filter-btn ${activeRange === "week" ? "active" : ""}`}
+                      className={tw(`chart-filter-btn ${activeRange === "week" ? "active" : ""}`)}
                       onClick={() => setActiveRange("week")}
                     >
                       7 Days
                     </button>
                     <button
                       type="button"
-                      className={`chart-filter-btn ${activeRange === "month" ? "active" : ""}`}
+                      className={tw(`chart-filter-btn ${activeRange === "month" ? "active" : ""}`)}
                       onClick={() => setActiveRange("month")}
                     >
                       4 Weeks
@@ -623,9 +627,9 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="svg-chart-container">
+                <div className={tw("svg-chart-container")}>
                   <svg
-                    className="interactive-area-svg"
+                    className={tw("interactive-area-svg")}
                     viewBox={`0 0 ${width} ${height}`}
                   >
                     <defs>
@@ -635,9 +639,9 @@ export default function Dashboard() {
                       </linearGradient>
                     </defs>
 
-                    <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} className="svg-grid-line" />
-                    <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} className="svg-grid-line" />
-                    <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} className="svg-grid-line" />
+                    <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} className={tw("svg-grid-line")} />
+                    <line x1={paddingX} y1={height / 2} x2={width - paddingX} y2={height / 2} className={tw("svg-grid-line")} />
+                    <line x1={paddingX} y1={height - paddingY} x2={width - paddingX} y2={height - paddingY} className={tw("svg-grid-line")} />
 
                     <path d={areaPath} fill="url(#chartGradientPracto)" />
                     <path d={linePath} fill="none" stroke="#14bef0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
@@ -645,12 +649,12 @@ export default function Dashboard() {
                     {points.map((pt, i) => (
                       <g
                         key={i}
-                        className="chart-point-group"
+                        className={tw("chart-point-group")}
                         onMouseEnter={() => setHoveredPoint(pt)}
                         onMouseLeave={() => setHoveredPoint(null)}
                       >
-                        <circle cx={pt.x} cy={pt.y} r={hoveredPoint?.label === pt.label ? 6 : 4} className="chart-point" />
-                        <text x={pt.x} y={height - 8} className="svg-axis-text">
+                        <circle cx={pt.x} cy={pt.y} r={hoveredPoint?.label === pt.label ? 6 : 4} className={tw("chart-point")} />
+                        <text x={pt.x} y={height - 8} className={tw("svg-axis-text")}>
                           {pt.label}
                         </text>
                         {hoveredPoint?.label === pt.label && (
@@ -685,41 +689,41 @@ export default function Dashboard() {
         </section>
 
         {/* ── 6. PRACTO & NEXOPD TRUST GUARANTEE BANNER ── */}
-        <section className="home-section-spacious">
-          <div className="patient-web-container">
-            <div className="practo-guarantee-banner">
-              <div className="practo-guarantee-header">
+        <section className={tw("home-section-spacious")}>
+          <div className={tw("patient-web-container")}>
+            <div className={tw("practo-guarantee-banner")}>
+              <div className={tw("practo-guarantee-header")}>
                 <h2>The CareScribe Quality Guarantee</h2>
                 <p>Enterprise medical quality standards for every patient consultation</p>
               </div>
 
-              <div className="practo-guarantee-grid">
-                <div className="practo-guarantee-item">
-                  <div className="guarantee-icon-wrapper shield">
+              <div className={tw("practo-guarantee-grid")}>
+                <div className={tw("practo-guarantee-item")}>
+                  <div className={tw("guarantee-icon-wrapper shield")}>
                     <FaShieldAlt />
                   </div>
                   <h4>100% Verified Doctors</h4>
                   <p>Every Doctor undergoes clinical license, degree, and credentials verification.</p>
                 </div>
 
-                <div className="practo-guarantee-item">
-                  <div className="guarantee-icon-wrapper bolt">
+                <div className={tw("practo-guarantee-item")}>
+                  <div className={tw("guarantee-icon-wrapper bolt")}>
                     <FaBolt />
                   </div>
                   <h4>Instant Confirmed Slots</h4>
                   <p>Guaranteed appointment bookings with zero waiting lines or phone delays.</p>
                 </div>
 
-                <div className="practo-guarantee-item">
-                  <div className="guarantee-icon-wrapper chat">
+                <div className={tw("practo-guarantee-item")}>
+                  <div className={tw("guarantee-icon-wrapper chat")}>
                     <FaComments />
                   </div>
                   <h4>24/7 Care Coordination</h4>
                   <p>Always available patient support team to assist with queries and bookings.</p>
                 </div>
 
-                <div className="practo-guarantee-item">
-                  <div className="guarantee-icon-wrapper lock">
+                <div className={tw("practo-guarantee-item")}>
+                  <div className={tw("guarantee-icon-wrapper lock")}>
                     <FaLock />
                   </div>
                   <h4>100% Safe &amp; Confidential</h4>
@@ -804,16 +808,16 @@ export default function Dashboard() {
 
         {/* ── QUICK EDIT PROFILE MODAL ── */}
         {isEditModalOpen && (
-          <div className="patient-modal-overlay" onClick={() => !profileSaving && setIsEditModalOpen(false)}>
-            <div className="patient-modal-card" onClick={(e) => e.stopPropagation()}>
-              <div className="patient-modal-header">
+          <div className={tw("patient-modal-overlay")} onClick={() => !profileSaving && setIsEditModalOpen(false)}>
+            <div className={tw("patient-modal-card")} onClick={(e) => e.stopPropagation()}>
+              <div className={tw("patient-modal-header")}>
                 <div>
                   <h3>Update Profile & Vitals</h3>
                   <p>Keep your electronic health record details accurate and up to date</p>
                 </div>
                 <button
                   type="button"
-                  className="patient-modal-close-btn"
+                  className={tw("patient-modal-close-btn")}
                   onClick={() => setIsEditModalOpen(false)}
                   disabled={profileSaving}
                 >
@@ -822,9 +826,9 @@ export default function Dashboard() {
               </div>
 
               <form onSubmit={handleSaveProfile}>
-                <div className="patient-modal-body">
-                  <div className="modal-form-grid">
-                    <div className="modal-form-field">
+                <div className={tw("patient-modal-body")}>
+                  <div className={tw("modal-form-grid")}>
+                    <div className={tw("modal-form-field")}>
                       <label>Full Name *</label>
                       <input
                         type="text"
@@ -835,7 +839,7 @@ export default function Dashboard() {
                       />
                     </div>
 
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Age (Years) *</label>
                       <input
                         type="number"
@@ -848,7 +852,7 @@ export default function Dashboard() {
                       />
                     </div>
 
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Biological Sex *</label>
                       <CustomSelect
                         value={profileForm.gender}
@@ -861,7 +865,7 @@ export default function Dashboard() {
                       </CustomSelect>
                     </div>
 
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Contact Phone *</label>
                       <PhoneInput
                         required
@@ -870,7 +874,7 @@ export default function Dashboard() {
                       />
                     </div>
 
-                    <div className="modal-form-field full-span">
+                    <div className={tw("modal-form-field full-span")}>
                       <label>Blood Group</label>
                       <CustomSelect
                         value={profileForm.bloodGroup}
@@ -888,7 +892,7 @@ export default function Dashboard() {
                       </CustomSelect>
                     </div>
 
-                    <div className="modal-form-field full-span">
+                    <div className={tw("modal-form-field full-span")}>
                       <label>Medical History / Allergies / Notes</label>
                       <textarea
                         rows={3}
@@ -900,10 +904,10 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="patient-modal-footer">
+                <div className={tw("patient-modal-footer")}>
                   <button
                     type="button"
-                    className="modal-cancel-btn"
+                    className={tw("modal-cancel-btn")}
                     onClick={() => setIsEditModalOpen(false)}
                     disabled={profileSaving}
                   >
@@ -911,7 +915,7 @@ export default function Dashboard() {
                   </button>
                   <button
                     type="submit"
-                    className="modal-save-btn"
+                    className={tw("modal-save-btn")}
                     disabled={profileSaving}
                   >
                     {profileSaving ? "Saving..." : "Save Changes"}
@@ -978,59 +982,59 @@ export default function Dashboard() {
       const currentTour = tourTabs.find((t) => t.id === activeDoctorTourTab) || tourTabs[0];
 
       return (
-        <div className="doctor-website-home">
+        <div className={tw("doctor-website-home")}>
           {/* ── 1. GUEST DOCTOR HERO WITH PRODUCT MOCKUP IMAGE ── */}
-          <section className="doc-guest-hero">
-            <div className="doc-guest-hero-inner">
-              <div className="doc-guest-hero-left">
-                <div className="hero-eyebrow-pill">
-                  <span className="hero-sparkle-dot"></span>
+          <section className={tw("doc-guest-hero")}>
+            <div className={tw("doc-guest-hero-inner")}>
+              <div className={tw("doc-guest-hero-left")}>
+                <div className={tw("hero-eyebrow-pill")}>
+                  <span className={tw("hero-sparkle-dot")}></span>
                   <span>CareScribe Doctor • Clinical AI Workspace</span>
                 </div>
 
-                <h1 className="doc-guest-hero-title">
+                <h1 className={tw("doc-guest-hero-title")}>
                   AI-Powered OPD, <span>SOAP Notes</span> &amp; Patient EHR
                 </h1>
 
-                <p className="doc-guest-hero-sub">
+                <p className={tw("doc-guest-hero-sub")}>
                   Spend more time with patients and less time typing. Manage appointments, generate structured SOAP notes from voice in seconds, and access encrypted EHR records in one unified clinic portal.
                 </p>
 
-                <div className="doc-guest-cta-row">
+                <div className={tw("doc-guest-cta-row")}>
                   <button
                     type="button"
-                    className="doc-guest-btn-primary"
+                    className={tw("doc-guest-btn-primary")}
                     onClick={() => navigate("/login")}
                   >
                     Doctor Sign In
                   </button>
                   <button
                     type="button"
-                    className="doc-guest-btn-secondary"
+                    className={tw("doc-guest-btn-secondary")}
                     onClick={() => navigate("/register", { state: { role: "doctor" } })}
                   >
                     Register Your Clinic
                   </button>
                 </div>
 
-                <div className="doc-guest-trust-row">
+                <div className={tw("doc-guest-trust-row")}>
                   <span><BsShieldCheck /> AES-256 Encrypted EHR</span>
                   <span><BsCheckCircleFill /> Automated OPD Reminders</span>
                 </div>
               </div>
 
-              <div className="doc-guest-hero-right">
-                <div className="doc-guest-mockup-wrap">
+              <div className={tw("doc-guest-hero-right")}>
+                <div className={tw("doc-guest-mockup-wrap")}>
                   <img
                     src="/images/doctor-preview/hero-dashboard.jpg"
                     alt="CareScribe Doctor Dashboard Preview"
-                    className="doc-guest-mockup-img"
+                    className={tw("doc-guest-mockup-img")}
                   />
-                  <div className="doc-guest-floating-badge badge-top-left">
+                  <div className={tw("doc-guest-floating-badge badge-top-left")}>
                     <BsShieldLock />
                     <span>HIPAA Encrypted</span>
                   </div>
-                  <div className="doc-guest-floating-badge badge-bottom-right">
+                  <div className={tw("doc-guest-floating-badge badge-bottom-right")}>
                     <FaBolt />
                     <span>10-sec SOAP Notes</span>
                   </div>
@@ -1040,24 +1044,24 @@ export default function Dashboard() {
           </section>
 
           {/* ── 2. INTERACTIVE 3-TAB VISUAL TOUR ── */}
-          <section id="doctor-feature-tour" className="doc-tour-section">
-            <div className="doc-tour-container">
-              <div className="doc-tour-header">
-                <span className="doc-preview-eyebrow">Interactive Product Tour</span>
-                <h2 className="doc-tour-heading">See CareScribe in Action</h2>
-                <p className="doc-tour-subheading">
+          <section id="doctor-feature-tour" className={tw("doc-tour-section")}>
+            <div className={tw("doc-tour-container")}>
+              <div className={tw("doc-tour-header")}>
+                <span className={tw("doc-preview-eyebrow")}>Interactive Product Tour</span>
+                <h2 className={tw("doc-tour-heading")}>See CareScribe in Action</h2>
+                <p className={tw("doc-tour-subheading")}>
                   Explore how CareScribe powers every step of your clinical workflow before signing in.
                 </p>
               </div>
 
-              <div className="doc-tour-tabs" role="tablist" aria-label="Doctor Portal Features">
+              <div className={tw("doc-tour-tabs")} role="tablist" aria-label="Doctor Portal Features">
                 {tourTabs.map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     role="tab"
                     aria-selected={activeDoctorTourTab === tab.id}
-                    className={`doc-tour-tab-btn ${activeDoctorTourTab === tab.id ? "active" : ""}`}
+                    className={tw(`doc-tour-tab-btn ${activeDoctorTourTab === tab.id ? "active" : ""}`)}
                     onClick={() => setActiveDoctorTourTab(tab.id)}
                   >
                     {tab.label}
@@ -1065,23 +1069,23 @@ export default function Dashboard() {
                 ))}
               </div>
 
-              <div className="doc-tour-card">
-                <div className="doc-tour-image-col">
+              <div className={tw("doc-tour-card")}>
+                <div className={tw("doc-tour-image-col")}>
                   <img
                     src={currentTour.image}
                     alt={currentTour.label}
-                    className="doc-tour-preview-img"
+                    className={tw("doc-tour-preview-img")}
                   />
                 </div>
-                <div className="doc-tour-info-col">
-                  <span className="doc-preview-eyebrow">{currentTour.eyebrow}</span>
-                  <h3 className="doc-tour-card-title">{currentTour.title}</h3>
-                  <p className="doc-tour-card-desc">{currentTour.description}</p>
+                <div className={tw("doc-tour-info-col")}>
+                  <span className={tw("doc-preview-eyebrow")}>{currentTour.eyebrow}</span>
+                  <h3 className={tw("doc-tour-card-title")}>{currentTour.title}</h3>
+                  <p className={tw("doc-tour-card-desc")}>{currentTour.description}</p>
 
-                  <ul className="doc-preview-bullets">
+                  <ul className={tw("doc-preview-bullets")}>
                     {currentTour.bullets.map((b, i) => (
                       <li key={i}>
-                        <BsCheckCircleFill className="doc-preview-check" />
+                        <BsCheckCircleFill className={tw("doc-preview-check")} />
                         <span>{b}</span>
                       </li>
                     ))}
@@ -1090,7 +1094,7 @@ export default function Dashboard() {
                   <div style={{ marginTop: "20px" }}>
                     <button
                       type="button"
-                      className="doc-guest-btn-primary"
+                      className={tw("doc-guest-btn-primary")}
                       onClick={() => navigate("/login")}
                     >
                       Login as Doctor to Access
@@ -1114,31 +1118,31 @@ export default function Dashboard() {
     };
 
     return (
-      <div className="doctor-website-home">
+      <div className={tw("doctor-website-home")}>
         {/* ── 1. PRACTO PRO HERO BANNER & SEARCH DESK ── */}
-        <section className="doctor-hero-banner">
-          <div className="doctor-hero-inner">
-            <div className="hero-eyebrow-pill">
-              <span className="hero-sparkle-dot"></span>
+        <section className={tw("doctor-hero-banner")}>
+          <div className={tw("doctor-hero-inner")}>
+            <div className={tw("hero-eyebrow-pill")}>
+              <span className={tw("hero-sparkle-dot")}></span>
               <span>CareScribe Doctor • Outpatient Desk</span>
             </div>
 
-            <h1 className="doctor-hero-heading" style={{ color: "#0f172a", fontSize: "32px", fontWeight: "850", letterSpacing: "-0.6px", lineHeight: "1.25" }}>
+            <h1 className={tw("doctor-hero-heading")} style={{ color: "#0f172a", fontSize: "32px", fontWeight: "850", letterSpacing: "-0.6px", lineHeight: "1.25" }}>
               Welcome to your Portal, Dr. <span style={{ color: "#0284c7" }}>{user?.name || "Doctor"}</span>
             </h1>
-            <p className="doctor-hero-subheading" style={{ color: "#475569", fontSize: "15px", lineHeight: "1.6", marginBottom: "24px" }}>
+            <p className={tw("doctor-hero-subheading")} style={{ color: "#475569", fontSize: "15px", lineHeight: "1.6", marginBottom: "24px" }}>
               Manage your OPD schedule, review digital EHR records, write AI consultation notes, and track patient clinical analysis in real time.
             </p>
 
             {/* Hero Quick Stat Chips */}
-            <div className="doctor-hero-stats-row">
+            <div className={tw("doctor-hero-stats-row")}>
              
-              <div className="hero-stat-chip">
-                <BsCalendar2Check className="stat-chip-icon" />
+              <div className={tw("hero-stat-chip")}>
+                <BsCalendar2Check className={tw("stat-chip-icon")} />
                 <span>Today: <strong>{todayFormatted}</strong></span>
               </div>
-              <div className="hero-stat-chip">
-                <BsActivity className="stat-chip-icon" />
+              <div className={tw("hero-stat-chip")}>
+                <BsActivity className={tw("stat-chip-icon")} />
                 <span>Attending Specialist: <strong>Dr. {user?.name || "Doctor"}</strong></span>
               </div>
             </div>
@@ -1153,12 +1157,12 @@ export default function Dashboard() {
         />
 
         {/* ── 6. PRACTICE TRENDS & CLINICAL DISTRIBUTION (MATCHING USER IMAGE 2 EXACTLY) ── */}
-        <div className="doctor-section-grid">
+        <div className={tw("doctor-section-grid")}>
           {/* Trend Graph Card */}
-          <div className="doctor-card-panel">
-            <div className="panel-header">
-              <div className="panel-title">
-                <FaChartLine className="panel-icon" />
+          <div className={tw("doctor-card-panel")}>
+            <div className={tw("panel-header")}>
+              <div className={tw("panel-title")}>
+                <FaChartLine className={tw("panel-icon")} />
                 <span style={{ fontWeight: "850", fontSize: "18px", color: "#0f172a" }}>OPD Appointment Volume Trends</span>
               </div>
               <div style={{ display: "flex", gap: "6px", background: "#f1f5f9", padding: "3px", borderRadius: "10px" }}>
@@ -1219,10 +1223,10 @@ export default function Dashboard() {
           </div>
 
           {/* Department Breakdown Card (Matching User Image 2) */}
-          <div className="doctor-card-panel">
-            <div className="panel-header">
-              <div className="panel-title">
-                <FaHeartbeat className="panel-icon" style={{ color: "#0284c7" }} />
+          <div className={tw("doctor-card-panel")}>
+            <div className={tw("panel-header")}>
+              <div className={tw("panel-title")}>
+                <FaHeartbeat className={tw("panel-icon")} style={{ color: "#0284c7" }} />
                 <span style={{ fontWeight: "850", fontSize: "18px", color: "#0f172a" }}>Department Breakdown</span>
               </div>
             </div>
@@ -1288,27 +1292,27 @@ export default function Dashboard() {
   // 3. ADMIN VIEW: DASHBOARD WORKSPACE (UNCHANGED)
   // ─────────────────────────────────────────────────────────────
   return (
-    <div className="dashboard">
+    <div className={tw("dashboard")}>
       {/* ── Modern Medical Welcome Hero ── */}
-      <header className="dashboard-hero">
-        <div className="dashboard-hero-content">
-          <div className="hero-status-pill">
-            <span className="hero-pulse-dot"></span>
+      <header className={tw("dashboard-hero")}>
+        <div className={tw("dashboard-hero-content")}>
+          <div className={tw("hero-status-pill")}>
+            <span className={tw("hero-pulse-dot")}></span>
             <span>HMS Operational • Live Dynamic Telemetry</span>
           </div>
-          <h1 className="hero-title">
+          <h1 className={tw("hero-title")}>
             Welcome back, {user?.name || "Healthcare Professional"}
           </h1>
-          <p className="hero-subtitle">
+          <p className={tw("hero-subtitle")}>
             {todayFormatted} • Signed in as{" "}
-            <strong className="hero-role-text">{getRoleTitle(role)}</strong>
+            <strong className={tw("hero-role-text")}>{getRoleTitle(role)}</strong>
           </p>
         </div>
 
-        <div className="dashboard-hero-badges">
-          <div className="hero-dept-badge">
-            <span className="badge-caption">Department</span>
-            <span className="badge-value">
+        <div className={tw("dashboard-hero-badges")}>
+          <div className={tw("hero-dept-badge")}>
+            <span className={tw("badge-caption")}>Department</span>
+            <span className={tw("badge-value")}>
               {role === "doctor" ? "Clinical Medicine" : role === "admin" ? "Administration" : "Outpatient Care"}
             </span>
           </div>
@@ -1316,62 +1320,62 @@ export default function Dashboard() {
       </header>
 
       {/* ── 100% Dynamic Key Clinical Numbers ── */}
-      <div className="dashboard-kpi-grid">
+      <div className={tw("dashboard-kpi-grid")}>
         {role === "admin" && (
           <>
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-blue">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-blue")}>
                 <FaUserInjured />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Total Patients</span>
-                  <span className="kpi-badge">Live DB</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Total Patients</span>
+                  <span className={tw("kpi-badge")}>Live DB</span>
                 </div>
-                <div className="kpi-value">{metrics.patients}</div>
-                <div className="kpi-desc">Registered patient records</div>
+                <div className={tw("kpi-value")}>{metrics.patients}</div>
+                <div className={tw("kpi-desc")}>Registered patient records</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-teal">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-teal")}>
                 <FaUserMd />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Medical Staff</span>
-                  <span className="kpi-badge">Verified</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Medical Staff</span>
+                  <span className={tw("kpi-badge")}>Verified</span>
                 </div>
-                <div className="kpi-value">{metrics.doctors}</div>
-                <div className="kpi-desc">Licensed physicians & doctors</div>
+                <div className={tw("kpi-value")}>{metrics.doctors}</div>
+                <div className={tw("kpi-desc")}>Licensed physicians & doctors</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-purple">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-purple")}>
                 <FaCalendarCheck />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Appointments</span>
-                  <span className="kpi-badge">Desk Total</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Appointments</span>
+                  <span className={tw("kpi-badge")}>Desk Total</span>
                 </div>
-                <div className="kpi-value">{metrics.appointments}</div>
-                <div className="kpi-desc">Scheduled consultations</div>
+                <div className={tw("kpi-value")}>{metrics.appointments}</div>
+                <div className={tw("kpi-desc")}>Scheduled consultations</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-amber">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-amber")}>
                 <BsActivity />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Completed Care</span>
-                  <span className="kpi-badge">Calculated</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Completed Care</span>
+                  <span className={tw("kpi-badge")}>Calculated</span>
                 </div>
-                <div className="kpi-value">{metrics.completed}</div>
-                <div className="kpi-desc">Resolved patient visits</div>
+                <div className={tw("kpi-value")}>{metrics.completed}</div>
+                <div className={tw("kpi-desc")}>Resolved patient visits</div>
               </div>
             </div>
           </>
@@ -1379,45 +1383,45 @@ export default function Dashboard() {
 
         {role === "doctor" && (
           <>
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-blue">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-blue")}>
                 <FaUserInjured />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">My Patients</span>
-                  <span className="kpi-badge">Assigned</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>My Patients</span>
+                  <span className={tw("kpi-badge")}>Assigned</span>
                 </div>
-                <div className="kpi-value">{metrics.patients}</div>
-                <div className="kpi-desc">Under clinical care</div>
+                <div className={tw("kpi-value")}>{metrics.patients}</div>
+                <div className={tw("kpi-desc")}>Under clinical care</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-teal">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-teal")}>
                 <BsCalendar2Check />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Consultations</span>
-                  <span className="kpi-badge">Live Desk</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Consultations</span>
+                  <span className={tw("kpi-badge")}>Live Desk</span>
                 </div>
-                <div className="kpi-value">{metrics.appointments}</div>
-                <div className="kpi-desc">Booked calendar slots</div>
+                <div className={tw("kpi-value")}>{metrics.appointments}</div>
+                <div className={tw("kpi-desc")}>Booked calendar slots</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-purple">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-purple")}>
                 <BsCheckCircleFill />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Resolved Notes</span>
-                  <span className="kpi-badge">Documented</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Resolved Notes</span>
+                  <span className={tw("kpi-badge")}>Documented</span>
                 </div>
-                <div className="kpi-value">{metrics.completed}</div>
-                <div className="kpi-desc">SOAP records documented</div>
+                <div className={tw("kpi-value")}>{metrics.completed}</div>
+                <div className={tw("kpi-desc")}>SOAP records documented</div>
               </div>
             </div>
 
@@ -1427,59 +1431,59 @@ export default function Dashboard() {
 
         {role === "patient" && (
           <>
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-blue">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-blue")}>
                 <FaCalendarCheck />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">My Bookings</span>
-                  <span className="kpi-badge">Live DB</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>My Bookings</span>
+                  <span className={tw("kpi-badge")}>Live DB</span>
                 </div>
-                <div className="kpi-value">{metrics.appointments}</div>
-                <div className="kpi-desc">Booked Doctor appointments</div>
+                <div className={tw("kpi-value")}>{metrics.appointments}</div>
+                <div className={tw("kpi-desc")}>Booked Doctor appointments</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-teal">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-teal")}>
                 <FaHeartbeat />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Health Status</span>
-                  <span className="kpi-badge">Live Profile</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Health Status</span>
+                  <span className={tw("kpi-badge")}>Live Profile</span>
                 </div>
-                <div className="kpi-value">{patientProfile?.status || "ACTIVE"}</div>
-                <div className="kpi-desc">Clinical triage condition</div>
+                <div className={tw("kpi-value")}>{patientProfile?.status || "ACTIVE"}</div>
+                <div className={tw("kpi-desc")}>Clinical triage condition</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-purple">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-purple")}>
                 <FaUserMd />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Specialists</span>
-                  <span className="kpi-badge">Hospital Staff</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Specialists</span>
+                  <span className={tw("kpi-badge")}>Hospital Staff</span>
                 </div>
-                <div className="kpi-value">{metrics.doctors}</div>
-                <div className="kpi-desc">Available doctors in network</div>
+                <div className={tw("kpi-value")}>{metrics.doctors}</div>
+                <div className={tw("kpi-desc")}>Available doctors in network</div>
               </div>
             </div>
 
-            <div className="dashboard-kpi-card">
-              <div className="kpi-icon-wrap kpi-icon-amber">
+            <div className={tw("dashboard-kpi-card")}>
+              <div className={tw("kpi-icon-wrap kpi-icon-amber")}>
                 <BsShieldLock />
               </div>
-              <div className="kpi-meta">
-                <div className="kpi-label-row">
-                  <span className="kpi-label">Blood Group</span>
-                  <span className="kpi-badge">EHR Record</span>
+              <div className={tw("kpi-meta")}>
+                <div className={tw("kpi-label-row")}>
+                  <span className={tw("kpi-label")}>Blood Group</span>
+                  <span className={tw("kpi-badge")}>EHR Record</span>
                 </div>
-                <div className="kpi-value">{patientProfile?.bloodGroup || "O+"}</div>
-                <div className="kpi-desc">Recorded medical typing</div>
+                <div className={tw("kpi-value")}>{patientProfile?.bloodGroup || "O+"}</div>
+                <div className={tw("kpi-desc")}>Recorded medical typing</div>
               </div>
             </div>
           </>
@@ -1487,15 +1491,15 @@ export default function Dashboard() {
       </div>
 
       {/* ── Quick Navigation Ribbon ── */}
-      <div className="quick-nav-section">
-        <div className="quick-nav-title">
+      <div className={tw("quick-nav-section")}>
+        <div className={tw("quick-nav-title")}>
           <BsArrowRight style={{ color: "#0284c7" }} />
           <span>Quick Module Access:</span>
         </div>
-        <div className="quick-nav-pills">
+        <div className={tw("quick-nav-pills")}>
           {activeLinks.map((item, idx) => (
-            <Link key={idx} to={item.link} className="quick-nav-pill">
-              <span className="quick-nav-pill-icon">{item.icon}</span>
+            <Link key={idx} to={item.link} className={tw("quick-nav-pill")}>
+              <span className={tw("quick-nav-pill-icon")}>{item.icon}</span>
               <span>{item.title}</span>
             </Link>
           ))}
@@ -1503,28 +1507,28 @@ export default function Dashboard() {
       </div>
 
       {/* ── 100% Dynamic Clinical Graphs & Analytics ── */}
-      <div className="dashboard-graphs-grid">
+      <div className={tw("dashboard-graphs-grid")}>
         {/* Dynamic Trend Graph */}
-        <div className="chart-card">
-          <div className="chart-card-header">
-            <div className="chart-title-area">
+        <div className={tw("chart-card")}>
+          <div className={tw("chart-card-header")}>
+            <div className={tw("chart-title-area")}>
               <h3>
                 <FaChartLine style={{ color: "#0284c7" }} />
                 {role === "patient" ? "My Appointment Activity Trend" : "Live Appointment & Inflow Trend"}
               </h3>
               <p>Dynamic counts aggregated from database bookings</p>
             </div>
-            <div className="chart-filters">
+            <div className={tw("chart-filters")}>
               <button
                 type="button"
-                className={`chart-filter-btn ${activeRange === "week" ? "active" : ""}`}
+                className={tw(`chart-filter-btn ${activeRange === "week" ? "active" : ""}`)}
                 onClick={() => setActiveRange("week")}
               >
                 7 Days
               </button>
               <button
                 type="button"
-                className={`chart-filter-btn ${activeRange === "month" ? "active" : ""}`}
+                className={tw(`chart-filter-btn ${activeRange === "month" ? "active" : ""}`)}
                 onClick={() => setActiveRange("month")}
               >
                 4 Weeks
@@ -1532,9 +1536,9 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="svg-chart-container">
+          <div className={tw("svg-chart-container")}>
             <svg
-              className="interactive-area-svg"
+              className={tw("interactive-area-svg")}
               viewBox={`0 0 ${width} ${height}`}
             >
               <defs>
@@ -1545,20 +1549,20 @@ export default function Dashboard() {
               </defs>
 
               {/* Grid Lines */}
-              <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} className="svg-grid-line" />
+              <line x1={paddingX} y1={paddingY} x2={width - paddingX} y2={paddingY} className={tw("svg-grid-line")} />
               <line
                 x1={paddingX}
                 y1={height / 2}
                 x2={width - paddingX}
                 y2={height / 2}
-                className="svg-grid-line"
+                className={tw("svg-grid-line")}
               />
               <line
                 x1={paddingX}
                 y1={height - paddingY}
                 x2={width - paddingX}
                 y2={height - paddingY}
-                className="svg-grid-line"
+                className={tw("svg-grid-line")}
               />
 
               {/* Area & Line */}
@@ -1569,12 +1573,12 @@ export default function Dashboard() {
               {points.map((pt, i) => (
                 <g
                   key={i}
-                  className="chart-point-group"
+                  className={tw("chart-point-group")}
                   onMouseEnter={() => setHoveredPoint(pt)}
                   onMouseLeave={() => setHoveredPoint(null)}
                 >
-                  <circle cx={pt.x} cy={pt.y} r={hoveredPoint?.label === pt.label ? 6 : 4} className="chart-point" />
-                  <text x={pt.x} y={height - 8} className="svg-axis-text">
+                  <circle cx={pt.x} cy={pt.y} r={hoveredPoint?.label === pt.label ? 6 : 4} className={tw("chart-point")} />
+                  <text x={pt.x} y={height - 8} className={tw("svg-axis-text")}>
                     {pt.label}
                   </text>
                   {hoveredPoint?.label === pt.label && (
@@ -1606,9 +1610,9 @@ export default function Dashboard() {
         </div>
 
         {/* Dynamic Distribution / Vitals Graph */}
-        <div className="chart-card">
-          <div className="chart-card-header">
-            <div className="chart-title-area">
+        <div className={tw("chart-card")}>
+          <div className={tw("chart-card-header")}>
+            <div className={tw("chart-title-area")}>
               <h3>
                 <BsActivity style={{ color: "#0284c7" }} />
                 {role === "patient" ? "Live Patient Health Telemetry" : "Department Specialty Breakdown"}
@@ -1622,7 +1626,7 @@ export default function Dashboard() {
             {role !== "patient" && (
               <button
                 type="button"
-                className="chart-sync-btn"
+                className={tw("chart-sync-btn")}
                 title="Live re-fetch from database"
                 onClick={async () => {
                   setIsRefreshing(true);
@@ -1631,7 +1635,7 @@ export default function Dashboard() {
                 }}
                 disabled={isRefreshing}
               >
-                <BsArrowRepeat className={isRefreshing ? "spin-animation" : ""} />
+                <BsArrowRepeat className={tw(isRefreshing ? "spin-animation" : "")} />
                 <span>{isRefreshing ? "Syncing..." : "Live Sync"}</span>
               </button>
             )}
@@ -1639,8 +1643,8 @@ export default function Dashboard() {
 
           {role !== "patient" ? (
             distributionData.length > 0 ? (
-              <div className="distribution-chart-wrapper">
-                <div className="donut-visual-box">
+              <div className={tw("distribution-chart-wrapper")}>
+                <div className={tw("donut-visual-box")}>
                   <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
                     {/* Background circular guide ring */}
                     <circle
@@ -1672,21 +1676,21 @@ export default function Dashboard() {
                       />
                     ))}
                   </svg>
-                  <div className="donut-center-metric">
-                    <div className="donut-center-number">
+                  <div className={tw("donut-center-metric")}>
+                    <div className={tw("donut-center-number")}>
                       {hoveredDepartment ? hoveredDepartment.count : metrics.doctors}
                     </div>
-                    <div className="donut-center-label">
+                    <div className={tw("donut-center-label")}>
                       {hoveredDepartment ? `${hoveredDepartment.percent}% ${hoveredDepartment.name}` : "Total Doctors"}
                     </div>
                   </div>
                 </div>
 
-                <div className="distribution-list">
+                <div className={tw("distribution-list")}>
                   {distributionData.map((item, idx) => (
                     <div
                       key={idx}
-                      className={`dist-row ${hoveredDepartment?.name === item.name ? "dist-row-active" : ""}`}
+                      className={tw(`dist-row ${hoveredDepartment?.name === item.name ? "dist-row-active" : ""}`)}
                       onMouseEnter={() => setHoveredDepartment(item)}
                       onMouseLeave={() => setHoveredDepartment(null)}
                       style={{
@@ -1697,18 +1701,18 @@ export default function Dashboard() {
                         background: hoveredDepartment?.name === item.name ? "rgba(2, 132, 199, 0.08)" : "transparent",
                       }}
                     >
-                      <div className="dist-info">
-                        <span className="dist-name">
-                          <span className="dist-dot" style={{ background: item.color }}></span>
+                      <div className={tw("dist-info")}>
+                        <span className={tw("dist-name")}>
+                          <span className={tw("dist-dot")} style={{ background: item.color }}></span>
                           {item.name} ({item.count})
                         </span>
-                        <span className="dist-percent" style={{ color: item.color, fontWeight: 700 }}>
+                        <span className={tw("dist-percent")} style={{ color: item.color, fontWeight: 700 }}>
                           {item.percent}%
                         </span>
                       </div>
-                      <div className="dist-progress-track">
+                      <div className={tw("dist-progress-track")}>
                         <div
-                          className="dist-progress-bar"
+                          className={tw("dist-progress-bar")}
                           style={{ width: `${item.percent}%`, background: item.color }}
                         ></div>
                       </div>
@@ -1717,8 +1721,8 @@ export default function Dashboard() {
                 </div>
               </div>
             ) : (
-              <div className="dist-empty-container">
-                <div className="donut-visual-box">
+              <div className={tw("dist-empty-container")}>
+                <div className={tw("donut-visual-box")}>
                   <svg viewBox="0 0 36 36" style={{ width: "100%", height: "100%", transform: "rotate(-90deg)" }}>
                     <circle
                       cx="18"
@@ -1729,18 +1733,18 @@ export default function Dashboard() {
                       strokeWidth="3.5"
                     />
                   </svg>
-                  <div className="donut-center-metric">
-                    <div className="donut-center-number">0</div>
-                    <div className="donut-center-label">Doctors</div>
+                  <div className={tw("donut-center-metric")}>
+                    <div className={tw("donut-center-number")}>0</div>
+                    <div className={tw("donut-center-label")}>Doctors</div>
                   </div>
                 </div>
-                <div className="dist-empty-content">
-                  <p className="dist-empty-title">No licensed doctors recorded in database yet</p>
-                  <p className="dist-empty-subtitle">
+                <div className={tw("dist-empty-content")}>
+                  <p className={tw("dist-empty-title")}>No licensed doctors recorded in database yet</p>
+                  <p className={tw("dist-empty-subtitle")}>
                     Registered doctors with clinical specialties will dynamically appear here in real-time.
                   </p>
                   {role === "admin" && (
-                    <Link to="/doctors" className="dist-action-link">
+                    <Link to="/doctors" className={tw("dist-action-link")}>
                       + Register Doctors Now
                     </Link>
                   )}
@@ -1748,26 +1752,26 @@ export default function Dashboard() {
               </div>
             )
           ) : (
-            <div className="vitals-cards-grid">
-              <div className="vital-box">
-                <span className="vital-box-label">Age</span>
-                <span className="vital-box-value">{patientProfile?.age ? `${patientProfile.age} yrs` : "N/A"}</span>
-                <span className="vital-box-status">Verified</span>
+            <div className={tw("vitals-cards-grid")}>
+              <div className={tw("vital-box")}>
+                <span className={tw("vital-box-label")}>Age</span>
+                <span className={tw("vital-box-value")}>{patientProfile?.age ? `${patientProfile.age} yrs` : "N/A"}</span>
+                <span className={tw("vital-box-status")}>Verified</span>
               </div>
-              <div className="vital-box">
-                <span className="vital-box-label">Gender</span>
-                <span className="vital-box-value">{patientProfile?.gender || "N/A"}</span>
-                <span className="vital-box-status">Recorded</span>
+              <div className={tw("vital-box")}>
+                <span className={tw("vital-box-label")}>Gender</span>
+                <span className={tw("vital-box-value")}>{patientProfile?.gender || "N/A"}</span>
+                <span className={tw("vital-box-status")}>Recorded</span>
               </div>
-              <div className="vital-box">
-                <span className="vital-box-label">Blood Type</span>
-                <span className="vital-box-value">{patientProfile?.bloodGroup || "O+"}</span>
-                <span className="vital-box-status">Compatible</span>
+              <div className={tw("vital-box")}>
+                <span className={tw("vital-box-label")}>Blood Type</span>
+                <span className={tw("vital-box-value")}>{patientProfile?.bloodGroup || "O+"}</span>
+                <span className={tw("vital-box-status")}>Compatible</span>
               </div>
-              <div className="vital-box">
-                <span className="vital-box-label">Profile Status</span>
-                <span className="vital-box-value">{patientProfile?.status || "ACTIVE"}</span>
-                <span className="vital-box-status" style={{ color: patientProfile?.status === "CRITICAL" ? "#ef4444" : "#0284c7" }}>
+              <div className={tw("vital-box")}>
+                <span className={tw("vital-box-label")}>Profile Status</span>
+                <span className={tw("vital-box-value")}>{patientProfile?.status || "ACTIVE"}</span>
+                <span className={tw("vital-box-status")} style={{ color: patientProfile?.status === "CRITICAL" ? "#ef4444" : "#0284c7" }}>
                   {patientProfile?.status === "CRITICAL" ? "Under Alert" : "Stable Care"}
                 </span>
               </div>
@@ -1777,11 +1781,11 @@ export default function Dashboard() {
       </div>
 
       {/* ── Healthcare Trust & Compliance Banner ── */}
-      <footer className="dashboard-trust-banner">
-        <div className="trust-icon-box">
+      <footer className={tw("dashboard-trust-banner")}>
+        <div className={tw("trust-icon-box")}>
           <BsShieldLock />
         </div>
-        <div className="trust-content">
+        <div className={tw("trust-content")}>
           <h4>Medical-Grade Security & Audit Logging</h4>
           <p>
             CareScribe maintains clinical compliance with strict encryption, session validation, and confidential medical history storage for doctors and patients.

@@ -1,8 +1,8 @@
+import "../styles/reminderChat.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 
 import API from "../api";
-
-import "../styles/reminderChat.css";
 
 import { FaUserMd } from "react-icons/fa";
 
@@ -45,28 +45,31 @@ export default function DoctorReminderBox() {
     return (
         <>
             {/* ICON */}
-            <div
-                className="doctor-reminder-icon"
+            <button
+                type="button"
+                className={tw("doctor-reminder-icon")}
                 onClick={() => setOpen(!open)}
+                aria-label="Toggle doctor reminders"
+                aria-expanded={open}
             >
                 <FaUserMd />
-            </div>
+            </button>
 
             {/* CHATBOX */}
             {open && (
-                <div className="doctor-reminder-chatbox">
-                    <div className="doctor-reminder-header">
+                <div className={tw("doctor-reminder-chatbox")}>
+                    <div className={tw("doctor-reminder-header")}>
                         AI Doctor Reminders
                     </div>
 
-                    <div className="doctor-reminder-messages">
+                    <div className={tw("doctor-reminder-messages")}>
                         {reminders.length === 0 ? (
                             <p>No reminders available</p>
                         ) : (
                             reminders.map((r) => (
                                 <div
                                     key={r.id}
-                                    className="doctor-reminder-card"
+                                    className={tw("doctor-reminder-card")}
                                     style={{ position: "relative" }}
                                 >
                                     <button

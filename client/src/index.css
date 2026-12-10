@@ -100,7 +100,8 @@ input, select, textarea { font-family: inherit; outline: none; transition: all 0
 .clinic-workspace {
   display: flex;
   min-height: 100vh;
-  width: 100vw;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 
@@ -251,6 +252,7 @@ input, select, textarea { font-family: inherit; outline: none; transition: all 0
 
 /* Viewport Area */
 .clinic-viewport {
+  min-width: 0;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -5209,6 +5211,35 @@ input:checked + .slider:before {
   background: rgba(255, 255, 255, 0.3);
 }
 
+.chatbox .chat-close-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 30px;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+  margin-left: auto;
+}
+
+.doctor-ai-header .clear-chat-btn + .chat-close-btn {
+  margin-left: 0;
+}
+
+.chatbox .chat-close-btn:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+
 /* Date, time pickers & dropdowns show hand pointer */
 input[type="date"],
 input[type="time"],
@@ -5234,6 +5265,118 @@ textarea:disabled,
 input[type="date"]:disabled::-webkit-calendar-picker-indicator,
 input[type="time"]:disabled::-webkit-calendar-picker-indicator {
   cursor: not-allowed !important;
+}
+
+/* Shared viewport safety and compact layout adjustments */
+@media (max-width: 1024px) {
+  .clinic-main-content {
+    min-width: 0;
+    padding: 20px;
+  }
+
+  .clinic-viewport,
+  .doctor-web-main,
+  .patient-web-main {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .clinic-workspace,
+  .clinic-viewport,
+  .clinic-main-content {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .clinic-main-content {
+    padding: 16px;
+  }
+
+  .table-wrapper,
+  .table-responsive,
+  .appt-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .patients-page .header,
+  .doctor-page .header,
+  .appointment-page .header,
+  .patientdoctors-page .header {
+    padding: 14px 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .clinic-main-content {
+    padding: 12px;
+  }
+
+  .patients-page .form,
+  .doctor-page .form,
+  .appointment-page .form,
+  .patientdoctors-page .form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .patients-page .header,
+  .doctor-page .header,
+  .appointment-page .header,
+  .patientdoctors-page .header,
+  .header-title-group {
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .patients-page .header h2,
+  .doctor-page .header h2,
+  .appointment-page .header h2,
+  .patientdoctors-page .header h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .patient-modal-overlay,
+  .appt-modal-backdrop,
+  .pd-modal-overlay {
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  }
+
+  .patient-modal-card,
+  .appt-modal,
+  .pd-modal-content {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 380px) {
+  .clinic-topbar {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+
+  .header-title-group {
+    gap: 8px;
+  }
+
+  .patient-modal-header,
+  .patient-modal-body,
+  .patient-modal-footer {
+    padding-left: 14px !important;
+    padding-right: 14px !important;
+  }
 }
 
 

@@ -1,7 +1,9 @@
+import "../components/patientNote.css";
+import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api";
-import "../components/patientNote.css";
+
 import {
   FiSearch,
   FiCalendar,
@@ -170,7 +172,7 @@ const renderFormattedLine = (line, idx) => {
   // 1. Doctor Greeting / "From Dr. ..." / "Note from ..."
   if (/^From\b|^Note from/i.test(trimmed)) {
     return (
-      <div key={idx} className="pnw-note-from">
+      <div key={idx} className={tw("pnw-note-from")}>
         <FaUserMd />
         <span>{renderInlineMarkdown(trimmed)}</span>
       </div>
@@ -204,7 +206,7 @@ const renderFormattedLine = (line, idx) => {
 
   if (isMarkdownHeader || isShortBoldTitle || (isKnownSection && cleanTitle.length <= 75) || isColonSection) {
     return (
-      <h4 key={idx} className="pnw-note-section-title">
+      <h4 key={idx} className={tw("pnw-note-section-title")}>
         {cleanTitle}
       </h4>
     );
@@ -214,8 +216,8 @@ const renderFormattedLine = (line, idx) => {
   const numberedMatch = trimmed.match(/^(\d+)[.)]\s+(.*)$/);
   if (numberedMatch) {
     return (
-      <div key={idx} className="pnw-note-step">
-        <span className="pnw-step-num">{numberedMatch[1]}</span>
+      <div key={idx} className={tw("pnw-note-step")}>
+        <span className={tw("pnw-step-num")}>{numberedMatch[1]}</span>
         <span>{renderInlineMarkdown(numberedMatch[2])}</span>
       </div>
     );
@@ -225,8 +227,8 @@ const renderFormattedLine = (line, idx) => {
   if (/^[-•*\u2022\u2023\u25E6\u2043\u2219▪▫–—]\s+/.test(trimmed)) {
     const bulletContent = trimmed.replace(/^[-•*\u2022\u2023\u25E6\u2043\u2219▪▫–—]\s+/, "");
     return (
-      <div key={idx} className="pnw-note-bullet">
-        <span className="pnw-bullet-dot" />
+      <div key={idx} className={tw("pnw-note-bullet")}>
+        <span className={tw("pnw-bullet-dot")} />
         <span>{renderInlineMarkdown(bulletContent)}</span>
       </div>
     );
@@ -234,7 +236,7 @@ const renderFormattedLine = (line, idx) => {
 
   // 5. Standard Paragraphs (with inline bold parsing)
   return (
-    <p key={idx} className="pnw-note-paragraph">
+    <p key={idx} className={tw("pnw-note-paragraph")}>
       {renderInlineMarkdown(trimmed)}
     </p>
   );
@@ -854,34 +856,34 @@ export default function DoctorPatientHistory() {
     : PATIENT_PALETTES[0];
 
   return (
-    <div className="pnw-shell" style={{ padding: "32px 24px 60px 24px" }}>
+    <div className={tw("pnw-shell")} style={{ padding: "32px 24px 60px 24px" }}>
       {/* ── Top Header & Stats ── */}
-      <div className="pnw-header">
-        <div className="pnw-title-group">
-          <span className="pnw-eyebrow">
+      <div className={tw("pnw-header")}>
+        <div className={tw("pnw-title-group")}>
+          <span className={tw("pnw-eyebrow")}>
             <BsClockHistory />
             Doctor Clinical Archive
           </span>
-          <h1 className="pnw-title">Patients Consultation History</h1>
-          <p className="pnw-subtitle">
+          <h1 className={tw("pnw-title")}>Patients Consultation History</h1>
+          <p className={tw("pnw-subtitle")}>
             Review past patient consultation notes, AI SOAP assessments, prescriptions, and visit summaries in one place.
           </p>
         </div>
 
-        <div className="pnw-stats-row">
-          <div className="pnw-stat-pill">
+        <div className={tw("pnw-stats-row")}>
+          <div className={tw("pnw-stat-pill")}>
             <span>Total Consultations</span>
             <strong>{stats.total}</strong>
           </div>
-          <div className="pnw-stat-pill">
+          <div className={tw("pnw-stat-pill")}>
             <span>Patients Seen</span>
             <strong>{stats.uniquePatients}</strong>
           </div>
-          <div className="pnw-stat-pill">
+          <div className={tw("pnw-stat-pill")}>
             <span>Approved Records</span>
             <strong>{stats.approvedCount}</strong>
           </div>
-          <div className="pnw-stat-pill">
+          <div className={tw("pnw-stat-pill")}>
             <span>Latest Visit</span>
             <strong>{stats.latestDate}</strong>
           </div>
@@ -889,12 +891,12 @@ export default function DoctorPatientHistory() {
       </div>
 
       {/* ── Search Bar & Filter Chips ── */}
-      <div className="pnw-toolbar">
-        <div className="pnw-search-box">
-          <FiSearch className="pnw-search-icon" />
+      <div className={tw("pnw-toolbar")}>
+        <div className={tw("pnw-search-box")}>
+          <FiSearch className={tw("pnw-search-icon")} />
           <input
             type="text"
-            className="pnw-search-input"
+            className={tw("pnw-search-input")}
             placeholder="Search by patient name, diagnosis, medication, or notes..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -902,7 +904,7 @@ export default function DoctorPatientHistory() {
           {searchQuery && (
             <button
               type="button"
-              className="pnw-clear-btn"
+              className={tw("pnw-clear-btn")}
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
@@ -912,7 +914,7 @@ export default function DoctorPatientHistory() {
         </div>
 
         {/* Date-wise Filter & Status Filter (Scalable for any number of patients) */}
-        <div className="pnw-filter-chips" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        <div className={tw("pnw-filter-chips")} style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
           {/* Date Presets */}
           <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
             <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.4px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
@@ -920,28 +922,28 @@ export default function DoctorPatientHistory() {
             </span>
             <button
               type="button"
-              className={`pnw-chip ${dateFilter === "ALL" && !customDate ? "active" : ""}`}
+              className={tw(`pnw-chip ${dateFilter === "ALL" && !customDate ? "active" : ""}`)}
               onClick={() => { setDateFilter("ALL"); setCustomDate(""); }}
             >
               All Time
             </button>
             <button
               type="button"
-              className={`pnw-chip ${dateFilter === "TODAY" ? "active" : ""}`}
+              className={tw(`pnw-chip ${dateFilter === "TODAY" ? "active" : ""}`)}
               onClick={() => { setDateFilter("TODAY"); setCustomDate(""); }}
             >
               Today
             </button>
             <button
               type="button"
-              className={`pnw-chip ${dateFilter === "WEEK" ? "active" : ""}`}
+              className={tw(`pnw-chip ${dateFilter === "WEEK" ? "active" : ""}`)}
               onClick={() => { setDateFilter("WEEK"); setCustomDate(""); }}
             >
               This Week
             </button>
             <button
               type="button"
-              className={`pnw-chip ${dateFilter === "MONTH" ? "active" : ""}`}
+              className={tw(`pnw-chip ${dateFilter === "MONTH" ? "active" : ""}`)}
               onClick={() => { setDateFilter("MONTH"); setCustomDate(""); }}
             >
               This Month
@@ -1004,7 +1006,7 @@ export default function DoctorPatientHistory() {
               <button
                 key={st}
                 type="button"
-                className={`pnw-chip ${statusFilter === st ? "active" : ""}`}
+                className={tw(`pnw-chip ${statusFilter === st ? "active" : ""}`)}
                 onClick={() => setStatusFilter(st)}
                 style={{ fontSize: "12px", padding: "6px 12px" }}
               >
@@ -1017,23 +1019,23 @@ export default function DoctorPatientHistory() {
 
       {/* ── Loading State ── */}
       {loading ? (
-        <div className="pnw-state-card">
-          <div className="pnw-spinner" />
-          <h3 className="pnw-state-title">Loading patient consultation history</h3>
-          <p className="pnw-state-desc">Retrieving archived SOAP notes, prescriptions, and clinical dialogue...</p>
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-spinner")} />
+          <h3 className={tw("pnw-state-title")}>Loading patient consultation history</h3>
+          <p className={tw("pnw-state-desc")}>Retrieving archived SOAP notes, prescriptions, and clinical dialogue...</p>
         </div>
       ) : notes.length === 0 ? (
-        <div className="pnw-state-card">
-          <div className="pnw-state-icon">
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-state-icon")}>
             <BsFileEarmarkMedical />
           </div>
-          <h3 className="pnw-state-title">No consultation records found</h3>
-          <p className="pnw-state-desc">
+          <h3 className={tw("pnw-state-title")}>No consultation records found</h3>
+          <p className={tw("pnw-state-desc")}>
             Consultations recorded via the AI Note Writer in <strong>Patient EHR &amp; Analysis</strong> will automatically be archived here.
           </p>
           <button
             type="button"
-            className="pnw-chip active"
+            className={tw("pnw-chip active")}
             style={{ marginTop: "18px", padding: "10px 22px", fontSize: "14px" }}
             onClick={() => navigate("/patients-details")}
           >
@@ -1041,24 +1043,24 @@ export default function DoctorPatientHistory() {
           </button>
         </div>
       ) : filteredNotes.length === 0 ? (
-        <div className="pnw-state-card">
-          <div className="pnw-state-icon">
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-state-icon")}>
             <FiSearch />
           </div>
-          <h3 className="pnw-state-title">No matching consultations found</h3>
-          <p className="pnw-state-desc">Try clearing your search query or switching patient filter chips to view all records.</p>
+          <h3 className={tw("pnw-state-title")}>No matching consultations found</h3>
+          <p className={tw("pnw-state-desc")}>Try clearing your search query or switching patient filter chips to view all records.</p>
         </div>
       ) : (
         /* ── Split Master-Detail Workspace ── */
-        <div className={`pnw-workspace ${mobileDetailOpen ? "has-selection" : ""}`}>
+        <div className={tw(`pnw-workspace ${mobileDetailOpen ? "has-selection" : ""}`)}>
           {/* Left Sidebar: Notes List */}
-          <aside className="pnw-sidebar" aria-label="Consultation notes list">
-            <div className="pnw-sidebar-header">
+          <aside className={tw("pnw-sidebar")} aria-label="Consultation notes list">
+            <div className={tw("pnw-sidebar-header")}>
               <span>Consultations</span>
-              <span className="pnw-count-badge">{filteredNotes.length}</span>
+              <span className={tw("pnw-count-badge")}>{filteredNotes.length}</span>
             </div>
 
-            <div className="pnw-list">
+            <div className={tw("pnw-list")}>
               {filteredNotes.map((note) => {
                 const pat = note.patient || {};
                 const palette = getPatientAvatarColor(pat.name);
@@ -1074,21 +1076,21 @@ export default function DoctorPatientHistory() {
                   <button
                     key={note.id}
                     type="button"
-                    className={`pnw-list-item ${isActive ? "active" : ""}`}
+                    className={tw(`pnw-list-item ${isActive ? "active" : ""}`)}
                     onClick={() => handleSelectNote(note)}
                   >
-                    <div className="pnw-item-top">
+                    <div className={tw("pnw-item-top")}>
                       <div
-                        className="pnw-avatar-sm"
+                        className={tw("pnw-avatar-sm")}
                         style={{ background: palette.avatar }}
                       >
                         {getPatientInitials(pat.name)}
                       </div>
-                      <div className="pnw-item-meta">
-                        <div className="pnw-item-doc">
+                      <div className={tw("pnw-item-meta")}>
+                        <div className={tw("pnw-item-doc")}>
                           {pat.name || "Patient"}
                         </div>
-                        <div className="pnw-item-sub">
+                        <div className={tw("pnw-item-sub")}>
                           <FiCalendar />
                           <span>{formattedDate}</span>
                           {pat.age && <span>• {pat.age}y</span>}
@@ -1097,14 +1099,14 @@ export default function DoctorPatientHistory() {
                       </div>
                     </div>
 
-                    <p className="pnw-item-snippet">{snippet}</p>
+                    <p className={tw("pnw-item-snippet")}>{snippet}</p>
 
-                    <div className="pnw-item-tags">
+                    <div className={tw("pnw-item-tags")}>
                       {(() => {
                         const st = getPatientStatusBadgeMeta(pat.status);
                         return (
                           <span
-                            className="pnw-spec-tag"
+                            className={tw("pnw-spec-tag")}
                             style={{
                               backgroundColor: st.bg,
                               color: st.text,
@@ -1154,7 +1156,7 @@ export default function DoctorPatientHistory() {
                           ) : null;
                         })()}
                         {hasMeds && (
-                          <span className="pnw-rx-tag">
+                          <span className={tw("pnw-rx-tag")}>
                             <FaPills />
                             Rx Included
                           </span>
@@ -1181,11 +1183,11 @@ export default function DoctorPatientHistory() {
 
           {/* Right Pane: Full Detail Note Reader */}
           {activeNote && (
-            <section className="pnw-reader" aria-label="Selected patient consultation detail">
+            <section className={tw("pnw-reader")} aria-label="Selected patient consultation detail">
               {/* Mobile Back Button */}
               <button
                 type="button"
-                className="pnw-mobile-back"
+                className={tw("pnw-mobile-back")}
                 onClick={() => setMobileDetailOpen(false)}
               >
                 <FiChevronLeft />
@@ -1193,21 +1195,21 @@ export default function DoctorPatientHistory() {
               </button>
 
               {/* Reader Header */}
-              <div className="pnw-reader-header">
-                <div className="pnw-reader-doc-wrap">
+              <div className={tw("pnw-reader-header")}>
+                <div className={tw("pnw-reader-doc-wrap")}>
                   <div
-                    className="pnw-avatar-lg"
+                    className={tw("pnw-avatar-lg")}
                     style={{ background: activeColor.avatar }}
                   >
                     {getPatientInitials(activeNote.patient?.name)}
                   </div>
                   <div>
-                    <h2 className="pnw-reader-doc">
+                    <h2 className={tw("pnw-reader-doc")}>
                       {activeNote.patient?.name || "Patient Record"}
                     </h2>
-                    <div className="pnw-reader-sub" style={{ gap: "10px", marginTop: "4px" }}>
+                    <div className={tw("pnw-reader-sub")} style={{ gap: "10px", marginTop: "4px" }}>
                       <span
-                        className="pnw-spec-tag"
+                        className={tw("pnw-spec-tag")}
                         style={{
                           backgroundColor: activeColor.bg,
                           color: activeColor.text,
@@ -1246,7 +1248,7 @@ export default function DoctorPatientHistory() {
 
                 {/* Right Top Actions */}
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <span className="pnw-signed-pill">
+                  <span className={tw("pnw-signed-pill")}>
                     <FiCheckCircle />
                     {activeNote.status === "APPROVED" ? "Signed by Doctor" : "Draft Record"}
                   </span>
@@ -1497,14 +1499,14 @@ export default function DoctorPatientHistory() {
               </div>
 
               {/* Reader Body */}
-              <div className="pnw-reader-body">
+              <div className={tw("pnw-reader-body")}>
                 {/* 1. PATIENT TAKE-HOME SUMMARY VIEW */}
                 {activeTab === "summary" && (
                   <>
                     {/* Prompt to View / Print Official Document */}
                     {parsedSoap?.templateType && parsedSoap.templateType !== "soap" && (
                       <div
-                        className="pnw-doc-banner-cta"
+                        className={tw("pnw-doc-banner-cta")}
                         onClick={() => setActiveTab("soap")}
                         title="Click to view and print official certificate or letter"
                       >
@@ -1550,7 +1552,7 @@ export default function DoctorPatientHistory() {
                     )}
 
                     {activeNote.patientNote ? (
-                      <div className="pnw-note-content">
+                      <div className={tw("pnw-note-content")}>
                         {activeNote.patientNote
                           .split("\n")
                           .map((line, idx) => renderFormattedLine(line, idx))}
@@ -1650,7 +1652,7 @@ export default function DoctorPatientHistory() {
                           </div>
                         )}
 
-                        <div className="responsive-grid-2">
+                        <div className={tw("responsive-grid-2")}>
                           <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#0284c7", fontWeight: "700", fontSize: "12px", textTransform: "uppercase", marginBottom: "8px" }}>
                               <FaCommentMedical /> What the Patient Said (Subjective)
@@ -1682,7 +1684,7 @@ export default function DoctorPatientHistory() {
                         </div>
 
                         {/* Treatment & Medications */}
-                        <div className="responsive-grid-2">
+                        <div className={tw("responsive-grid-2")}>
                           <div style={{ background: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "14px 16px" }}>
                             <div style={{ display: "flex", alignItems: "center", gap: "6px", color: "#10b981", fontWeight: "700", fontSize: "12px", textTransform: "uppercase", marginBottom: "8px" }}>
                               <FaClipboardList /> Treatment &amp; Management Plan
@@ -1780,11 +1782,11 @@ export default function DoctorPatientHistory() {
                 )}
 
                 {/* Doctor Clinical Safety Banner */}
-                <div className="pnw-safety-box" style={{ marginTop: "24px" }}>
-                  <FiAlertCircle className="pnw-safety-icon" />
+                <div className={tw("pnw-safety-box")} style={{ marginTop: "24px" }}>
+                  <FiAlertCircle className={tw("pnw-safety-icon")} />
                   <div>
-                    <p className="pnw-safety-title">Attending Doctor Clinical Record</p>
-                    <p className="pnw-safety-text">
+                    <p className={tw("pnw-safety-title")}>Attending Doctor Clinical Record</p>
+                    <p className={tw("pnw-safety-text")}>
                       Archived electronic health record signed by Dr. {activeNote.doctor?.name || user.name || "Attending Physician"}.
                       {activeNote.patient?.contact && ` Emergency contact: ${activeNote.patient.contact}.`}
                     </p>
@@ -1799,16 +1801,16 @@ export default function DoctorPatientHistory() {
       {/* ── Edit & Approve Draft Modal ── */}
       {editModalOpen && (
         <div
-          className="patient-modal-overlay"
+          className={tw("patient-modal-overlay")}
           onClick={() => !approving && !savingDraft && setEditModalOpen(false)}
         >
           <div
-            className="patient-modal-card"
+            className={tw("patient-modal-card")}
             style={{ maxWidth: "760px", overflow: "hidden" }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
-            <div className="patient-modal-header">
+            <div className={tw("patient-modal-header")}>
               <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
                 <div
                   style={{
@@ -1837,7 +1839,7 @@ export default function DoctorPatientHistory() {
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setEditModalOpen(false)}
                 disabled={approving || savingDraft}
                 aria-label="Close modal"
@@ -1848,7 +1850,7 @@ export default function DoctorPatientHistory() {
 
             {/* Modal Form Body */}
             <div
-              className="patient-modal-body"
+              className={tw("patient-modal-body")}
               style={{
                 display: "flex",
                 flexDirection: "column",
@@ -1935,7 +1937,7 @@ export default function DoctorPatientHistory() {
               </div>
 
               {/* Subjective & Objective Row */}
-              <div className="responsive-grid-2">
+              <div className={tw("responsive-grid-2")}>
                 <div>
                   <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "700", color: "#0284c7", textTransform: "uppercase", marginBottom: "6px" }}>
                     <FaCommentMedical /> Subjective (What Patient Said)
@@ -1982,7 +1984,7 @@ export default function DoctorPatientHistory() {
               </div>
 
               {/* Treatment Plan & Medications Row */}
-              <div className="responsive-grid-2">
+              <div className={tw("responsive-grid-2")}>
                 <div>
                   <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "12px", fontWeight: "700", color: "#10b981", textTransform: "uppercase", marginBottom: "6px" }}>
                     <FaClipboardList /> Treatment &amp; Management Plan
@@ -2052,10 +2054,10 @@ export default function DoctorPatientHistory() {
             </div>
 
             {/* Modal Footer */}
-            <div className="patient-modal-footer" style={{ justifyContent: "space-between" }}>
+            <div className={tw("patient-modal-footer")} style={{ justifyContent: "space-between" }}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setEditModalOpen(false)}
                 disabled={approving || savingDraft}
               >
@@ -2085,7 +2087,7 @@ export default function DoctorPatientHistory() {
 
                 <button
                   type="button"
-                  className="modal-save-btn"
+                  className={tw("modal-save-btn")}
                   onClick={handleApproveDraft}
                   disabled={approving || savingDraft}
                 >

@@ -1,9 +1,11 @@
+import "../styles/chatbox.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api";
 import CustomSelect from "./CustomSelect.jsx";
-import "../styles/chatbox.css";
-import { FaComment, FaCheckCircle, FaCalendarAlt, FaClock } from "react-icons/fa";
+
+import { FaComment, FaCheckCircle, FaCalendarAlt, FaClock, FaTimes } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { generateDoctorSlots, getTodayDateStr, isSlotPastForToday } from "../utils/slotHelper";
 
@@ -253,28 +255,34 @@ export default function ChatBox() {
   return (
     <>
       {/* Floating Chat Icon */}
-      <div className="chat-icon" onClick={() => setIsOpen(!isOpen)}>
+      <div className={tw("chat-icon")} onClick={() => setIsOpen(!isOpen)}>
         <FaComment />
       </div>
 
       {/* Chatbox */}
       {isOpen && (
-        <div className="chatbox">
-          <div className="doctor-ai-header">
+        <div className={tw("chatbox")}>
+          <div className={tw("doctor-ai-header")}>
             <span>AI Assistant</span>
             {chat.length > 0 && (
-              <button className="clear-chat-btn" onClick={clearChatHistory}>
+              <button className={tw("clear-chat-btn")} onClick={clearChatHistory}>
                 Clear Chat
               </button>
             )}
+            <button type="button" className={tw("chat-close-btn")} onClick={() => setIsOpen(false)} aria-label="Close chat">
+              <FaTimes />
+            </button>
           </div>
-          <div className="messages">
+          <div className={tw("messages min-h-0")}>
             {chat.map((c, i) => (
-              <div key={i} className={`msg ${c.type}`}>
-                <p>{cleanText(c.text)}</p>
+              <div
+                key={i}
+                className={`min-w-0 ${c.doctor ? "w-[96%] max-w-[96%]" : "max-w-[85%]"} break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${c.type === "user" ? "self-end rounded-br-[2px] bg-sky-600 text-white" : "self-start rounded-bl-[2px] border border-slate-200 bg-white text-slate-900"}`}
+              >
+                <p className="m-0 whitespace-pre-wrap break-words">{cleanText(c.text)}</p>
 
                 {c.type === "bot" && c.doctor && (
-                  <div className="doctor-card">
+                  <div className={tw("doctor-card")}>
                     <strong>Suggested Doctor:</strong>
                     <p>Name: {c.doctor.name}</p>
                     <p>Specialty: {c.doctor.specialty}</p>
@@ -282,12 +290,13 @@ export default function ChatBox() {
                     <p>Experience: {c.doctor.experience}</p>
 
                     {c.askBooking && (
-                      <div className="booking-actions">
-                        <p className="booking-text">Do you want to book appointment?</p>
+                      <div className={tw("booking-actions")}>
+                        <p className={tw("booking-text")}>Do you want to book appointment?</p>
 
-                        <div className="booking-buttons">
+                        <div className="flex items-center justify-center gap-2">
                           <button
-                            className={`btn-yes ${activeDoctorId === c.doctor.id ? "active" : ""}`}
+                            type="button"
+                            className={`h-8 flex-1 rounded-lg px-3 text-[11.5px] font-bold transition-colors ${activeDoctorId === c.doctor.id ? "bg-sky-600 text-white shadow-sm" : "bg-sky-50 text-sky-700 hover:bg-sky-600 hover:text-white"}`}
                             onClick={() => {
                               setActiveDoctorId(c.doctor.id);
                               setSelectedDate("");
@@ -299,7 +308,8 @@ export default function ChatBox() {
                           </button>
 
                           <button
-                            className="btn-no"
+                            type="button"
+                            className="h-8 flex-1 rounded-lg bg-slate-100 px-3 text-[11.5px] font-bold text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
                             onClick={() => {
                               setActiveDoctorId(null);
                               setChat((prev) => [
@@ -316,14 +326,15 @@ export default function ChatBox() {
 
                     {/* DATE + TIME PICKER */}
                     {activeDoctorId === c.doctor.id && (
-                      <div className="date-picker">
-                        <div className="chat-booking-inputs">
-                          <div className="chat-input-field">
-                            <label className="chat-input-label">
+                      <div className={tw("date-picker")}>
+                        <div className={tw("chat-booking-inputs")}>
+                          <div className={tw("chat-input-field")}>
+                            <label className={tw("chat-input-label")}>
                               <FaCalendarAlt style={{ fontSize: 10 }} /> Date
                             </label>
                             <input
                               type="date"
+                              className="!h-[38px] !w-full !min-w-0 !rounded-lg !border !border-slate-300 !bg-white !px-2.5 !text-[13px] !text-slate-900 !outline-none focus:!border-sky-600 focus:!ring-2 focus:!ring-sky-100"
                               value={selectedDate}
                               onChange={(e) => {
                                 const nextDate = e.target.value;
@@ -336,8 +347,8 @@ export default function ChatBox() {
                           </div>
 
                           {selectedDate && (
-                          <div className="chat-input-field">
-                            <label className="chat-input-label">
+                          <div className={tw("chat-input-field")}>
+                            <label className={tw("chat-input-label")}>
                               <FaClock style={{ fontSize: 10 }} /> Time Slot
                             </label>
                             {(() => {
@@ -384,7 +395,7 @@ export default function ChatBox() {
 
                         <button
                           type="button"
-                          className="btn-confirm-booking"
+                          className={tw("btn-confirm-booking")}
                           onClick={() =>
                             handleBookFromChat(
                               c.doctor.id,
@@ -439,18 +450,24 @@ export default function ChatBox() {
               </div>
             ))}
 
-            {loading && <div className="msg bot">Typing...</div>}
+            {loading && <div className="min-w-0 max-w-[85%] break-words rounded-2xl rounded-bl-[2px] border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-900 shadow-sm">Typing...</div>}
             <div ref={messagesEndRef} />
           </div>
 
-          <div className="input-area">
+          <div className={tw("input-area")}>
             <input
+              className="min-w-0 flex-1"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Describe your symptoms..."
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             />
-            <button onClick={sendMessage}>Send</button>
+            <button
+              className="!h-10 !w-auto !min-w-[64px] shrink-0 rounded-lg !bg-sky-700 px-4 text-sm font-bold text-white transition hover:!bg-sky-800"
+              onClick={sendMessage}
+            >
+              Send
+            </button>
           </div>
         </div>
       )}

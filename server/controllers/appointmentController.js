@@ -303,6 +303,18 @@ const formatReadableTime = (timeStr) => {
   return `${String(hour12).padStart(2, "0")}:${String(m).padStart(2, "0")} ${period}`;
 };
 
+const getKolkataDayRange = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const dateKey = `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}-${parts.find((part) => part.type === "day")?.value}`;
+  const start = new Date(`${dateKey}T00:00:00+05:30`);
+  return { start, end: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
+};
+
 const notifyAppointmentChange = async (existing, updated, type, actorRole = "") => {
   const patientEmail = existing.patient?.user?.email;
   const doctorEmail = existing.doctor?.user?.email;
@@ -558,7 +570,28 @@ export const rescheduleAppointment = async (req, res) => {
     const dayEnd = new Date(date);
     dayEnd.setUTCHours(23, 59, 59, 999);
 
-    const updated = await prisma.$transaction(async (tx) => {
+    const transactionResult = await prisma.$transaction(async (tx) => {
+      const isPatientReschedule = (req.user?.role || "").toLowerCase() === "patient";
+
+      if (isPatientReschedule) {
+        // Serialize this patient's reschedule attempts so concurrent requests
+        // cannot both pass the daily limit check.
+        await tx.$queryRaw`SELECT id FROM Patient WHERE id = ${existing.patientId} FOR UPDATE`;
+
+        const { start, end } = getKolkataDayRange();
+        const priorRescheduleToday = await tx.auditLog.findFirst({
+          where: {
+            userId: Number(req.user.id),
+            patientId: existing.patientId,
+            action: "PATIENT_RESCHEDULED_APPOINTMENT",
+            createdAt: { gte: start, lt: end },
+          },
+          select: { id: true },
+        });
+
+        if (priorRescheduleToday) return { kind: "daily_limit" };
+      }
+
       if (normalizedTime || time) {
         const slotTaken = await tx.appointment.findFirst({
           where: {
@@ -581,11 +614,11 @@ export const rescheduleAppointment = async (req, res) => {
         });
 
         if (slotTaken) {
-          return null;
+          return { kind: "slot_taken" };
         }
       }
 
-      return tx.appointment.update({
+      const appointment = await tx.appointment.update({
         where: { id: existing.id },
         data: {
           date: new Date(date),
@@ -596,13 +629,45 @@ export const rescheduleAppointment = async (req, res) => {
           patientSameDayEmailSent: false,
         },
       });
+
+      if (isPatientReschedule) {
+        await tx.auditLog.create({
+          data: {
+            userId: Number(req.user.id),
+            userRole: "patient",
+            userName: req.user.name || existing.patient?.name || null,
+            action: "PATIENT_RESCHEDULED_APPOINTMENT",
+            resource: "Appointment",
+            resourceId: existing.id,
+            patientId: existing.patientId,
+            ipAddress: String(req.headers?.["x-forwarded-for"] || req.socket?.remoteAddress || "").slice(0, 45) || null,
+            userAgent: String(req.headers?.["user-agent"] || "").slice(0, 255) || null,
+            details: JSON.stringify({
+              fromDate: existing.date,
+              fromTime: existing.time,
+              toDate: appointment.date,
+              toTime: appointment.time,
+            }),
+          },
+        });
+      }
+
+      return { kind: "updated", appointment };
     });
 
-    if (!updated) {
+    if (transactionResult.kind === "daily_limit") {
+      return res.status(429).json({
+        error: "You can reschedule only one appointment per day. Please try again tomorrow.",
+      });
+    }
+
+    if (transactionResult.kind === "slot_taken") {
       return res.status(409).json({
         error: "This time slot is already booked for this doctor. Please choose a different date or time.",
       });
     }
+
+    const updated = transactionResult.appointment;
 
     await notifyAppointmentChange(existing, updated, "RESCHEDULED", (req.user?.role || "").toLowerCase());
     processReminders().catch((e) => console.error("Reschedule reminder trigger error:", e.message));

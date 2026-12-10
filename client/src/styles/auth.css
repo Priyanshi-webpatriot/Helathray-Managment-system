@@ -415,6 +415,116 @@
   }
 }
 
+/* Forgot-password modal: keep the reset form usable on narrow and short screens. */
+.auth-forgot-modal-overlay {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.auth-forgot-modal-card.patient-modal-card {
+  width: min(460px, calc(100vw - 32px)) !important;
+  max-width: 460px !important;
+  max-height: calc(100vh - 32px);
+  margin: auto;
+  padding: 0 !important;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.auth-forgot-modal-card .auth-forgot-modal-header {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 18px 22px;
+}
+
+.auth-forgot-modal-heading {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.auth-forgot-modal-heading > div:last-child {
+  min-width: 0;
+}
+
+.auth-forgot-modal-card .auth-forgot-modal-header h3 {
+  overflow-wrap: anywhere;
+}
+
+.auth-forgot-modal-card .auth-forgot-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  padding-bottom: max(22px, env(safe-area-inset-bottom));
+}
+
+.auth-reset-email-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.auth-reset-email-notice > span {
+  flex: 1 1 180px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.auth-reset-email-notice > button {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 540px) {
+  .auth-forgot-modal-overlay {
+    align-items: center;
+    padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .auth-forgot-modal-card.patient-modal-card {
+    width: 100% !important;
+    max-width: 460px !important;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    border-radius: 18px !important;
+  }
+
+  .auth-forgot-modal-card .auth-forgot-modal-header {
+    gap: 10px;
+    padding: 14px 16px;
+  }
+
+  .auth-forgot-modal-card .auth-forgot-modal-header h3 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .auth-forgot-modal-card .auth-forgot-modal-header p {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .auth-forgot-modal-card .auth-forgot-modal-body {
+    padding: 16px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .auth-reset-email-notice {
+    gap: 6px;
+    padding: 9px 10px !important;
+  }
+}
+
+@supports not (height: 100dvh) {
+  @media (max-width: 540px) {
+    .auth-forgot-modal-card.patient-modal-card {
+      max-height: calc(100vh - 24px);
+    }
+  }
+}
+
 @keyframes authModalIn {
   from {
     opacity: 0;

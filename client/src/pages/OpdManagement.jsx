@@ -1,3 +1,4 @@
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
 import { toast } from "react-toastify";
@@ -257,7 +258,7 @@ export default function OpdManagement() {
 
   if (loading) {
     return (
-      <div className="doctor-web-main" style={{ textAlign: "center", padding: "60px 20px" }}>
+      <div className={tw("doctor-web-main")} style={{ textAlign: "center", padding: "60px 20px" }}>
         <p style={{ color: "#64748b", fontWeight: 600 }}>Loading OPD Management workspace...</p>
       </div>
     );
@@ -266,21 +267,21 @@ export default function OpdManagement() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "24px" }}>
       {/* ── HERO HEADER BANNER ── */}
-      <section className="doctor-hero-banner" style={{ marginBottom: 0 }}>
-        <div className="doctor-hero-inner" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "18px" }}>
+      <section className={tw("doctor-hero-banner")} style={{ marginBottom: 0 }}>
+        <div className={tw("doctor-hero-inner")} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "18px" }}>
           <div>
-            <div className="hero-eyebrow-pill">
-              <span className="hero-sparkle-dot" />
+            <div className={tw("hero-eyebrow-pill")}>
+              <span className={tw("hero-sparkle-dot")} />
               <span>
                 {organization
                   ? `${organization.name} • ${organization.type.replace(/_/g, " ")}`
                   : "Independent OPD Practice"}
               </span>
             </div>
-            <h1 className="doctor-hero-heading" style={{ marginBottom: "8px" }}>
+            <h1 className={tw("doctor-hero-heading")} style={{ marginBottom: "8px" }}>
               OPD &amp; Shift Management
             </h1>
-            <p className="doctor-hero-subheading" style={{ marginBottom: 0 }}>
+            <p className={tw("doctor-hero-subheading")} style={{ marginBottom: 0 }}>
               Configure independent OPD shifts, break windows, patient capacity, and online appointment availability.
             </p>
           </div>
@@ -302,7 +303,7 @@ export default function OpdManagement() {
               </span>
             )}
             {!isBlockedPendingOrRejected && (
-              <button type="button" className="btn-primary" onClick={openCreateShift}>
+              <button type="button" className={tw("btn-primary")} onClick={openCreateShift}>
                 <FaPlus /> Add OPD Shift
               </button>
             )}
@@ -329,10 +330,10 @@ export default function OpdManagement() {
       )}
 
       {/* ── TABS ── */}
-      <div className="doc-tour-tabs" style={{ justifyContent: "flex-start", marginBottom: 0 }}>
+      <div className={tw("doc-tour-tabs")} style={{ justifyContent: "flex-start", marginBottom: 0 }}>
         <button
           type="button"
-          className={`doc-tour-tab-btn ${activeTab === "schedules" ? "active" : ""}`}
+          className={tw(`doc-tour-tab-btn ${activeTab === "schedules" ? "active" : ""}`)}
           onClick={() => setActiveTab("schedules")}
         >
           <BsCalendar2Check style={{ marginRight: 6 }} />
@@ -342,7 +343,7 @@ export default function OpdManagement() {
           <>
             <button
               type="button"
-              className={`doc-tour-tab-btn ${activeTab === "departments" ? "active" : ""}`}
+              className={tw(`doc-tour-tab-btn ${activeTab === "departments" ? "active" : ""}`)}
               onClick={() => setActiveTab("departments")}
             >
               <FaLayerGroup style={{ marginRight: 6 }} />
@@ -350,7 +351,7 @@ export default function OpdManagement() {
             </button>
             <button
               type="button"
-              className={`doc-tour-tab-btn ${activeTab === "team" ? "active" : ""}`}
+              className={tw(`doc-tour-tab-btn ${activeTab === "team" ? "active" : ""}`)}
               onClick={() => setActiveTab("team")}
             >
               <FaUsers style={{ marginRight: 6 }} />
@@ -362,7 +363,7 @@ export default function OpdManagement() {
 
       {/* ── TAB 1: OPD SCHEDULES ── */}
       {activeTab === "schedules" && (
-        <div className="doctor-card-panel" style={{ padding: "24px" }}>
+        <div className={tw("doctor-card-panel")} style={{ padding: "24px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "12px", marginBottom: "18px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, margin: 0 }}>Configured OPD Shifts</h2>
             {canManageMultiOrg && (
@@ -410,13 +411,13 @@ export default function OpdManagement() {
                   : "Add independent shifts for doctors or departments with breaks, capacity, and online/walk-in modes."}
               </p>
               {!isBlockedPendingOrRejected && (
-                <button type="button" className="btn-primary" onClick={openCreateShift}>
+                <button type="button" className={tw("btn-primary")} onClick={openCreateShift}>
                   <FaPlus /> Create First OPD Shift
                 </button>
               )}
             </div>
           ) : (
-            <div className="table-wrapper">
+            <div className={tw("table-wrapper")}>
               <table>
                 <thead>
                   <tr>
@@ -474,10 +475,10 @@ export default function OpdManagement() {
                       </td>
                       <td>
                         <div style={{ display: "flex", gap: "8px" }}>
-                          <button type="button" className="btn-ghost" style={{ padding: "6px 10px" }} onClick={() => openEditShift(sch)} title="Edit shift">
+                          <button type="button" className={tw("btn-ghost")} style={{ padding: "6px 10px" }} onClick={() => openEditShift(sch)} title="Edit shift">
                             <FaEdit />
                           </button>
-                          <button type="button" className="btn-danger" style={{ padding: "6px 10px" }} onClick={() => setDeleteConfirmShift(sch)} title="Delete shift">
+                          <button type="button" className={tw("btn-danger")} style={{ padding: "6px 10px" }} onClick={() => setDeleteConfirmShift(sch)} title="Delete shift">
                             <FaTrash />
                           </button>
                         </div>
@@ -493,8 +494,8 @@ export default function OpdManagement() {
 
       {/* ── TAB 2: DEPARTMENTS ── */}
       {activeTab === "departments" && (
-        <div className="doctor-section-grid" style={{ alignItems: "start" }}>
-          <div className="doctor-card-panel" style={{ padding: "24px" }}>
+        <div className={tw("doctor-section-grid")} style={{ alignItems: "start" }}>
+          <div className={tw("doctor-card-panel")} style={{ padding: "24px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "14px" }}>Organization Departments</h2>
             {departments.length === 0 ? (
               <p style={{ color: "#64748b", fontSize: "13.5px" }}>No departments created yet.</p>
@@ -518,7 +519,7 @@ export default function OpdManagement() {
                       {dept.description && <div style={{ fontSize: "12.5px", color: "#64748b" }}>{dept.description}</div>}
                     </div>
                     {canManageTeamOrDepts && (
-                      <button type="button" className="btn-danger" style={{ padding: "6px 10px" }} onClick={() => handleDeleteDepartment(dept.id)}>
+                      <button type="button" className={tw("btn-danger")} style={{ padding: "6px 10px" }} onClick={() => handleDeleteDepartment(dept.id)}>
                         <FaTrash />
                       </button>
                     )}
@@ -529,7 +530,7 @@ export default function OpdManagement() {
           </div>
 
           {canManageTeamOrDepts && (
-            <div className="doctor-card-panel" style={{ padding: "24px" }}>
+            <div className={tw("doctor-card-panel")} style={{ padding: "24px" }}>
               <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "14px" }}>Add New Department</h2>
               <form onSubmit={handleCreateDepartment} style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
                 <div>
@@ -556,7 +557,7 @@ export default function OpdManagement() {
                     style={{ width: "100%", padding: "10px 14px" }}
                   />
                 </div>
-                <button type="submit" className="btn-primary" disabled={savingDept}>
+                <button type="submit" className={tw("btn-primary")} disabled={savingDept}>
                   <FaPlus /> {savingDept ? "Adding..." : "Create Department"}
                 </button>
               </form>
@@ -568,9 +569,9 @@ export default function OpdManagement() {
       {/* ── TAB 3: TEAM, REQUESTS & INVITES ── */}
       {activeTab === "team" && (
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
-          <div className="doctor-card-panel" style={{ padding: "24px" }}>
+          <div className={tw("doctor-card-panel")} style={{ padding: "24px" }}>
             <h2 style={{ fontSize: "18px", fontWeight: 800, marginBottom: "16px" }}>Doctors &amp; Join Requests</h2>
-            <div className="table-wrapper">
+            <div className={tw("table-wrapper")}>
               <table>
                 <thead>
                   <tr>
@@ -635,10 +636,10 @@ export default function OpdManagement() {
                         <td>
                           {m.status === "PENDING" ? (
                             <div style={{ display: "flex", gap: "8px" }}>
-                              <button type="button" className="btn-primary" style={{ padding: "6px 12px", fontSize: "12px" }} onClick={() => handleMemberUpdate(m.id, { status: "APPROVED" })}>
+                              <button type="button" className={tw("btn-primary")} style={{ padding: "6px 12px", fontSize: "12px" }} onClick={() => handleMemberUpdate(m.id, { status: "APPROVED" })}>
                                 <FaCheck /> Approve
                               </button>
-                              <button type="button" className="btn-danger" style={{ padding: "6px 12px", fontSize: "12px" }} onClick={() => handleMemberUpdate(m.id, { status: "REJECTED" })}>
+                              <button type="button" className={tw("btn-danger")} style={{ padding: "6px 12px", fontSize: "12px" }} onClick={() => handleMemberUpdate(m.id, { status: "REJECTED" })}>
                                 <FaBan /> Reject
                               </button>
                             </div>
@@ -658,16 +659,16 @@ export default function OpdManagement() {
 
       {/* ── ADD / EDIT OPD SHIFT MODAL (UNIFIED DESIGN) ── */}
       {isShiftModalOpen && (
-        <div className="patient-modal-overlay" onClick={() => !savingShift && setIsShiftModalOpen(false)}>
-          <div className="patient-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+        <div className={tw("patient-modal-overlay")} onClick={() => !savingShift && setIsShiftModalOpen(false)}>
+          <div className={tw("patient-modal-card")} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>{editingShiftId ? "Edit OPD Shift" : "Create OPD Shift"}</h3>
                 <p>Configure independent shift timings, breaks, capacity, and booking modes</p>
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setIsShiftModalOpen(false)}
                 disabled={savingShift}
               >
@@ -676,10 +677,10 @@ export default function OpdManagement() {
             </div>
 
             <form onSubmit={handleSaveShift}>
-              <div className="patient-modal-body">
-                <div className="modal-form-grid">
+              <div className={tw("patient-modal-body")}>
+                <div className={tw("modal-form-grid")}>
                   {canManageMultiOrg && (
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Schedule Scope</label>
                       <CustomSelect
                         value={shiftForm.scope}
@@ -692,7 +693,7 @@ export default function OpdManagement() {
                   )}
 
                   {departments.length > 0 && canManageMultiOrg && (
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Department {shiftForm.scope === "department" ? "*" : "(Optional)"}</label>
                       <CustomSelect
                         required={shiftForm.scope === "department"}
@@ -717,7 +718,7 @@ export default function OpdManagement() {
                   )}
 
                   {shiftForm.scope === "doctor" && canManageMultiOrg && approvedDoctors.length > 0 && (
-                    <div className="modal-form-field">
+                    <div className={tw("modal-form-field")}>
                       <label>Doctor *</label>
                       <CustomSelect
                         required
@@ -735,7 +736,7 @@ export default function OpdManagement() {
                     </div>
                   )}
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Shift Name *</label>
                     <input
                       type="text"
@@ -748,7 +749,7 @@ export default function OpdManagement() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Day of Week *</label>
                     <CustomSelect
                       value={shiftForm.dayOfWeek}
@@ -760,7 +761,7 @@ export default function OpdManagement() {
                     </CustomSelect>
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Start Time *</label>
                     <input
                       type="time"
@@ -770,7 +771,7 @@ export default function OpdManagement() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>End Time *</label>
                     <input
                       type="time"
@@ -780,7 +781,7 @@ export default function OpdManagement() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Break Start (Optional)</label>
                     <input
                       type="time"
@@ -789,7 +790,7 @@ export default function OpdManagement() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Break End (Optional)</label>
                     <input
                       type="time"
@@ -798,7 +799,7 @@ export default function OpdManagement() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Slot Duration (Minutes) *</label>
                     <CustomSelect
                       value={shiftForm.slotDurationMinutes}
@@ -813,7 +814,7 @@ export default function OpdManagement() {
                     </CustomSelect>
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Patient Capacity *</label>
                     <input
                       type="number"
@@ -827,16 +828,16 @@ export default function OpdManagement() {
                 </div>
               </div>
 
-              <div className="patient-modal-footer">
+              <div className={tw("patient-modal-footer")}>
                 <button
                   type="button"
-                  className="modal-cancel-btn"
+                  className={tw("modal-cancel-btn")}
                   onClick={() => setIsShiftModalOpen(false)}
                   disabled={savingShift}
                 >
                   Cancel
                 </button>
-                <button type="submit" className="modal-save-btn" disabled={savingShift}>
+                <button type="submit" className={tw("modal-save-btn")} disabled={savingShift}>
                   {savingShift ? "Saving..." : editingShiftId ? "Update Shift" : "Save Shift"}
                 </button>
               </div>
@@ -848,18 +849,18 @@ export default function OpdManagement() {
       {/* ── DELETE SHIFT CONFIRMATION MODAL ── */}
       {deleteConfirmShift && (
         <div
-          className="patient-modal-overlay"
+          className={tw("patient-modal-overlay")}
           onClick={() => !deletingShift && setDeleteConfirmShift(null)}
         >
-          <div className="patient-modal-card" style={{ maxWidth: "460px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+          <div className={tw("patient-modal-card")} style={{ maxWidth: "460px" }} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>Delete OPD Shift?</h3>
                 <p>Please confirm before permanently removing this schedule</p>
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setDeleteConfirmShift(null)}
                 disabled={deletingShift}
                 aria-label="Close modal"
@@ -868,7 +869,7 @@ export default function OpdManagement() {
               </button>
             </div>
 
-            <div className="patient-modal-body">
+            <div className={tw("patient-modal-body")}>
               <p style={{ margin: "0 0 12px", fontSize: "14px", color: "#334155", lineHeight: 1.55 }}>
                 Are you sure you want to delete{" "}
                 <strong style={{ color: "#0f172a" }}>{deleteConfirmShift.shiftName}</strong>{" "}
@@ -897,10 +898,10 @@ export default function OpdManagement() {
               </div>
             </div>
 
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setDeleteConfirmShift(null)}
                 disabled={deletingShift}
               >
@@ -908,7 +909,7 @@ export default function OpdManagement() {
               </button>
               <button
                 type="button"
-                className="btn-danger"
+                className={tw("btn-danger")}
                 style={{ padding: "10px 20px", display: "inline-flex", alignItems: "center", gap: "8px", cursor: "pointer" }}
                 onClick={handleDeleteShift}
                 disabled={deletingShift}

@@ -1,3 +1,5 @@
+import "../styles/doctorScheduleCalendar.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useState, useMemo, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -15,7 +17,6 @@ import {
   FaUserCircle
 } from "react-icons/fa";
 import { formatTimeTo12Hour } from "../utils/slotHelper";
-import "../styles/doctorScheduleCalendar.css";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -202,7 +203,7 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
   }, [selectedDateStr]);
 
   return (
-    <div className="doctor-calendar-container">
+    <div className={tw("doctor-calendar-container")}>
       {/* ── NEXT PATIENT UP BANNER ── */}
       {nextPatientUp && (
         <div
@@ -289,45 +290,45 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
       )}
 
       {/* ── TOP STATS BAR ── */}
-      <div className="doc-cal-stats-bar">
-        <div className="doc-cal-stat-item">
-          <div className="doc-cal-stat-icon stat-icon-blue">
+      <div className={tw("doc-cal-stats-bar")}>
+        <div className={tw("doc-cal-stat-item")}>
+          <div className={tw("doc-cal-stat-icon stat-icon-blue")}>
             <FaCalendarDay />
           </div>
           <div>
-            <span className="doc-cal-stat-label">Today's Consultations</span>
-            <strong className="doc-cal-stat-val">{monthlyStats.todayCount} Patients</strong>
+            <span className={tw("doc-cal-stat-label")}>Today's Consultations</span>
+            <strong className={tw("doc-cal-stat-val")}>{monthlyStats.todayCount} Patients</strong>
           </div>
         </div>
 
-        <div className="doc-cal-stat-item">
-          <div className="doc-cal-stat-icon stat-icon-teal">
+        <div className={tw("doc-cal-stat-item")}>
+          <div className={tw("doc-cal-stat-icon stat-icon-teal")}>
             <FaCalendarAlt />
           </div>
           <div>
-            <span className="doc-cal-stat-label">This Month ({MONTH_NAMES[currentMonth]})</span>
-            <strong className="doc-cal-stat-val">{monthlyStats.monthTotal} Appointments</strong>
+            <span className={tw("doc-cal-stat-label")}>This Month ({MONTH_NAMES[currentMonth]})</span>
+            <strong className={tw("doc-cal-stat-val")}>{monthlyStats.monthTotal} Appointments</strong>
           </div>
         </div>
       </div>
 
       {/* ── MAIN CALENDAR + AGENDA SPLIT ── */}
-      <div className="doc-cal-main-layout">
+      <div className={tw("doc-cal-main-layout")}>
         {/* LEFT COLUMN: MONTHLY INTERACTIVE CALENDAR */}
-        <div className="doc-cal-left-panel">
+        <div className={tw("doc-cal-left-panel")}>
           {/* Header with Navigation */}
-          <div className="doc-cal-nav-header">
-            <div className="doc-cal-month-title">
+          <div className={tw("doc-cal-nav-header")}>
+            <div className={tw("doc-cal-month-title")}>
               <FaCalendarAlt style={{ color: "#0284c7" }} />
               <span>
                 {MONTH_NAMES[currentMonth]} {currentYear}
               </span>
             </div>
 
-            <div className="doc-cal-nav-controls">
+            <div className={tw("doc-cal-nav-controls")}>
               <button
                 type="button"
-                className="doc-cal-today-btn"
+                className={tw("doc-cal-today-btn")}
                 onClick={handleJumpToToday}
                 title="Jump to today"
               >
@@ -335,7 +336,7 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
               </button>
               <button
                 type="button"
-                className="doc-cal-arrow-btn"
+                className={tw("doc-cal-arrow-btn")}
                 onClick={handlePrevMonth}
                 title="Previous Month"
               >
@@ -343,7 +344,7 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
               </button>
               <button
                 type="button"
-                className="doc-cal-arrow-btn"
+                className={tw("doc-cal-arrow-btn")}
                 onClick={handleNextMonth}
                 title="Next Month"
               >
@@ -353,16 +354,16 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
           </div>
 
           {/* Weekday Labels */}
-          <div className="doc-cal-weekdays-row">
+          <div className={tw("doc-cal-weekdays-row")}>
             {WEEKDAY_NAMES.map((name) => (
-              <div key={name} className="doc-cal-weekday-label">
+              <div key={name} className={tw("doc-cal-weekday-label")}>
                 {name}
               </div>
             ))}
           </div>
 
           {/* Days Grid */}
-          <div className="doc-cal-days-grid">
+          <div className={tw("doc-cal-days-grid")}>
             {calendarDays.map((cell, idx) => {
               const isTodayCell = cell.dateKey === todayStr;
               const isSelectedCell = cell.dateKey === selectedDateStr;
@@ -372,21 +373,21 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
               return (
                 <div
                   key={idx}
-                  className={`doc-cal-day-cell ${
+                  className={tw(`doc-cal-day-cell ${
                     cell.isCurrentMonth ? "in-month" : "out-of-month"
                   } ${isTodayCell ? "is-today" : ""} ${
                     isSelectedCell ? "is-selected" : ""
-                  } ${hasAppts ? "has-appts" : ""}`}
+                  } ${hasAppts ? "has-appts" : ""}`)}
                   onClick={() => setSelectedDateStr(cell.dateKey)}
                 >
-                  <div className="doc-cal-day-top">
-                    <span className="doc-cal-day-num">{cell.dayNumber}</span>
-                    {isTodayCell && <span className="doc-cal-today-dot" title="Today"></span>}
+                  <div className={tw("doc-cal-day-top")}>
+                    <span className={tw("doc-cal-day-num")}>{cell.dayNumber}</span>
+                    {isTodayCell && <span className={tw("doc-cal-today-dot")} title="Today"></span>}
                   </div>
 
                   {hasAppts && (
-                    <div className="doc-cal-badge-wrap">
-                      <span className="doc-cal-appt-chip">
+                    <div className={tw("doc-cal-badge-wrap")}>
+                      <span className={tw("doc-cal-appt-chip")}>
                         {apptCount} {apptCount === 1 ? "Appt" : "Appts"}
                       </span>
                     </div>
@@ -398,23 +399,23 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
         </div>
 
         {/* RIGHT COLUMN: SELECTED DAY PATIENT QUEUE & AGENDA */}
-        <div className="doc-cal-right-panel">
-          <div className="doc-agenda-header">
+        <div className={tw("doc-cal-right-panel")}>
+          <div className={tw("doc-agenda-header")}>
             <div>
-              <span className="doc-agenda-caption">OPD CLINICAL QUEUE</span>
-              <h3 className="doc-agenda-date">{selectedDateFormatted}</h3>
+              <span className={tw("doc-agenda-caption")}>OPD CLINICAL QUEUE</span>
+              <h3 className={tw("doc-agenda-date")}>{selectedDateFormatted}</h3>
             </div>
             <span
-              className={`doc-agenda-count-badge ${
+              className={tw(`doc-agenda-count-badge ${
                 selectedDayAppointments.length > 0 ? "active" : "empty"
-              }`}
+              }`)}
             >
               {selectedDayAppointments.length}{" "}
               {selectedDayAppointments.length === 1 ? "Patient" : "Patients"}
             </span>
           </div>
 
-          <div className="doc-agenda-list">
+          <div className={tw("doc-agenda-list")}>
             {selectedDayAppointments.length > 0 ? (
               selectedDayAppointments.map((appt, i) => {
                 const patientName = appt.patient?.name || "Patient";
@@ -425,45 +426,45 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
                 const initial = patientName.charAt(0).toUpperCase();
 
                 return (
-                  <div key={appt.id || i} className="doc-agenda-card">
-                    <div className="doc-agenda-card-time">
+                  <div key={appt.id || i} className={tw("doc-agenda-card")}>
+                    <div className={tw("doc-agenda-card-time")}>
                       <FaClock style={{ color: "#0284c7" }} />
                       <strong>{formattedTime || "Scheduled"}</strong>
                     </div>
 
-                    <div className="doc-agenda-card-body">
-                      <div className="doc-agenda-avatar">{initial}</div>
-                      <div className="doc-agenda-info">
-                        <div className="doc-agenda-patient-row">
-                          <h4 className="doc-agenda-patient-name">{patientName}</h4>
+                    <div className={tw("doc-agenda-card-body")}>
+                      <div className={tw("doc-agenda-avatar")}>{initial}</div>
+                      <div className={tw("doc-agenda-info")}>
+                        <div className={tw("doc-agenda-patient-row")}>
+                          <h4 className={tw("doc-agenda-patient-name")}>{patientName}</h4>
                           {(() => {
                             const st = (appt.status || "SCHEDULED").toUpperCase();
                             if (st === "CANCELLED") {
                               return (
-                                <span className="doc-agenda-status-pill cancelled">
+                                <span className={tw("doc-agenda-status-pill cancelled")}>
                                   <FaTimesCircle /> Cancelled
                                 </span>
                               );
                             }
                             if (st === "RESCHEDULED") {
                               return (
-                                <span className="doc-agenda-status-pill rescheduled">
+                                <span className={tw("doc-agenda-status-pill rescheduled")}>
                                   <FaRedo /> Rescheduled
                                 </span>
                               );
                             }
                             return (
-                              <span className="doc-agenda-status-pill">
+                              <span className={tw("doc-agenda-status-pill")}>
                                 <FaCheckCircle /> Confirmed
                               </span>
                             );
                           })()}
                         </div>
-                        <div className="doc-agenda-meta">
+                        <div className={tw("doc-agenda-meta")}>
                           {patientGender && <span>{patientGender}</span>}
                           {patientAge && <span>• {patientAge}</span>}
                           {patientMobile && (
-                            <span className="doc-agenda-phone">
+                            <span className={tw("doc-agenda-phone")}>
                               • <FaPhoneAlt style={{ fontSize: "10px" }} /> {patientMobile}
                             </span>
                           )}
@@ -474,8 +475,8 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
                 );
               })
             ) : (
-              <div className="doc-agenda-empty">
-                <div className="doc-agenda-empty-icon">
+              <div className={tw("doc-agenda-empty")}>
+                <div className={tw("doc-agenda-empty-icon")}>
                   <FaCalendarDay />
                 </div>
                 <h4>No Consultations Scheduled</h4>

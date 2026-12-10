@@ -1,8 +1,8 @@
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   BsCheckCircleFill,
-  BsArrowLeft,
   BsShieldLock,
   BsLightningChargeFill,
   BsCalendar2Check,
@@ -187,28 +187,17 @@ export default function GuestFeaturePreview() {
   };
 
   return (
-    <div className="gfp-page">
+    <div className={tw("gfp-page")}>
       {/* ── 1. TOP BAR & HERO HEADER ── */}
-      <section className="gfp-hero">
-        <div className="gfp-container">
-          <div className="gfp-top-bar">
-            <button
-              type="button"
-              className="doc-guest-btn-secondary gfp-back-btn"
-              onClick={() => navigate("/")}
-            >
-              <BsArrowLeft />
-              <span>Back to Home</span>
-            </button>
-          </div>
-
-          <div className="gfp-hero-copy">
-            <span className="doc-preview-eyebrow">{active.eyebrow}</span>
-            <h1 className="gfp-hero-title">{active.title}</h1>
-            <p className="gfp-hero-sub">{active.subtitle}</p>
-            <div className="gfp-pill-row">
+      <section className={tw("gfp-hero")}>
+        <div className={tw("gfp-container")}>
+          <div className={tw("gfp-hero-copy")}>
+            <span className={tw("doc-preview-eyebrow")}>{active.eyebrow}</span>
+            <h1 className={tw("gfp-hero-title")}>{active.title}</h1>
+            <p className={tw("gfp-hero-sub")}>{active.subtitle}</p>
+            <div className={tw("gfp-pill-row")}>
               {active.pills.map((p, idx) => (
-                <span key={idx} className="gfp-highlight-pill">
+                <span key={idx} className={tw("gfp-highlight-pill")}>
                   <BsLightningChargeFill style={{ color: "#0284c7" }} />
                   {p}
                 </span>
@@ -219,15 +208,15 @@ export default function GuestFeaturePreview() {
       </section>
 
       {/* ── 2. MAIN PREVIEW CARD ── */}
-      <section className="gfp-section">
-        <div className="gfp-container">
-          <div className="doc-tour-card" style={{ background: "#ffffff" }}>
+      <section className={tw("gfp-section")}>
+        <div className={tw("gfp-container")}>
+          <div className={tw("doc-tour-card")} style={{ background: "#ffffff" }}>
             {isDoctor ? (
-              <div className="doc-tour-image-col">
-                <img src={active.image} alt={active.title} className="doc-tour-preview-img" />
+              <div className={tw("doc-tour-image-col")}>
+                <img src={active.image} alt={active.title} className={tw("doc-tour-preview-img")} />
               </div>
             ) : (
-              <div className="doc-tour-image-col" style={{ padding: "18px", background: "#f8fafc" }}>
+              <div className={tw("doc-tour-image-col")} style={{ padding: "18px", background: "#f8fafc" }}>
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingBottom: "12px", marginBottom: "14px", borderBottom: "1px solid #e2e8f0" }}>
                   <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                     <span style={{ width: "26px", height: "26px", borderRadius: "8px", background: "linear-gradient(135deg, #0284c7 0%, #38bdf8 100%)", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", fontSize: "13px", fontWeight: "800" }}>+</span>
@@ -312,31 +301,31 @@ export default function GuestFeaturePreview() {
               </div>
             )}
 
-            <div className="doc-tour-info-col">
-              <span className="doc-preview-eyebrow">What You Get</span>
-              <h2 className="doc-tour-card-title">{active.tabLabel} Workspace</h2>
-              <p className="doc-tour-card-desc">{active.subtitle}</p>
+            <div className={tw("doc-tour-info-col")}>
+              <span className={tw("doc-preview-eyebrow")}>What You Get</span>
+              <h2 className={tw("doc-tour-card-title")}>{active.tabLabel} Workspace</h2>
+              <p className={tw("doc-tour-card-desc")}>{active.subtitle}</p>
 
-              <ul className="doc-preview-bullets">
+              <ul className={tw("doc-preview-bullets")}>
                 {active.bullets.map((item, idx) => (
                   <li key={idx}>
-                    <BsCheckCircleFill className="doc-preview-check" />
+                    <BsCheckCircleFill className={tw("doc-preview-check")} />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="doc-guest-cta-row" style={{ marginTop: "22px", marginBottom: 0 }}>
+              <div className={tw("doc-guest-cta-row")} style={{ marginTop: "22px", marginBottom: 0 }}>
                 <button
                   type="button"
-                  className="doc-guest-btn-primary"
+                  className={tw("doc-guest-btn-primary")}
                   onClick={() => navigate("/login")}
                 >
                   {isDoctor ? "Sign In as Doctor to Access" : "Sign In as Patient to Access"}
                 </button>
                 <button
                   type="button"
-                  className="doc-guest-btn-secondary"
+                  className={tw("doc-guest-btn-secondary")}
                   onClick={() => navigate("/register", { state: { role: isDoctor ? "doctor" : "patient" } })}
                 >
                   {isDoctor ? "Register Your Clinic" : "Create Patient Account"}
@@ -346,23 +335,23 @@ export default function GuestFeaturePreview() {
           </div>
 
           {/* ── 3. HOW IT WORKS (CONNECTED TIMELINE WORKFLOW) ── */}
-          <div className="gfp-block">
-            <div className="gfp-block-header gfp-header-center">
-              <span className="doc-preview-eyebrow">Simple 3-Step Flow</span>
-              <h2 className="gfp-block-title">How It Works</h2>
-              <p className="gfp-block-sub">Get started in under a minute with a guided, zero-friction clinical workflow.</p>
+          <div className={tw("gfp-block")}>
+            <div className={tw("gfp-block-header gfp-header-center")}>
+              <span className={tw("doc-preview-eyebrow")}>Simple 3-Step Flow</span>
+              <h2 className={tw("gfp-block-title")}>How It Works</h2>
+              <p className={tw("gfp-block-sub")}>Get started in under a minute with a guided, zero-friction clinical workflow.</p>
             </div>
-            <div className="gfp-timeline-grid">
+            <div className={tw("gfp-timeline-grid")}>
               {active.steps.map((st, idx) => (
-                <div key={idx} className="gfp-step-card">
-                  <div className="gfp-step-top">
-                    <span className="gfp-step-num">{idx + 1}</span>
-                    <span className="gfp-step-tag">Step 0{idx + 1}</span>
+                <div key={idx} className={tw("gfp-step-card")}>
+                  <div className={tw("gfp-step-top")}>
+                    <span className={tw("gfp-step-num")}>{idx + 1}</span>
+                    <span className={tw("gfp-step-tag")}>Step 0{idx + 1}</span>
                   </div>
-                  <h3 className="gfp-card-title">{st.title}</h3>
-                  <p className="gfp-card-desc">{st.desc}</p>
-                  <div className="gfp-step-footer">
-                    <span className="gfp-step-dot" />
+                  <h3 className={tw("gfp-card-title")}>{st.title}</h3>
+                  <p className={tw("gfp-card-desc")}>{st.desc}</p>
+                  <div className={tw("gfp-step-footer")}>
+                    <span className={tw("gfp-step-dot")} />
                     <span>{idx === 0 ? "Quick Setup" : idx === 1 ? "Real-Time Processing" : "Instant Delivery"}</span>
                   </div>
                 </div>
@@ -371,13 +360,13 @@ export default function GuestFeaturePreview() {
           </div>
 
           {/* ── 4. KEY CAPABILITIES (COLOR-CODED BENTO CARDS) ── */}
-          <div className="gfp-block">
-            <div className="gfp-block-header gfp-header-center">
-              <span className="doc-preview-eyebrow">Built for Clinical Trust</span>
-              <h2 className="gfp-block-title">Key Capabilities</h2>
-              <p className="gfp-block-sub">Designed for speed, accuracy, and complete patient privacy.</p>
+          <div className={tw("gfp-block")}>
+            <div className={tw("gfp-block-header gfp-header-center")}>
+              <span className={tw("doc-preview-eyebrow")}>Built for Clinical Trust</span>
+              <h2 className={tw("gfp-block-title")}>Key Capabilities</h2>
+              <p className={tw("gfp-block-sub")}>Designed for speed, accuracy, and complete patient privacy.</p>
             </div>
-            <div className="gfp-grid-3">
+            <div className={tw("gfp-grid-3")}>
               {active.capabilities.map((cap, idx) => {
                 const variants = [
                   { cls: "gfp-cap-blue", tag: "SMART WORKFLOW", Icon: BsLightningChargeFill, badge: "Real-Time" },
@@ -387,16 +376,16 @@ export default function GuestFeaturePreview() {
                 const v = variants[idx % variants.length];
                 const CapIcon = v.Icon;
                 return (
-                  <div key={idx} className={`gfp-cap-card ${v.cls}`}>
-                    <div className="gfp-cap-top">
-                      <div className="gfp-cap-icon">
+                  <div key={idx} className={tw(`gfp-cap-card ${v.cls}`)}>
+                    <div className={tw("gfp-cap-top")}>
+                      <div className={tw("gfp-cap-icon")}>
                         <CapIcon />
                       </div>
-                      <span className="gfp-cap-tag">{v.tag}</span>
+                      <span className={tw("gfp-cap-tag")}>{v.tag}</span>
                     </div>
-                    <h3 className="gfp-card-title">{cap.title}</h3>
-                    <p className="gfp-card-desc">{cap.desc}</p>
-                    <div className="gfp-cap-footer">
+                    <h3 className={tw("gfp-card-title")}>{cap.title}</h3>
+                    <p className={tw("gfp-card-desc")}>{cap.desc}</p>
+                    <div className={tw("gfp-cap-footer")}>
                       <BsCheckCircleFill />
                       <span>{v.badge}</span>
                     </div>
@@ -407,8 +396,8 @@ export default function GuestFeaturePreview() {
           </div>
 
           {/* ── 5. SECURITY TRUST BAR ── */}
-          <div className="gfp-security-bar">
-            <div className="gfp-security-icon">
+          <div className={tw("gfp-security-bar")}>
+            <div className={tw("gfp-security-icon")}>
               <BsShieldLock />
             </div>
             <div>
@@ -420,17 +409,17 @@ export default function GuestFeaturePreview() {
           </div>
 
           {/* ── 6. EXPLORE OTHER FEATURES + BOTTOM CTA ── */}
-          <div className="gfp-bottom-cta">
+          <div className={tw("gfp-bottom-cta")}>
             <div>
-              <h3 className="gfp-bottom-title">Ready to use {active.tabLabel}?</h3>
-              <p className="gfp-bottom-sub">Sign in or explore the other tools in the {isDoctor ? "Doctor" : "Patient"} Portal.</p>
+              <h3 className={tw("gfp-bottom-title")}>Ready to use {active.tabLabel}?</h3>
+              <p className={tw("gfp-bottom-sub")}>Sign in or explore the other tools in the {isDoctor ? "Doctor" : "Patient"} Portal.</p>
             </div>
-            <div className="gfp-bottom-actions">
+            <div className={tw("gfp-bottom-actions")}>
               {otherFeatures.map(([key, item]) => (
                 <button
                   key={key}
                   type="button"
-                  className="gfp-other-link"
+                  className={tw("gfp-other-link")}
                   onClick={() => navigate(`/preview/${isDoctor ? "doctor" : "patient"}/${key}`)}
                 >
                   {getTabIcon(key)}
@@ -439,7 +428,7 @@ export default function GuestFeaturePreview() {
               ))}
               <button
                 type="button"
-                className="doc-guest-btn-primary"
+                className={tw("doc-guest-btn-primary")}
                 onClick={() => navigate("/login")}
               >
                 Sign In Now

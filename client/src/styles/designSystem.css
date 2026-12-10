@@ -276,8 +276,7 @@ select:focus {
 .clinical-note-modal-icon,
 .clinic-avatar-box,
 .location-pin-wrap,
-.trust-icon-box,
-.gfp-cap-icon {
+.trust-icon-box {
   background: linear-gradient(135deg, #bae6fd 0%, #f0f9ff 100%) !important;
   color: #0284c7 !important;
 }

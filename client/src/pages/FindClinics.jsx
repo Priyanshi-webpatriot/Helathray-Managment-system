@@ -1,3 +1,6 @@
+import "../styles/patientWebsite.css";
+import "../styles/patientDoctors.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState, useMemo } from "react";
 import API from "../api";
 import { toast } from "react-toastify";
@@ -24,8 +27,7 @@ import {
   isSlotPastForToday,
   getTodayDateStr
 } from "../utils/slotHelper";
-import "../styles/patientWebsite.css";
-import "../styles/patientDoctors.css";
+
 
 export default function FindClinics() {
   const navigate = useNavigate();
@@ -301,33 +303,33 @@ export default function FindClinics() {
   };
 
   return (
-    <div className="find-clinics-page-container">
+    <div className={tw("find-clinics-page-container")}>
       {/* ── TOP HERO BANNER (HEALTHRAY BLUE THEME) ── */}
-      <div className="find-clinics-hero">
-        <div className="find-clinics-hero-inner">
-          <div className="find-clinics-hero-badge">
+      <div className={tw("find-clinics-hero")}>
+        <div className={tw("find-clinics-hero-inner")}>
+          <div className={tw("find-clinics-hero-badge")}>
             <FaHospital /> CLINIC &amp; OPD DIRECTORY
           </div>
-          <h1 className="find-clinics-hero-title">
+          <h1 className={tw("find-clinics-hero-title")}>
             Find Registered Clinics &amp; OPDs by Location &amp; Specialization
           </h1>
-          <p className="find-clinics-hero-sub">
+          <p className={tw("find-clinics-hero-sub")}>
             Browse verified medical clinics by area, filter by registered specialties, and schedule in-clinic consultations.
           </p>
         </div>
       </div>
 
       {/* ── MAIN DYNAMIC FILTER CARD ── */}
-      <div className="find-clinics-filter-card">
-        <div className="filter-inputs-grid">
+      <div className={tw("find-clinics-filter-card")}>
+        <div className={tw("filter-inputs-grid")}>
           {/* SEARCH BY NAME OR AREA */}
-          <div className="filter-field-group">
-            <label className="filter-field-label">SEARCH BY NAME OR AREA</label>
-            <div className="filter-input-wrap">
-              <FaSearch className="filter-input-icon" />
+          <div className={tw("filter-field-group")}>
+            <label className={tw("filter-field-label")}>SEARCH BY NAME OR AREA</label>
+            <div className={tw("filter-input-wrap")}>
+              <FaSearch className={tw("filter-input-icon")} />
               <input
                 type="text"
-                className="filter-text-input"
+                className={tw("filter-text-input")}
                 placeholder="Clinic name or area..."
                 value={searchNameInput}
                 onChange={(e) => setSearchNameInput(e.target.value)}
@@ -337,7 +339,7 @@ export default function FindClinics() {
               {searchNameInput && (
                 <button
                   type="button"
-                  className="filter-clear-icon-btn"
+                  className={tw("filter-clear-icon-btn")}
                   onClick={() => setSearchNameInput("")}
                 >
                   <FaTimes />
@@ -347,8 +349,8 @@ export default function FindClinics() {
           </div>
 
           {/* SPECIALIZATION DROPDOWN (100% DYNAMIC FROM DB) */}
-          <div className="filter-field-group">
-            <label className="filter-field-label">SPECIALIZATION</label>
+          <div className={tw("filter-field-group")}>
+            <label className={tw("filter-field-label")}>SPECIALIZATION</label>
             <CustomSelect
               value={selectedSpecialty}
               onChange={(e) => setSelectedSpecialty(e.target.value)}
@@ -362,8 +364,8 @@ export default function FindClinics() {
           </div>
 
           {/* CITY DROPDOWN (100% DYNAMIC FROM DB) */}
-          <div className="filter-field-group">
-            <label className="filter-field-label">CITY</label>
+          <div className={tw("filter-field-group")}>
+            <label className={tw("filter-field-label")}>CITY</label>
             <CustomSelect
               value={selectedCity}
               onChange={(e) => setSelectedCity(e.target.value)}
@@ -378,10 +380,10 @@ export default function FindClinics() {
         </div>
 
         {/* BUTTON ACTIONS ROW */}
-        <div className="filter-actions-row">
+        <div className={tw("filter-actions-row")}>
           <button
             type="button"
-            className="filter-apply-btn"
+            className={tw("filter-apply-btn")}
             onClick={handleApplyFilters}
           >
             <FaSearch style={{ fontSize: "14px" }} />
@@ -390,7 +392,7 @@ export default function FindClinics() {
 
           <button
             type="button"
-            className="filter-reset-btn"
+            className={tw("filter-reset-btn")}
             onClick={handleResetAll}
           >
             <span>Reset All</span>
@@ -399,8 +401,8 @@ export default function FindClinics() {
       </div>
 
       {/* ── CLINIC RESULTS HEADER ── */}
-      <div className="find-clinics-view-header">
-        <div className="view-results-count">
+      <div className={tw("find-clinics-view-header")}>
+        <div className={tw("view-results-count")}>
           Showing <strong>{filteredClinics.length}</strong> Registered OPD Clinics
           {appliedFilters.city && appliedFilters.city !== "All Cities" ? ` in ${appliedFilters.city}` : ""}
           {appliedFilters.specialization && appliedFilters.specialization !== "All Specializations"
@@ -416,13 +418,13 @@ export default function FindClinics() {
 
       {/* ── DYNAMIC CLINIC RESULTS GRID ── */}
       {loading ? (
-        <div className="find-clinics-loading">
-          <div className="loading-spinner"></div>
+        <div className={tw("find-clinics-loading")}>
+          <div className={tw("loading-spinner")}></div>
           <p>Fetching registered clinics from database...</p>
         </div>
       ) : filteredClinics.length === 0 ? (
-        <div className="find-clinics-empty-state">
-          <div className="empty-state-icon">
+        <div className={tw("find-clinics-empty-state")}>
+          <div className={tw("empty-state-icon")}>
             <FaHospital />
           </div>
           <h3>No Registered Clinics Found</h3>
@@ -431,43 +433,43 @@ export default function FindClinics() {
               ? "No doctor clinics registered in database yet."
               : "No clinics match your selected location or specialization filter. Try resetting your search filters."}
           </p>
-          <button type="button" className="filter-apply-btn" onClick={handleResetAll}>
+          <button type="button" className={tw("filter-apply-btn")} onClick={handleResetAll}>
             <FaUndo /> Reset All Filters
           </button>
         </div>
       ) : (
         <>
-          <div className="nexopd-grid-container">
+          <div className={tw("nexopd-grid-container")}>
             {currentClinics.map((clinic) => (
-              <div key={clinic.id} className="nexopd-clinic-card">
+              <div key={clinic.id} className={tw("nexopd-clinic-card")}>
                 {/* Card Top Section: Icon & Names */}
-                <div className="clinic-card-top">
-                  <div className="clinic-avatar-box">
-                    <span className="clinic-initial-text">{clinic.initial}</span>
-                    <div className="clinic-check-badge" title="Verified Doctor Clinic">
+                <div className={tw("clinic-card-top")}>
+                  <div className={tw("clinic-avatar-box")}>
+                    <span className={tw("clinic-initial-text")}>{clinic.initial}</span>
+                    <div className={tw("clinic-check-badge")} title="Verified Doctor Clinic">
                       <FaCheckCircle />
                     </div>
                   </div>
 
-                  <div className="clinic-title-meta">
-                    <h3 className="clinic-name-title">{clinic.name}</h3>
-                    <div className="clinic-spec-pill">{clinic.specialty}</div>
+                  <div className={tw("clinic-title-meta")}>
+                    <h3 className={tw("clinic-name-title")}>{clinic.name}</h3>
+                    <div className={tw("clinic-spec-pill")}>{clinic.specialty}</div>
                   </div>
                 </div>
 
                 {/* Card Location & Area Line */}
-                <div className="clinic-location-row">
-                  <FaMapMarkerAlt className="clinic-pin-icon" />
-                  <span className="clinic-location-text">
+                <div className={tw("clinic-location-row")}>
+                  <FaMapMarkerAlt className={tw("clinic-pin-icon")} />
+                  <span className={tw("clinic-location-text")}>
                     {clinic.address}
                   </span>
                 </div>
 
                 {/* Card Action: View Clinic */}
-                <div className="clinic-card-footer">
+                <div className={tw("clinic-card-footer")}>
                   <button
                     type="button"
-                    className="view-clinic-teal-btn"
+                    className={tw("view-clinic-teal-btn")}
                     onClick={() => {
                       setActiveClinic(clinic);
                       setBookingDate("");
@@ -475,7 +477,7 @@ export default function FindClinics() {
                     }}
                   >
                     <span>View Clinic</span>
-                    <FaChevronRight className="btn-arrow-icon" />
+                    <FaChevronRight className={tw("btn-arrow-icon")} />
                   </button>
                 </div>
               </div>
@@ -484,10 +486,10 @@ export default function FindClinics() {
 
           {/* ── PAGINATION CONTROLS ── */}
           {filteredClinics.length > clinicsPerPage && (
-            <div className="pd-pagination-bar" style={{ marginTop: "36px" }}>
+            <div className={tw("pd-pagination-bar")} style={{ marginTop: "36px" }}>
               <button
                 type="button"
-                className="pd-page-nav-btn"
+                className={tw("pd-page-nav-btn")}
                 onClick={() => {
                   setCurrentPage((p) => Math.max(1, p - 1));
                   window.scrollTo({ top: 350, behavior: "smooth" });
@@ -497,13 +499,13 @@ export default function FindClinics() {
                 <FaChevronLeft style={{ marginRight: 6 }} /> Previous
               </button>
 
-              <span className="pd-page-indicator-pill">
+              <span className={tw("pd-page-indicator-pill")}>
                 Page {currentPage} of {totalPages}
               </span>
 
               <button
                 type="button"
-                className="pd-page-nav-btn"
+                className={tw("pd-page-nav-btn")}
                 onClick={() => {
                   setCurrentPage((p) => Math.min(totalPages, p + 1));
                   window.scrollTo({ top: 350, behavior: "smooth" });
@@ -519,12 +521,12 @@ export default function FindClinics() {
 
       {/* ── VIEW CLINIC DETAIL MODAL ── */}
       {activeClinic && (
-        <div className="patient-modal-overlay" onClick={() => setActiveClinic(null)}>
-          <div className="patient-modal-card" style={{ maxWidth: "680px" }} onClick={(e) => e.stopPropagation()}>
+        <div className={tw("patient-modal-overlay")} onClick={() => setActiveClinic(null)}>
+          <div className={tw("patient-modal-card")} style={{ maxWidth: "680px" }} onClick={(e) => e.stopPropagation()}>
             {/* Modal Header */}
-            <div className="patient-modal-header">
-              <div className="modal-header-left">
-                <div className="modal-clinic-avatar">
+            <div className={tw("patient-modal-header")}>
+              <div className={tw("modal-header-left")}>
+                <div className={tw("modal-clinic-avatar")}>
                   {activeClinic.initial}
                 </div>
                 <div>
@@ -537,7 +539,7 @@ export default function FindClinics() {
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setActiveClinic(null)}
                 aria-label="Close modal"
               >
@@ -546,45 +548,45 @@ export default function FindClinics() {
             </div>
 
             {/* Modal Content Body */}
-            <div className="patient-modal-body" style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
+            <div className={tw("patient-modal-body")} style={{ display: "flex", flexDirection: "column", gap: "18px" }}>
               {/* Overview Cards */}
-              <div className="modal-info-grid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", margin: 0 }}>
-                <div className="modal-info-card">
-                  <div className="info-card-icon"><FaUserMd /></div>
+              <div className={tw("modal-info-grid")} style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", margin: 0 }}>
+                <div className={tw("modal-info-card")}>
+                  <div className={tw("info-card-icon")}><FaUserMd /></div>
                   <div>
-                    <span className="info-card-label">Attending Doctor</span>
-                    <strong className="info-card-val">{activeClinic.doctorName}</strong>
+                    <span className={tw("info-card-label")}>Attending Doctor</span>
+                    <strong className={tw("info-card-val")}>{activeClinic.doctorName}</strong>
                   </div>
                 </div>
 
-                <div className="modal-info-card">
-                  <div className="info-card-icon"><FaAward /></div>
+                <div className={tw("modal-info-card")}>
+                  <div className={tw("info-card-icon")}><FaAward /></div>
                   <div>
-                    <span className="info-card-label">Experience</span>
-                    <strong className="info-card-val">{activeClinic.experience}</strong>
+                    <span className={tw("info-card-label")}>Experience</span>
+                    <strong className={tw("info-card-val")}>{activeClinic.experience}</strong>
                   </div>
                 </div>
               </div>
 
               {/* Location & Contact Details */}
-              <div className="modal-section-card" style={{ margin: 0 }}>
-                <h4 className="modal-section-title">
+              <div className={tw("modal-section-card")} style={{ margin: 0 }}>
+                <h4 className={tw("modal-section-title")}>
                   <FaMapMarkerAlt style={{ color: "#0284c7" }} /> Location &amp; Address
                 </h4>
-                <p className="modal-address-text">{activeClinic.address}</p>
-                <div className="modal-phone-tag">
+                <p className={tw("modal-address-text")}>{activeClinic.address}</p>
+                <div className={tw("modal-phone-tag")}>
                   <FaPhoneAlt /> Contact OPD: <strong>{activeClinic.mobile}</strong>
                 </div>
               </div>
 
               {/* Quick Appointment Booking Section */}
-              <div className="modal-booking-section" style={{ margin: 0 }}>
-                <h4 className="modal-section-title">
+              <div className={tw("modal-booking-section")} style={{ margin: 0 }}>
+                <h4 className={tw("modal-section-title")}>
                   <FaCalendarAlt style={{ color: "#0284c7" }} /> Book In-Clinic Appointment Slot
                 </h4>
 
-                <div className="modal-form-grid" style={{ marginBottom: 0 }}>
-                  <div className="modal-form-field">
+                <div className={tw("modal-form-grid")} style={{ marginBottom: 0 }}>
+                  <div className={tw("modal-form-field")}>
                     <label>Select Preferred Date</label>
                     <input
                       type="date"
@@ -598,7 +600,7 @@ export default function FindClinics() {
                   </div>
 
                   {bookingDate && (
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Select Time Slot</label>
                     <CustomSelect
                       value={bookingTime}
@@ -641,10 +643,10 @@ export default function FindClinics() {
               </div>
             </div>
 
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setActiveClinic(null)}
                 disabled={isSubmitting}
               >
@@ -652,7 +654,7 @@ export default function FindClinics() {
               </button>
               <button
                 type="button"
-                className="modal-save-btn"
+                className={tw("modal-save-btn")}
                 onClick={handleBookAppointment}
                 disabled={isSubmitting}
               >

@@ -1,8 +1,12 @@
-import { useEffect, useState, useMemo } from "react";
-import API from "../api";
 import "../styles/patient.css";
 import "../styles/chatbox.css";
 import "../styles/consultation.css";
+import { tw } from "../utils/cssUtilities.js";
+import { useEffect, useState, useMemo } from "react";
+import API from "../api";
+
+
+
 import DoctorChatBox from "../components/DoctorChatBox.jsx";
 import ConsultationNote from "../components/ConsultationNote.jsx";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -138,45 +142,28 @@ export default function PatientsDetails() {
   const currentPatients = processedPatients.slice(indexOfFirst, indexOfLast);
 
   return (
-    <div className="patients-page">
+    <div className={tw("patients-page")}>
       {/* Header */}
-      <div className="header">
-        <div className="header-title-group">
-          <h2>
-            <BsActivity className="header-icon" />
-            <span>Patients Clinical Analysis</span>
-          </h2>
+      <div className={tw("header flex-wrap gap-4")}>
+        <div className={tw("header-title-group")}>
+          <div>
+            <h2>
+              <BsActivity className={tw("header-icon")} />
+              Patients Clinical Analysis
+            </h2>
+          </div>
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
           {selectedPatient && <ConsultationNote patient={selectedPatient} />}
-          <span className="header-badge">{patients.length} Registered Records</span>
+          <span className={tw("header-badge")}>{patients.length} Registered Records</span>
         </div>
       </div>
 
       {/* Table */}
-      <div className="table-wrapper">
+      <div className={tw("table-wrapper")}>
         {/* Integrated Toolbar inside Table Card */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: "12px",
-            padding: "14px 20px",
-            background: "#f8fafc",
-            borderBottom: "1px solid #e2e8f0",
-          }}
-        >
-          <div
-            style={{
-              display: "inline-flex",
-              background: "#e2e8f0",
-              padding: "3px",
-              borderRadius: "10px",
-              gap: "2px",
-            }}
-          >
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+          <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-slate-200 p-1">
             {[
               { key: "ALL", label: `All (${patients.length})` },
               { key: "TODAY", label: `Today's OPD (${todayPatientCount})` },
@@ -191,18 +178,7 @@ export default function PatientsDetails() {
                     setFilterMode(tab.key);
                     setCurrentPage(1);
                   }}
-                  style={{
-                    padding: "6px 14px",
-                    borderRadius: "8px",
-                    fontSize: "12.5px",
-                    fontWeight: "700",
-                    cursor: "pointer",
-                    border: "none",
-                    background: active ? "#ffffff" : "transparent",
-                    color: active ? "#0284c7" : "#64748b",
-                    boxShadow: active ? "0 1px 3px rgba(15, 23, 42, 0.1)" : "none",
-                    transition: "all 0.15s ease",
-                  }}
+                  className={`rounded-lg px-3 py-2 text-xs font-bold transition-colors ${active ? "bg-white text-sky-700 shadow-sm" : "bg-transparent text-slate-600 hover:bg-white/70"}`}
                 >
                   {tab.label}
                 </button>
@@ -210,18 +186,8 @@ export default function PatientsDetails() {
             })}
           </div>
 
-          <div style={{ position: "relative", width: "280px", maxWidth: "100%" }}>
-            <FaSearch
-              style={{
-                position: "absolute",
-                left: "12px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                color: "#94a3b8",
-                fontSize: "12.5px",
-                pointerEvents: "none",
-              }}
-            />
+          <div className="relative w-full sm:max-w-[320px] sm:flex-1">
+            <FaSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
             <input
               type="text"
               placeholder="Search patient, phone, email..."
@@ -230,17 +196,7 @@ export default function PatientsDetails() {
                 setSearchTerm(e.target.value);
                 setCurrentPage(1);
               }}
-              style={{
-                width: "100%",
-                padding: "8px 30px 8px 34px",
-                borderRadius: "9px",
-                border: "1px solid #cbd5e1",
-                fontSize: "12.5px",
-                color: "#0f172a",
-                background: "#ffffff",
-                outline: "none",
-                boxSizing: "border-box",
-              }}
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
             />
             {searchTerm && (
               <button
@@ -249,17 +205,7 @@ export default function PatientsDetails() {
                   setSearchTerm("");
                   setCurrentPage(1);
                 }}
-                style={{
-                  position: "absolute",
-                  right: "8px",
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "none",
-                  border: "none",
-                  color: "#94a3b8",
-                  cursor: "pointer",
-                  fontSize: "11px",
-                }}
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               >
                 <FaTimes />
               </button>
@@ -268,46 +214,24 @@ export default function PatientsDetails() {
         </div>
 
         {processedPatients.length === 0 ? (
-          <div
-            className="empty"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: "center",
-              textAlign: "center",
-              padding: "52px 24px",
-              color: "#64748b",
-            }}
-          >
-            <div
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "14px",
-                background: "#f1f5f9",
-                color: "#94a3b8",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: "12px",
-              }}
-            >
+          <div className={tw("empty flex flex-col items-center justify-center px-6 py-14 text-center text-slate-500")}>
+            <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <BsInbox size={26} />
             </div>
-            <p style={{ margin: 0, fontSize: "14.5px", fontWeight: "700", color: "#334155" }}>
+            <p className="m-0 text-sm font-bold text-slate-700">
               {filterMode === "CRITICAL"
                 ? "No critical patients"
                 : filterMode === "TODAY"
                 ? "No OPD appointments scheduled for today"
                 : "No patient clinical records available"}
             </p>
-            <span style={{ marginTop: "4px", fontSize: "12.5px", color: "#94a3b8" }}>
+            <span className="mt-1 text-xs text-slate-400">
               {searchTerm ? "Try clearing your search filter." : "Matching patients will appear here automatically."}
             </span>
           </div>
         ) : (
-          <table>
+          <div className="w-full overflow-x-auto rounded-b-2xl">
+          <table className="min-w-[1000px] w-full border-collapse text-left">
             <thead>
               <tr>
                 <th>Patient</th>
@@ -326,22 +250,13 @@ export default function PatientsDetails() {
                 const isSelected = selectedPatient?.id === p.id;
                 const sched = patientScheduleMap[p.id];
                 return (
-                  <tr key={p.id} className={isSelected ? "row-selected" : ""}>
+                  <tr key={p.id} className={tw(isSelected ? "row-selected" : "")}>
                     <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                        <span className="table-cell-bold">{p.name}</span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className={tw("table-cell-bold")}>{p.name}</span>
                         {sched?.isToday && (
                           <span
-                            style={{
-                              fontSize: "10.5px",
-                              fontWeight: "700",
-                              color: "#0369a1",
-                              background: "#e0f2fe",
-                              border: "1px solid #bae6fd",
-                              padding: "1px 7px",
-                              borderRadius: "6px",
-                              whiteSpace: "nowrap",
-                            }}
+                            className="whitespace-nowrap rounded-md border border-sky-200 bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800"
                           >
                             Today{sched.timeStr ? ` • ${formatTimeTo12Hour(sched.timeStr)}` : ""}
                           </span>
@@ -350,50 +265,42 @@ export default function PatientsDetails() {
                     </td>
                     <td>{p.age} yrs • {p.gender}</td>
                     <td>
-                      <span className="table-cell-muted">{p.contact}</span>
+                      <span className={tw("table-cell-muted")}>{p.contact}</span>
                     </td>
                     <td>
-                      <span className="blood-group-badge">{p.bloodGroup || "N/A"}</span>
+                      <span className={tw("blood-group-badge")}>{p.bloodGroup || "N/A"}</span>
                     </td>
                     <td>
-                      <span className={`status status-${p.status?.toLowerCase()}`}>
-                        <span className="status-dot"></span>
+                      <span className={tw(`status status-${p.status?.toLowerCase()}`)}>
+                        <span className={tw("status-dot")}></span>
                         {p.status || "N/A"}
                       </span>
                     </td>
                     <td>
                       {p.medicalNotes ? (
                         <span
-                          className="notes-snippet notes-clickable"
+                          className={tw("notes-snippet notes-clickable")}
                           onClick={() => setViewingNotePatient(p)}
                           title="Click to view full clinical note"
                         >
                           {p.medicalNotes}
                         </span>
                       ) : (
-                        <span className="table-cell-muted">—</span>
+                        <span className={tw("table-cell-muted")}>—</span>
                       )}
                     </td>
                     <td>
                       <span
-                        className="table-cell-muted"
                         title={p.user?.email || ""}
-                        style={{
-                          display: "inline-block",
-                          maxWidth: "155px",
-                          overflow: "hidden",
-                          textOverflow: "ellipsis",
-                          whiteSpace: "nowrap",
-                          verticalAlign: "middle",
-                        }}
+                        className={tw("table-cell-muted inline-block max-w-[155px] overflow-hidden text-ellipsis whitespace-nowrap align-middle")}
                       >
                         {p.user?.email || "—"}
                       </span>
                     </td>
                     <td>
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px", whiteSpace: "nowrap" }}>
+                      <div className="flex items-center gap-2 whitespace-nowrap">
                         <button
-                          className={`analyze-btn ${isSelected ? "active" : ""}`}
+                          className={tw(`analyze-btn ${isSelected ? "active" : ""}`)}
                           onClick={() => setSelectedPatient(p)}
                         >
                           <HiOutlineSparkles />
@@ -404,20 +311,7 @@ export default function PatientsDetails() {
                             type="button"
                             onClick={() => setSelectedPatient(null)}
                             title="Close patient analysis"
-                            style={{
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "4px",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              border: "1px solid #fecaca",
-                              background: "#fef2f2",
-                              color: "#dc2626",
-                              fontSize: "12px",
-                              fontWeight: "700",
-                              cursor: "pointer",
-                              transition: "all 0.2s ease",
-                            }}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 transition hover:bg-red-100"
                           >
                             <FaTimes />
                             <span>Close</span>
@@ -430,11 +324,12 @@ export default function PatientsDetails() {
               })}
             </tbody>
           </table>
+          </div>
         )}
 
         {/* Pagination UI */}
         {processedPatients.length > 0 && (
-          <div className="pagination">
+          <div className={tw("pagination")}>
             <button
               disabled={currentPage === 1}
               onClick={() => setCurrentPage(currentPage - 1)}
@@ -443,7 +338,7 @@ export default function PatientsDetails() {
               <span>Prev</span>
             </button>
 
-            <span className="pagination-page-indicator">
+            <span className={tw("pagination-page-indicator")}>
               Page {currentPage} of {totalPages || 1}
             </span>
 
@@ -463,45 +358,45 @@ export default function PatientsDetails() {
 
       {/* Clinical Note Full View Modal */}
       {viewingNotePatient && (
-        <div className="patient-modal-overlay" onClick={() => setViewingNotePatient(null)}>
-          <div className="patient-modal-card" style={{ maxWidth: "660px" }} onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
-              <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-                <div className="clinical-note-modal-icon">
+        <div className={tw("patient-modal-overlay")} onClick={() => setViewingNotePatient(null)}>
+          <div className={tw("patient-modal-card max-w-[660px]")} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className={tw("clinical-note-modal-icon")}>
                   <FaNotesMedical />
                 </div>
                 <div>
                   <h3>Patient Clinical Medical Note</h3>
                   <p>
-                    Patient: <strong>{viewingNotePatient.name}</strong> • {viewingNotePatient.age} yrs • {viewingNotePatient.gender} • Blood Group: <strong style={{ color: "#dc2626" }}>{viewingNotePatient.bloodGroup || "N/A"}</strong>
+                    Patient: <strong>{viewingNotePatient.name}</strong> • {viewingNotePatient.age} yrs • {viewingNotePatient.gender} • Blood Group: <strong className="text-red-600">{viewingNotePatient.bloodGroup || "N/A"}</strong>
                   </p>
                 </div>
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setViewingNotePatient(null)}
                 aria-label="Close modal"
               >
                 <FaTimes />
               </button>
             </div>
-            <div className="patient-modal-body">
-              <div className="clinical-note-content-box">
-                <p style={{ margin: 0 }}>{viewingNotePatient.medicalNotes || "No clinical notes recorded."}</p>
+            <div className={tw("patient-modal-body")}>
+              <div className={tw("clinical-note-content-box")}>
+                <p className="m-0">{viewingNotePatient.medicalNotes || "No clinical notes recorded."}</p>
               </div>
             </div>
-            <div className="patient-modal-footer">
+            <div className={tw("patient-modal-footer")}>
               <button
                 type="button"
-                className="modal-cancel-btn"
+                className={tw("modal-cancel-btn")}
                 onClick={() => setViewingNotePatient(null)}
               >
                 Cancel
               </button>
               <button
                 type="button"
-                className="modal-save-btn"
+                className={tw("modal-save-btn")}
                 onClick={() => {
                   navigator.clipboard.writeText(viewingNotePatient.medicalNotes || "");
                   toast.success("Clinical note copied to clipboard");

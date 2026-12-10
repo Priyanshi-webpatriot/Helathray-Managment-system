@@ -1,8 +1,11 @@
+import "../styles/patientProfile.css";
+import "../styles/doctorWebsite.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import API from "../api";
-import "../styles/patientProfile.css";
-import "../styles/doctorWebsite.css";
+
+
 import {
   FaUserInjured, FaPhone, FaEnvelope, FaTint, FaEdit, FaSave, FaTimes,
   FaHeartbeat, FaCheckCircle, FaCalendarCheck,
@@ -115,17 +118,17 @@ export default function PatientProfile() {
 
   if (loading) {
     return (
-      <div className="pp-shell pp-loading-state">
-        <div className="pp-spinner" />
-        <h2 className="pp-loading-title">Loading your profile...</h2>
-        <p className="pp-loading-sub">Fetching your health records securely</p>
+      <div className={tw("pp-shell pp-loading-state")}>
+        <div className={tw("pp-spinner")} />
+        <h2 className={tw("pp-loading-title")}>Loading your profile...</h2>
+        <p className={tw("pp-loading-sub")}>Fetching your health records securely</p>
       </div>
     );
   }
 
   if (!patient) {
     return (
-      <div className="pp-shell pp-loading-state">
+      <div className={tw("pp-shell pp-loading-state")}>
         <h2>No patient record found.</h2>
         <Link to="/" style={{ color: "#0284c7", fontWeight: "700" }}>Return to Home</Link>
       </div>
@@ -135,37 +138,37 @@ export default function PatientProfile() {
   const uniqueDoctorsCount = new Set(appointments.map((a) => a.doctorId || a.doctor?.id).filter(Boolean)).size;
 
   return (
-    <div className="doctor-profile-shell">
+    <div className={tw("doctor-profile-shell")}>
 
       {/* ── PROFILE HERO HEADER BANNER (MATCHES DOCTOR PROFILE) ── */}
-      <div className="doctor-profile-hero-card">
-        <div className="doctor-hero-left-content">
-          <div className="doctor-profile-avatar-box">
+      <div className={tw("doctor-profile-hero-card")}>
+        <div className={tw("doctor-hero-left-content")}>
+          <div className={tw("doctor-profile-avatar-box")}>
             <span>{patient.name?.[0]?.toUpperCase() || "P"}</span>
-            <div className="doctor-verified-badge" title="Verified Patient">
+            <div className={tw("doctor-verified-badge")} title="Verified Patient">
               <FaCheckCircle />
             </div>
           </div>
 
-          <div className="doctor-hero-info">
-            <h1 className="doctor-hero-name">{patient.name}</h1>
-            <div className="doctor-hero-tags-row">
-              <span className="doctor-spec-tag">
-                <FaEnvelope className="hero-tag-icon" />
+          <div className={tw("doctor-hero-info")}>
+            <h1 className={tw("doctor-hero-name")}>{patient.name}</h1>
+            <div className={tw("doctor-hero-tags-row")}>
+              <span className={tw("doctor-spec-tag")}>
+                <FaEnvelope className={tw("hero-tag-icon")} />
                 {patient.user?.email || user?.email || "No email"}
               </span>
-              <span className="doctor-exp-tag">
-                <FaPhone className="hero-tag-icon" />
+              <span className={tw("doctor-exp-tag")}>
+                <FaPhone className={tw("hero-tag-icon")} />
                 {patient.contact || "No phone"}
               </span>
               {patient.bloodGroup && (
-                <span className="doctor-clinic-tag">
-                  <FaTint className="hero-tag-icon" />
+                <span className={tw("doctor-clinic-tag")}>
+                  <FaTint className={tw("hero-tag-icon")} />
                   Blood Group: {patient.bloodGroup}
                 </span>
               )}
-              <span className="doctor-clinic-tag">
-                <FaCalendarCheck className="hero-tag-icon" />
+              <span className={tw("doctor-clinic-tag")}>
+                <FaCalendarCheck className={tw("hero-tag-icon")} />
                 {appointments.length} Appointments • {uniqueDoctorsCount || (appointments.length > 0 ? 1 : 0)} Doctors • {consultationNotes.length} Notes
               </span>
             </div>
@@ -174,7 +177,7 @@ export default function PatientProfile() {
 
         <button
           type="button"
-          className="doctor-open-edit-btn"
+          className={tw("doctor-open-edit-btn")}
           onClick={() => setIsEditing(true)}
         >
           <FaEdit />
@@ -183,12 +186,12 @@ export default function PatientProfile() {
       </div>
 
       {/* ── PROFILE DETAILS CARDS (MATCHES DOCTOR PROFILE) ── */}
-      <div className="doctor-details-grid">
+      <div className={tw("doctor-details-grid")}>
 
         {/* Card 1: Personal Information */}
-        <div className="doctor-detail-card">
-          <div className="doctor-card-header">
-            <div className="doctor-card-icon-box blue">
+        <div className={tw("doctor-detail-card")}>
+          <div className={tw("doctor-card-header")}>
+            <div className={tw("doctor-card-icon-box blue")}>
               <FaUserInjured />
             </div>
             <div>
@@ -197,49 +200,49 @@ export default function PatientProfile() {
             </div>
           </div>
 
-          <div className="doctor-card-fields-list">
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Full Name</span>
-              <strong className="doctor-info-value">{patient.name || "—"}</strong>
+          <div className={tw("doctor-card-fields-list")}>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Full Name</span>
+              <strong className={tw("doctor-info-value")}>{patient.name || "—"}</strong>
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Age</span>
-              <strong className="doctor-info-value">{patient.age ? `${patient.age} years` : "Not provided"}</strong>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Age</span>
+              <strong className={tw("doctor-info-value")}>{patient.age ? `${patient.age} years` : "Not provided"}</strong>
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Biological Sex</span>
-              <strong className="doctor-info-value">{patient.gender || "Not provided"}</strong>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Biological Sex</span>
+              <strong className={tw("doctor-info-value")}>{patient.gender || "Not provided"}</strong>
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Contact Phone</span>
-              <strong className="doctor-info-value">
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Contact Phone</span>
+              <strong className={tw("doctor-info-value")}>
                 <FaPhone style={{ marginRight: 6, color: "#0284c7" }} />
                 {patient.contact || "Not provided"}
               </strong>
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Email Address</span>
-              <strong className="doctor-info-value">
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Email Address</span>
+              <strong className={tw("doctor-info-value")}>
                 <FaEnvelope style={{ marginRight: 6, color: "#6366f1" }} />
                 {patient.user?.email || user?.email || "Not provided"}
               </strong>
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Patient ID</span>
-              <strong className="doctor-info-value" style={{ color: "#0284c7" }}>#PAT-{patient.id}</strong>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Patient ID</span>
+              <strong className={tw("doctor-info-value")} style={{ color: "#0284c7" }}>#PAT-{patient.id}</strong>
             </div>
           </div>
         </div>
 
         {/* Card 2: Health Information */}
-        <div className="doctor-detail-card">
-          <div className="doctor-card-header">
-            <div className="doctor-card-icon-box teal">
+        <div className={tw("doctor-detail-card")}>
+          <div className={tw("doctor-card-header")}>
+            <div className={tw("doctor-card-icon-box teal")}>
               <FaHeartbeat />
             </div>
             <div>
@@ -248,26 +251,26 @@ export default function PatientProfile() {
             </div>
           </div>
 
-          <div className="doctor-card-fields-list">
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Blood Group</span>
+          <div className={tw("doctor-card-fields-list")}>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Blood Group</span>
               {patient.bloodGroup ? (
-                <span className="pp-blood-pill">{patient.bloodGroup}</span>
+                <span className={tw("pp-blood-pill")}>{patient.bloodGroup}</span>
               ) : (
-                <strong className="doctor-info-value" style={{ color: "#94a3b8" }}>Not specified</strong>
+                <strong className={tw("doctor-info-value")} style={{ color: "#94a3b8" }}>Not specified</strong>
               )}
             </div>
 
-            <div className="doctor-info-row">
-              <span className="doctor-info-label">Account Role</span>
-              <strong className="doctor-info-value" style={{ textTransform: "capitalize", color: "#0284c7" }}>
+            <div className={tw("doctor-info-row")}>
+              <span className={tw("doctor-info-label")}>Account Role</span>
+              <strong className={tw("doctor-info-value")} style={{ textTransform: "capitalize", color: "#0284c7" }}>
                 {user?.role || "Patient"}
               </strong>
             </div>
 
-            <div className="doctor-info-row full">
-              <span className="doctor-info-label">Medical History &amp; Drug Allergies</span>
-              <p className="doctor-address-block">
+            <div className={tw("doctor-info-row full")}>
+              <span className={tw("doctor-info-label")}>Medical History &amp; Drug Allergies</span>
+              <p className={tw("doctor-address-block")}>
                 {patient.medicalNotes ? (
                   <span>{patient.medicalNotes}</span>
                 ) : (
@@ -284,16 +287,16 @@ export default function PatientProfile() {
 
       {/* ── EDIT PROFILE MODAL ── */}
       {isEditing && (
-        <div className="patient-modal-overlay" onClick={() => setIsEditing(false)}>
-          <div className="patient-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="patient-modal-header">
+        <div className={tw("patient-modal-overlay")} onClick={() => setIsEditing(false)}>
+          <div className={tw("patient-modal-card")} onClick={(e) => e.stopPropagation()}>
+            <div className={tw("patient-modal-header")}>
               <div>
                 <h3>Edit Profile</h3>
                 <p>Update your personal details and medical history</p>
               </div>
               <button
                 type="button"
-                className="patient-modal-close-btn"
+                className={tw("patient-modal-close-btn")}
                 onClick={() => setIsEditing(false)}
                 aria-label="Close modal"
               >
@@ -302,9 +305,9 @@ export default function PatientProfile() {
             </div>
 
             <form onSubmit={handleSave}>
-              <div className="patient-modal-body">
-                <div className="modal-form-grid">
-                  <div className="modal-form-field">
+              <div className={tw("patient-modal-body")}>
+                <div className={tw("modal-form-grid")}>
+                  <div className={tw("modal-form-field")}>
                     <label>Full Name</label>
                     <input
                       type="text"
@@ -314,7 +317,7 @@ export default function PatientProfile() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Age (Years)</label>
                     <input
                       type="number"
@@ -326,7 +329,7 @@ export default function PatientProfile() {
                     />
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Biological Sex</label>
                     <CustomSelect
                       value={form.gender}
@@ -339,7 +342,7 @@ export default function PatientProfile() {
                     </CustomSelect>
                   </div>
 
-                  <div className="modal-form-field">
+                  <div className={tw("modal-form-field")}>
                     <label>Contact Phone</label>
                     <PhoneInput
                       required
@@ -348,7 +351,7 @@ export default function PatientProfile() {
                     />
                   </div>
 
-                  <div className="modal-form-field full-span">
+                  <div className={tw("modal-form-field full-span")}>
                     <label>Blood Group</label>
                     <CustomSelect
                       value={form.bloodGroup}
@@ -366,7 +369,7 @@ export default function PatientProfile() {
                     </CustomSelect>
                   </div>
 
-                  <div className="modal-form-field full-span">
+                  <div className={tw("modal-form-field full-span")}>
                     <label>Medical History, Drug Allergies &amp; Chronic Notes</label>
                     <textarea
                       rows="4"
@@ -378,10 +381,10 @@ export default function PatientProfile() {
                 </div>
               </div>
 
-              <div className="patient-modal-footer">
+              <div className={tw("patient-modal-footer")}>
                 <button
                   type="button"
-                  className="modal-cancel-btn"
+                  className={tw("modal-cancel-btn")}
                   onClick={() => setIsEditing(false)}
                 >
                   Cancel
@@ -389,7 +392,7 @@ export default function PatientProfile() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="modal-save-btn"
+                  className={tw("modal-save-btn")}
                 >
                   <FaSave />
                   <span>{saving ? "Saving..." : "Save Changes"}</span>

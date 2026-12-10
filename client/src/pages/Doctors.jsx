@@ -1,6 +1,8 @@
+import "../styles/doctor.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
-import "../styles/doctor.css";
+
 import { useNavigate } from "react-router-dom";
 import { FaUserMd, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaPhone, FaEnvelope, FaBriefcase, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BsThreeDotsVertical, BsHospital, BsInbox } from "react-icons/bs";
@@ -199,26 +201,26 @@ export default function Doctors() {
   };
 
   return (
-    <div className="doctor-page">
+    <div className={tw("doctor-page")}>
       {/* Header */}
-      <div className="header">
-        <div className="header-title-group">
-          <button className="back-btn" onClick={() => navigate(-1)} title="Go back">
+      <div className={tw("header")}>
+        <div className={tw("header-title-group")}>
+          <button className={tw("back-btn")} onClick={() => navigate(-1)} title="Go back">
             <FaArrowLeft />
             <span>Back</span>
           </button>
           <h2>
-            <FaUserMd className="header-icon" />
+            <FaUserMd className={tw("header-icon")} />
             <span>Medical Staff Management</span>
           </h2>
         </div>
-        <span className="header-badge">{doctors.length} Records</span>
+        <span className={tw("header-badge")}>{doctors.length} Records</span>
       </div>
 
       {/* Form Panel */}
-      <div className="form">
-        <div className="form-group">
-          <label className="form-label">Doctor Full Name</label>
+      <div className={tw("form")}>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Doctor Full Name</label>
           <input
             placeholder="Dr. Full Name"
             value={form.name}
@@ -227,11 +229,11 @@ export default function Doctors() {
               setErrors({ ...errors, name: "" });
             }}
           />
-          {errors.name && <span className="error">{errors.name}</span>}
+          {errors.name && <span className={tw("error")}>{errors.name}</span>}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Medical Specialty</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Medical Specialty</label>
           <input
             placeholder="e.g. Cardiology, Neurology"
             value={form.specialty}
@@ -241,12 +243,12 @@ export default function Doctors() {
             }}
           />
           {errors.specialty && (
-            <span className="error">{errors.specialty}</span>
+            <span className={tw("error")}>{errors.specialty}</span>
           )}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Experience (Years)</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Experience (Years)</label>
           <input
             type="text"
             inputMode="decimal"
@@ -262,12 +264,12 @@ export default function Doctors() {
             }}
           />
           {errors.experience && (
-            <span className="error">{errors.experience}</span>
+            <span className={tw("error")}>{errors.experience}</span>
           )}
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Official Email</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Official Email</label>
           <input
             placeholder="doctor@hospital.org"
             value={form.email}
@@ -278,8 +280,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Password {editingId && "(Leave blank to keep current)"}</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Password {editingId && "(Leave blank to keep current)"}</label>
           <input
             type="password"
             placeholder="Secure password"
@@ -291,8 +293,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Clinic / Hospital Name</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Clinic / Hospital Name</label>
           <input
             placeholder="e.g. ABC CLINIC"
             value={form.clinicName || ""}
@@ -300,8 +302,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">City</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>City</label>
           <input
             placeholder="e.g. London, Toronto, New York, Mumbai"
             value={form.city || ""}
@@ -309,8 +311,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">State</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>State</label>
           <input
             placeholder="e.g. Madhya Pradesh"
             value={form.state || ""}
@@ -318,8 +320,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Full Address</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Full Address</label>
           <input
             placeholder="e.g. Khedi Road, Near Civil Lines"
             value={form.address || ""}
@@ -327,8 +329,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">OPD Timings</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>OPD Timings</label>
           <input
             placeholder="e.g. 09:00 AM - 08:00 PM"
             value={form.timing || ""}
@@ -336,8 +338,8 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
-          <label className="form-label">Direct Mobile</label>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Direct Mobile</label>
           <input
             placeholder="3425678904"
             value={form.mobile}
@@ -347,24 +349,24 @@ export default function Doctors() {
             }}
           />
           {errors.mobile && (
-            <span className="error">{errors.mobile}</span>
+            <span className={tw("error")}>{errors.mobile}</span>
           )}
         </div>
 
-        <div className="form-actions-row">
+        <div className={tw("form-actions-row")}>
           {editingId ? (
             <>
-              <button className="update-btn" onClick={handleUpdate}>
+              <button className={tw("update-btn")} onClick={handleUpdate}>
                 <FaCheck />
                 <span>Save Changes</span>
               </button>
-              <button className="cancel-btn" onClick={resetForm}>
+              <button className={tw("cancel-btn")} onClick={resetForm}>
                 <FaTimes />
                 <span>Cancel</span>
               </button>
             </>
           ) : (
-            <button className="add-btn" onClick={handleCreate}>
+            <button className={tw("add-btn")} onClick={handleCreate}>
               <FaPlus />
               <span>Add Doctor</span>
             </button>
@@ -373,9 +375,9 @@ export default function Doctors() {
       </div>
 
       {/* Table */}
-      <div className="table-wrapper">
+      <div className={tw("table-wrapper")}>
         {doctors.length === 0 ? (
-          <div className="empty">
+          <div className={tw("empty")}>
             <BsInbox size={28} style={{ marginBottom: "8px", opacity: 0.5 }} />
             <p>No Doctor profiles recorded</p>
           </div>
@@ -397,31 +399,31 @@ export default function Doctors() {
                 {currentDoctors.map((d) => (
                   <tr key={d.id}>
                     <td>
-                      <div className="table-cell-bold">{d.name}</div>
+                      <div className={tw("table-cell-bold")}>{d.name}</div>
                     </td>
                     <td>
-                      <span className="doctor-specialty-chip">{d.specialty}</span>
+                      <span className={tw("doctor-specialty-chip")}>{d.specialty}</span>
                     </td>
                     <td>
-                      <span className="experience-badge">{d.experience} Years</span>
+                      <span className={tw("experience-badge")}>{d.experience} Years</span>
                     </td>
                     <td>
-                      <span className="table-cell-muted">{d.mobile || "—"}</span>
+                      <span className={tw("table-cell-muted")}>{d.mobile || "—"}</span>
                     </td>
                     <td>
-                      <span className="table-cell-muted">{d.user?.email || "—"}</span>
+                      <span className={tw("table-cell-muted")}>{d.user?.email || "—"}</span>
                     </td>
                     <td>
-                      <div className="action-menu">
-                        <button className="dots-btn" title="Actions">
+                      <div className={tw("action-menu")}>
+                        <button className={tw("dots-btn")} title="Actions">
                           <BsThreeDotsVertical />
                         </button>
 
-                        <div className="dropdown">
+                        <div className={tw("dropdown")}>
                           <button onClick={() => handleEdit(d)}>
                             <FaEdit /> Edit
                           </button>
-                          <button className="delete-opt" onClick={() => handleDelete(d.id)}>
+                          <button className={tw("delete-opt")} onClick={() => handleDelete(d.id)}>
                             <FaTrash /> Delete
                           </button>
                         </div>
@@ -433,7 +435,7 @@ export default function Doctors() {
             </table>
 
             {/* Pagination UI */}
-            <div className="pagination">
+            <div className={tw("pagination")}>
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(currentPage - 1)}
@@ -442,7 +444,7 @@ export default function Doctors() {
                 <span>Prev</span>
               </button>
 
-              <span className="pagination-page-indicator">
+              <span className={tw("pagination-page-indicator")}>
                 Page {currentPage} of {totalPages || 1}
               </span>
 

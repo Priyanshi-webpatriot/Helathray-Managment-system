@@ -1,3 +1,4 @@
+import "../styles/reminderChat.css";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { FaBell, FaTimes, FaCalendarCheck } from "react-icons/fa";
 import API from "../api";
@@ -122,6 +123,7 @@ export default function DoctorNavbarBell() {
 
       {open && (
         <div
+          className="doctor-notifications-dropdown"
           style={{
             position: "absolute",
             top: "46px",
@@ -166,7 +168,7 @@ export default function DoctorNavbarBell() {
             </span>
           </div>
 
-          <div style={{ overflowY: "auto", maxHeight: "340px", padding: "8px" }}>
+          <div className="doctor-notifications-list" style={{ overflowY: "auto", maxHeight: "340px", padding: "8px" }}>
             {sortedReminders.length === 0 ? (
               <div style={{ padding: "28px 16px", textAlign: "center", color: "#94a3b8", fontSize: "13px" }}>
                 No appointment notifications for today

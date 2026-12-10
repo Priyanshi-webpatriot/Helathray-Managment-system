@@ -1,6 +1,8 @@
+import "../styles/reminderChat.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
-import "../styles/reminderChat.css";
+
 import { FaBell } from "react-icons/fa";
 
 const getTodayYMD = () => {
@@ -62,27 +64,30 @@ export default function ReminderChatBox() {
 
   return (
     <>
-      <div
-        className="reminder-icon"
+      <button
+        type="button"
+        className={tw("reminder-icon")}
         onClick={() => setOpen(!open)}
+        aria-label="Toggle appointment reminders"
+        aria-expanded={open}
       >
         <FaBell />
-      </div>
+      </button>
 
       {open && (
-        <div className="reminder-chatbox">
-          <div className="reminder-header">
+        <div className={tw("reminder-chatbox")}>
+          <div className={tw("reminder-header")}>
             Appointment Reminders
           </div>
 
-          <div className="reminder-messages">
+          <div className={tw("reminder-messages")}>
             {reminders.length === 0 ? (
               <p>No reminders today</p>
             ) : (
               reminders.map((r) => (
                 <div
                   key={r.id}
-                  className="reminder-card"
+                  className={tw("reminder-card")}
                   style={{ position: "relative" }}
                 >
                   <button

@@ -1,3 +1,4 @@
+import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { FaCheck, FaChevronDown } from "react-icons/fa";
@@ -113,7 +114,7 @@ export default function CustomSelect({
   return (
     <div
       ref={wrapRef}
-      className={`cs-select-wrap ${className}`}
+      className={tw(`cs-select-wrap ${className}`)}
       style={{ position: "relative", width: "100%", minWidth: 0, maxWidth: "100%", ...style }}
     >
       <button

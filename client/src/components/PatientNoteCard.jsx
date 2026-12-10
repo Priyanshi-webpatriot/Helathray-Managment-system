@@ -1,6 +1,8 @@
+import "./patientNote.css";
+import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useState, useMemo } from "react";
 import API from "../api";
-import "./patientNote.css";
+
 import {
   FiFileText,
   FiSearch,
@@ -352,7 +354,7 @@ const renderFormattedLine = (line, idx) => {
   // 1. Doctor Greeting / "From Dr. ..." / "Note from ..."
   if (/^From\b|^Note from/i.test(trimmed)) {
     return (
-      <div key={idx} className="pnw-note-from">
+      <div key={idx} className={tw("pnw-note-from")}>
         <FaUserMd />
         <span>{renderInlineMarkdown(trimmed)}</span>
       </div>
@@ -386,7 +388,7 @@ const renderFormattedLine = (line, idx) => {
 
   if (isMarkdownHeader || isShortBoldTitle || (isKnownSection && cleanTitle.length <= 75) || isColonSection) {
     return (
-      <h4 key={idx} className="pnw-note-section-title">
+      <h4 key={idx} className={tw("pnw-note-section-title")}>
         {cleanTitle}
       </h4>
     );
@@ -396,8 +398,8 @@ const renderFormattedLine = (line, idx) => {
   const numberedMatch = trimmed.match(/^(\d+)[.)]\s+(.*)$/);
   if (numberedMatch) {
     return (
-      <div key={idx} className="pnw-note-step">
-        <span className="pnw-step-num">{numberedMatch[1]}</span>
+      <div key={idx} className={tw("pnw-note-step")}>
+        <span className={tw("pnw-step-num")}>{numberedMatch[1]}</span>
         <span>{renderInlineMarkdown(numberedMatch[2])}</span>
       </div>
     );
@@ -407,8 +409,8 @@ const renderFormattedLine = (line, idx) => {
   if (/^[-•*\u2022\u2023\u25E6\u2043\u2219▪▫–—]\s+/.test(trimmed)) {
     const bulletContent = trimmed.replace(/^[-•*\u2022\u2023\u25E6\u2043\u2219▪▫–—]\s+/, "");
     return (
-      <div key={idx} className="pnw-note-bullet">
-        <span className="pnw-bullet-dot" />
+      <div key={idx} className={tw("pnw-note-bullet")}>
+        <span className={tw("pnw-bullet-dot")} />
         <span>{renderInlineMarkdown(bulletContent)}</span>
       </div>
     );
@@ -416,7 +418,7 @@ const renderFormattedLine = (line, idx) => {
 
   // 5. Standard Paragraphs (with inline bold parsing)
   return (
-    <p key={idx} className="pnw-note-paragraph">
+    <p key={idx} className={tw("pnw-note-paragraph")}>
       {renderInlineMarkdown(trimmed)}
     </p>
   );
@@ -517,11 +519,11 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
 
   if (loading) {
     return (
-      <div className="pnw-shell">
-        <div className="pnw-state-card">
-          <div className="pnw-spinner" />
-          <h3 className="pnw-state-title">Loading your consultation notes</h3>
-          <p className="pnw-state-desc">Fetching your visit summaries and doctor instructions...</p>
+      <div className={tw("pnw-shell")}>
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-spinner")} />
+          <h3 className={tw("pnw-state-title")}>Loading your consultation notes</h3>
+          <p className={tw("pnw-state-desc")}>Fetching your visit summaries and doctor instructions...</p>
         </div>
       </div>
     );
@@ -530,13 +532,13 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
   if (notes.length === 0) {
     if (!isDedicatedPage) return null;
     return (
-      <div className="pnw-shell">
-        <div className="pnw-state-card">
-          <div className="pnw-state-icon">
+      <div className={tw("pnw-shell")}>
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-state-icon")}>
             <FiFileText />
           </div>
-          <h3 className="pnw-state-title">No consultation notes yet</h3>
-          <p className="pnw-state-desc">
+          <h3 className={tw("pnw-state-title")}>No consultation notes yet</h3>
+          <p className={tw("pnw-state-desc")}>
             After your doctor completes and approves a consultation summary, it will appear here
             for you to read anytime.
           </p>
@@ -550,31 +552,31 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
     : getSpecialtyColor("");
 
   return (
-    <div className="pnw-shell">
+    <div className={tw("pnw-shell")}>
       {/* Clean Header */}
-      <div className="pnw-header">
-        <div className="pnw-title-group">
-          <span className="pnw-eyebrow">
+      <div className={tw("pnw-header")}>
+        <div className={tw("pnw-title-group")}>
+          <span className={tw("pnw-eyebrow")}>
             <FiFileText />
             Patient Visit Summaries
           </span>
-          <h1 className="pnw-title">My Consultation Notes</h1>
-          <p className="pnw-subtitle">
+          <h1 className={tw("pnw-title")}>My Consultation Notes</h1>
+          <p className={tw("pnw-subtitle")}>
             Select any visit on the left to read your doctor&apos;s notes, medications, and care
             instructions.
           </p>
         </div>
 
-        <div className="pnw-stats-row">
-          <div className="pnw-stat-pill">
+        <div className={tw("pnw-stats-row")}>
+          <div className={tw("pnw-stat-pill")}>
             <span>Total Notes</span>
             <strong>{stats.total}</strong>
           </div>
-          <div className="pnw-stat-pill">
+          <div className={tw("pnw-stat-pill")}>
             <span>Doctors</span>
             <strong>{stats.docCount}</strong>
           </div>
-          <div className="pnw-stat-pill">
+          <div className={tw("pnw-stat-pill")}>
             <span>Latest Visit</span>
             <strong>{stats.latestDate}</strong>
           </div>
@@ -582,12 +584,12 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
       </div>
 
       {/* Search & Specialty Filters */}
-      <div className="pnw-toolbar">
-        <div className="pnw-search-box">
-          <FiSearch className="pnw-search-icon" />
+      <div className={tw("pnw-toolbar")}>
+        <div className={tw("pnw-search-box")}>
+          <FiSearch className={tw("pnw-search-icon")} />
           <input
             type="text"
-            className="pnw-search-input"
+            className={tw("pnw-search-input")}
             placeholder="Search by doctor, specialty, or note..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -595,7 +597,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
           {searchQuery && (
             <button
               type="button"
-              className="pnw-clear-btn"
+              className={tw("pnw-clear-btn")}
               onClick={() => setSearchQuery("")}
               aria-label="Clear search"
             >
@@ -604,12 +606,12 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
           )}
         </div>
 
-        <div className="pnw-filter-chips">
+        <div className={tw("pnw-filter-chips")}>
           {specialties.map((spec) => (
             <button
               key={spec}
               type="button"
-              className={`pnw-chip ${selectedSpecialty === spec ? "active" : ""}`}
+              className={tw(`pnw-chip ${selectedSpecialty === spec ? "active" : ""}`)}
               onClick={() => setSelectedSpecialty(spec)}
             >
               {spec}
@@ -620,25 +622,25 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
 
       {/* Main Split Workspace */}
       {filteredNotes.length === 0 ? (
-        <div className="pnw-state-card">
-          <div className="pnw-state-icon">
+        <div className={tw("pnw-state-card")}>
+          <div className={tw("pnw-state-icon")}>
             <FiSearch />
           </div>
-          <h3 className="pnw-state-title">No matching notes found</h3>
-          <p className="pnw-state-desc">
+          <h3 className={tw("pnw-state-title")}>No matching notes found</h3>
+          <p className={tw("pnw-state-desc")}>
             Try clearing your search or switching the specialty filter to view all your notes.
           </p>
         </div>
       ) : (
-        <div className={`pnw-workspace ${mobileDetailOpen ? "has-selection" : ""}`}>
+        <div className={tw(`pnw-workspace ${mobileDetailOpen ? "has-selection" : ""}`)}>
           {/* Left Sidebar: Notes List */}
-          <aside className="pnw-sidebar" aria-label="Consultation notes list">
-            <div className="pnw-sidebar-header">
+          <aside className={tw("pnw-sidebar")} aria-label="Consultation notes list">
+            <div className={tw("pnw-sidebar-header")}>
               <span>Consultations</span>
-              <span className="pnw-count-badge">{filteredNotes.length}</span>
+              <span className={tw("pnw-count-badge")}>{filteredNotes.length}</span>
             </div>
 
-            <div className="pnw-list">
+            <div className={tw("pnw-list")}>
               {filteredNotes.map((note) => {
                 const specColor = getSpecialtyColor(note.doctor?.specialty);
                 const { snippet, hasMeds } = parseNotePreview(note.patientNote);
@@ -653,32 +655,32 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                   <button
                     key={note.id}
                     type="button"
-                    className={`pnw-list-item ${isActive ? "active" : ""}`}
+                    className={tw(`pnw-list-item ${isActive ? "active" : ""}`)}
                     onClick={() => handleSelectNote(note)}
                   >
-                    <div className="pnw-item-top">
+                    <div className={tw("pnw-item-top")}>
                       <div
-                        className="pnw-avatar-sm"
+                        className={tw("pnw-avatar-sm")}
                         style={{ background: specColor.avatar }}
                       >
                         {getDoctorInitials(note.doctor?.name)}
                       </div>
-                      <div className="pnw-item-meta">
-                        <div className="pnw-item-doc">
+                      <div className={tw("pnw-item-meta")}>
+                        <div className={tw("pnw-item-doc")}>
                           Dr. {note.doctor?.name || "Attending Physician"}
                         </div>
-                        <div className="pnw-item-sub">
+                        <div className={tw("pnw-item-sub")}>
                           <FiCalendar />
                           <span>{formattedDate}</span>
                         </div>
                       </div>
                     </div>
 
-                    <p className="pnw-item-snippet">{snippet}</p>
+                    <p className={tw("pnw-item-snippet")}>{snippet}</p>
 
-                    <div className="pnw-item-tags">
+                    <div className={tw("pnw-item-tags")}>
                       <span
-                        className="pnw-spec-tag"
+                        className={tw("pnw-spec-tag")}
                         style={{
                           backgroundColor: specColor.bg,
                           color: specColor.text,
@@ -711,7 +713,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                           ) : null;
                         })()}
                         {hasMeds && (
-                          <span className="pnw-rx-tag">
+                          <span className={tw("pnw-rx-tag")}>
                             <FaPills />
                             Rx Included
                           </span>
@@ -726,31 +728,31 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
 
           {/* Right Reader Pane */}
           {activeNote && (
-            <section className="pnw-reader" aria-label="Selected consultation note">
+            <section className={tw("pnw-reader")} aria-label="Selected consultation note">
               <button
                 type="button"
-                className="pnw-mobile-back"
+                className={tw("pnw-mobile-back")}
                 onClick={() => setMobileDetailOpen(false)}
               >
                 <FiChevronLeft />
                 Back to all notes
               </button>
 
-              <div className="pnw-reader-header">
-                <div className="pnw-reader-doc-wrap">
+              <div className={tw("pnw-reader-header")}>
+                <div className={tw("pnw-reader-doc-wrap")}>
                   <div
-                    className="pnw-avatar-lg"
+                    className={tw("pnw-avatar-lg")}
                     style={{ background: activeSpecColor.avatar }}
                   >
                     {getDoctorInitials(activeNote.doctor?.name)}
                   </div>
                   <div>
-                    <h2 className="pnw-reader-doc">
+                    <h2 className={tw("pnw-reader-doc")}>
                       Dr. {activeNote.doctor?.name || "Attending Physician"}
                     </h2>
-                    <div className="pnw-reader-sub">
+                    <div className={tw("pnw-reader-sub")}>
                       <span
-                        className="pnw-spec-tag"
+                        className={tw("pnw-spec-tag")}
                         style={{
                           backgroundColor: activeSpecColor.bg,
                           color: activeSpecColor.text,
@@ -772,11 +774,11 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                   </div>
                 </div>
 
-                <div className="pnw-reader-actions" style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+                <div className={tw("pnw-reader-actions")} style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                  
                   <button
                     type="button"
-                    className="pnw-print-action-btn"
+                    className={tw("pnw-print-action-btn")}
                     onClick={() => {
                       printPatientOfficialDocument(activeNote, parsedDoc);
                       API.post("/audit/log", {
@@ -800,17 +802,17 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
               </div>
 
               {/* Tab Navigation: Friendly Summary vs Official Document */}
-              <div className="pnw-tab-nav">
+              <div className={tw("pnw-tab-nav")}>
                 <button
                   type="button"
-                  className={`pnw-tab-pill-btn ${activeTab === "friendly" ? "active" : ""}`}
+                  className={tw(`pnw-tab-pill-btn ${activeTab === "friendly" ? "active" : ""}`)}
                   onClick={() => setActiveTab("friendly")}
                 >
                   <FaNotesMedical /> Patient-Friendly Summary
                 </button>
                 <button
                   type="button"
-                  className={`pnw-tab-pill-btn ${activeTab === "official" ? "active" : ""}`}
+                  className={tw(`pnw-tab-pill-btn ${activeTab === "official" ? "active" : ""}`)}
                   onClick={() => setActiveTab("official")}
                 >
                   {activeTmplMeta ? (
@@ -825,14 +827,14 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                 </button>
               </div>
 
-              <div className="pnw-reader-body">
+              <div className={tw("pnw-reader-body")}>
                 {/* TAB 1: FRIENDLY TAKE-HOME SUMMARY */}
                 {activeTab === "friendly" && (
                   <>
                     {/* Prompt to View Official Document */}
                     {parsedDoc?.templateType && parsedDoc.templateType !== "soap" && (
                       <div
-                        className="pnw-doc-banner-cta"
+                        className={tw("pnw-doc-banner-cta")}
                         onClick={() => setActiveTab("official")}
                         title="Click to view and print official certificate or letter"
                       >
@@ -865,17 +867,17 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                       </div>
                     )}
 
-                    <div className="pnw-note-content">
+                    <div className={tw("pnw-note-content")}>
                       {(activeNote.patientNote || "")
                         .split("\n")
                         .map((line, idx) => renderFormattedLine(line, idx))}
                     </div>
 
-                    <div className="pnw-safety-box">
-                      <FiAlertCircle className="pnw-safety-icon" />
+                    <div className={tw("pnw-safety-box")}>
+                      <FiAlertCircle className={tw("pnw-safety-icon")} />
                       <div>
-                        <p className="pnw-safety-title">Care &amp; Medication Reminder</p>
-                        <p className="pnw-safety-text">
+                        <p className={tw("pnw-safety-title")}>Care &amp; Medication Reminder</p>
+                        <p className={tw("pnw-safety-text")}>
                           Please follow the instructions and dosage noted above. Contact your doctor or
                           clinic if you experience new symptoms or have questions about your treatment.
                         </p>
@@ -886,7 +888,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
 
                 {/* TAB 2: OFFICIAL MEDICAL DOCUMENT VIEW */}
                 {activeTab === "official" && parsedDoc && (
-                  <div className="pnw-official-view-container">
+                  <div className={tw("pnw-official-view-container")}>
                     {/* Top Print Banner */}
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: "#f8fafc", border: "1px solid #e2e8f0", borderRadius: "10px", padding: "12px 18px", flexWrap: "wrap", gap: "10px" }}>
                       <div>
@@ -897,7 +899,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                       </div>
                       <button
                         type="button"
-                        className="pnw-print-action-btn"
+                        className={tw("pnw-print-action-btn")}
                         onClick={() => printPatientOfficialDocument(activeNote, parsedDoc)}
                       >
                         <FiPrinter /> Print / Save as PDF
@@ -1061,7 +1063,7 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                             )}
                           </div>
 
-                          <div className="responsive-grid-2" style={{ gap: "12px", marginTop: "6px" }}>
+                          <div className={tw("responsive-grid-2")} style={{ gap: "12px", marginTop: "6px" }}>
                             <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
                               <strong style={{ color: "#16a34a", fontSize: "11px", textTransform: "uppercase" }}>Instructions &amp; Advice:</strong>
                               <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: 1.5 }}>{parsedDoc.instructions || parsedDoc.treatment_plan || "—"}</p>
