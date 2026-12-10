@@ -755,12 +755,6 @@ export default function PatientDoctors() {
         </div>
 
         <div className="pd-header-right-col">
-          <div className="pd-count-badge">
-            <span className="pd-count-dot" />
-            <strong>{filteredDoctors.length}</strong>
-            <span>Doctors Available</span>
-          </div>
-
           <div className="pd-view-toggle">
             <button
               type="button"
@@ -1186,7 +1180,7 @@ export default function PatientDoctors() {
                   </div>
 
                   {/* Right: Appointment Slot Booking Box */}
-                  <div className="pd-booking-box">
+                  <div className={`pd-booking-box ${isDoctorBooked ? "booked" : ""}`}>
                     <div className="pd-booking-header">
                       <span className={`pd-status-pill ${isDoctorBooked ? "booked" : "available"}`}>
                         <span className="pd-status-indicator-dot" />
@@ -1300,7 +1294,7 @@ export default function PatientDoctors() {
                     </button>
 
                     {isDoctorBooked && (
-                      <>
+                      <div className="pd-booked-actions">
                         <a
                           href={makeGoogleCalendarUrl(d, selectedDate, selectedTime)}
                           target="_blank"
@@ -1313,21 +1307,11 @@ export default function PatientDoctors() {
                         <button
                           type="button"
                           className="pd-book-another-btn"
-                          style={{
-                            marginTop: "8px",
-                            background: "transparent",
-                            border: "none",
-                            color: "#0284c7",
-                            fontSize: "12px",
-                            fontWeight: "750",
-                            cursor: "pointer",
-                            textAlign: "center",
-                          }}
                           onClick={() => openBookingModal(d)}
                         >
                           + Book Another Appointment
                         </button>
-                      </>
+                      </div>
                     )}
                   </div>
                 </div>

@@ -86,6 +86,7 @@ model Appointment {
   time      String?
   status                  String           @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
   bookingType             AppointmentType? @default(ONLINE)
+  bookingSource           String            @default("DIRECT")
 
   patientReminderSent     Boolean @default(false)
   doctorReminderSent      Boolean @default(false)

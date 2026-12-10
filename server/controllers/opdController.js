@@ -50,8 +50,12 @@ const validateOpdPayload = (body) => {
   if (!ALLOWED_DAYS.includes(normalizedDay)) {
     return "Invalid dayOfWeek value.";
   }
-  if (!String(shiftName || "").trim()) {
-    return "Shift name is required.";
+  const normalizedShiftName = String(shiftName || "").trim();
+  if (normalizedShiftName.length < 2) {
+    return "Shift name must be at least 2 characters.";
+  }
+  if (normalizedShiftName.length > 60) {
+    return "Shift name must be 60 characters or fewer.";
   }
   if (!TIME_RE.test(String(startTime || "")) || !TIME_RE.test(String(endTime || ""))) {
     return "Start time and end time must be in HH:MM (24-hour) format.";

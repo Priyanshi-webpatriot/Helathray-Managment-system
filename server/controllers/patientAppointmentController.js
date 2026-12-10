@@ -53,12 +53,17 @@ export const getDoctorBookedSlots = async (req, res) => {
     });
 
     const shiftInfo = await generateShiftSlotsForDate(prisma, numericDoctorId, date);
+    const availableShiftSlots = shiftInfo.slots.filter((slot) => {
+      const normalizedSlot = normalizeTimeTo24Hour(slot.value);
+      return !bookedSet.has(normalizedSlot) && !slot.shiftFull;
+    });
 
     res.json({
       bookedSlots: Array.from(bookedSet),
       hasOpdSchedules: shiftInfo.hasAnyOpdSchedule,
       dayOfWeek: shiftInfo.dayCode,
       shiftSlots: shiftInfo.slots,
+      availableSlots: availableShiftSlots,
     });
   } catch (error) {
     console.error("Error fetching doctor booked slots:", error?.message || "Unknown error");
@@ -156,6 +161,27 @@ export const bookAppointmentByPatient = async (req, res) => {
     dayEnd.setUTCHours(23, 59, 59, 999);
 
     const bookingResult = await prisma.$transaction(async (tx) => {
+      if (req.bookingSource === "AI_CHATBOT") {
+        const chatbotBookingToday = await tx.appointment.findFirst({
+          where: {
+            patientId: patient.id,
+            bookingSource: "AI_CHATBOT",
+            status: { not: "CANCELLED" },
+            OR: [
+              { date: new Date(date) },
+              { date: { gte: dayStart, lte: dayEnd } },
+            ],
+          },
+          select: { id: true },
+        });
+        if (chatbotBookingToday) {
+          return {
+            conflict: true,
+            error: "You can book a maximum of one appointment per day through the AI chatbot.",
+          };
+        }
+      }
+
       // Check if THIS patient already booked this doctor at the same date & time (active appointment)
       const patientExisting = await tx.appointment.findFirst({
         where: {
@@ -217,11 +243,12 @@ export const bookAppointmentByPatient = async (req, res) => {
           doctorId: Number(doctorId),
           date: new Date(date),
           time: normalizedTime || time,
+          bookingSource: req.bookingSource || "DIRECT",
         },
       });
 
       return { conflict: false, appointment };
-    });
+    }, { isolationLevel: "Serializable" });
 
     if (bookingResult.conflict) {
       return res.status(409).json({ error: bookingResult.error });
@@ -236,6 +263,11 @@ export const bookAppointmentByPatient = async (req, res) => {
 
   } catch (error) {
     console.error("Book appointment error:", error?.message || "Unknown error");
+    if (error?.code === "P2034") {
+      return res.status(409).json({
+        error: "Your booking could not be completed because another booking was made at the same time. Please refresh and try again.",
+      });
+    }
     res.status(500).json({ error: "Failed to book appointment" });
   }
 };

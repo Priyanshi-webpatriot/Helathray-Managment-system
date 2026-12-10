@@ -148,6 +148,11 @@ export default function OpdManagement() {
 
   const handleSaveShift = async (e) => {
     e?.preventDefault();
+    const normalizedShiftName = shiftForm.shiftName.trim();
+    if (normalizedShiftName.length < 2 || normalizedShiftName.length > 60) {
+      toast.warning("Shift name must be between 2 and 60 characters.");
+      return;
+    }
     try {
       setSavingShift(true);
       const payload = {
@@ -201,8 +206,8 @@ export default function OpdManagement() {
 
   const handleCreateDepartment = async (e) => {
     e?.preventDefault();
-    if (!deptName.trim()) {
-      toast.warning("Enter a department name.");
+    if (deptName.trim().length < 2 || deptName.trim().length > 80) {
+      toast.warning("Department name must be between 2 and 80 characters.");
       return;
     }
     try {
@@ -532,8 +537,10 @@ export default function OpdManagement() {
                   <input
                     type="text"
                     required
+                    minLength={2}
+                    maxLength={80}
                     value={deptName}
-                    onChange={(e) => setDeptName(e.target.value)}
+                    onChange={(e) => setDeptName(e.target.value.slice(0, 80))}
                     placeholder="e.g. Cardiology, Pediatrics, Orthopedics"
                     style={{ width: "100%", padding: "10px 14px" }}
                   />
@@ -542,8 +549,9 @@ export default function OpdManagement() {
                   <label style={{ display: "block", fontSize: "12.5px", fontWeight: 700, marginBottom: "6px" }}>Description (Optional)</label>
                   <textarea
                     rows={3}
+                    maxLength={300}
                     value={deptDesc}
-                    onChange={(e) => setDeptDesc(e.target.value)}
+                    onChange={(e) => setDeptDesc(e.target.value.slice(0, 300))}
                     placeholder="OPD wing, floor, or specialty focus..."
                     style={{ width: "100%", padding: "10px 14px" }}
                   />
@@ -732,8 +740,10 @@ export default function OpdManagement() {
                     <input
                       type="text"
                       required
+                      minLength={2}
+                      maxLength={60}
                       value={shiftForm.shiftName}
-                      onChange={(e) => setShiftForm({ ...shiftForm, shiftName: e.target.value })}
+                      onChange={(e) => setShiftForm({ ...shiftForm, shiftName: e.target.value.slice(0, 60) })}
                       placeholder="e.g. Morning OPD, Evening OPD"
                     />
                   </div>

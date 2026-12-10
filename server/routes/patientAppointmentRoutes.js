@@ -20,5 +20,9 @@ router.get("/booked-slots", getDoctorBookedSlots);
 
 //only paient can book appointment
 router.post("/book", patientBookingLimiter, checkRole(["patient"]), bookAppointmentByPatient);
+router.post("/book-from-chat", patientBookingLimiter, checkRole(["patient"]), (req, res, next) => {
+  req.bookingSource = "AI_CHATBOT";
+  next();
+}, bookAppointmentByPatient);
 router.get('/my', checkRole(["patient"]), getPatientAppointments);
 export default router;

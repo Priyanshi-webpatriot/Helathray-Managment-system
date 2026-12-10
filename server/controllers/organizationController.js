@@ -172,6 +172,9 @@ export const createDepartment = async (req, res) => {
     if (name.length < 2 || name.length > 80) {
       return res.status(400).json({ error: "Department name must be between 2 and 80 characters." });
     }
+    if (description && description.length > 300) {
+      return res.status(400).json({ error: "Department description must be 300 characters or fewer." });
+    }
 
     const dept = await prisma.department.create({
       data: {
@@ -262,6 +265,28 @@ export const updateMember = async (req, res) => {
             data: { specialty: dept.name },
           });
         }
+      }
+    }
+
+    // Keep at least one approved Organization Admin in every organization.
+    // Check the resulting state for this member so role changes, rejections,
+    // and approvals all preserve the same invariant.
+    const nextRole = updateData.role || target.role;
+    const nextStatus = updateData.status || target.status;
+    const isCurrentApprovedAdmin = target.role === "ORG_ADMIN" && target.status === "APPROVED";
+    const isNextApprovedAdmin = nextRole === "ORG_ADMIN" && nextStatus === "APPROVED";
+    if (isCurrentApprovedAdmin && !isNextApprovedAdmin) {
+      const approvedAdminCount = await prisma.organizationMember.count({
+        where: {
+          organizationId: membership.organizationId,
+          role: "ORG_ADMIN",
+          status: "APPROVED",
+        },
+      });
+      if (approvedAdminCount <= 1) {
+        return res.status(400).json({
+          error: "At least one approved Organization Admin is required. Assign another member as an Organization Admin first.",
+        });
       }
     }
 

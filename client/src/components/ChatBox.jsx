@@ -1,9 +1,11 @@
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api";
+import CustomSelect from "./CustomSelect.jsx";
 import "../styles/chatbox.css";
 import { FaComment, FaCheckCircle, FaCalendarAlt, FaClock } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { generateDoctorSlots, getTodayDateStr, isSlotPastForToday } from "../utils/slotHelper";
 
 export default function ChatBox() {
   const navigate = useNavigate();
@@ -14,6 +16,7 @@ export default function ChatBox() {
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
   const [activeDoctorId, setActiveDoctorId] = useState(null);
+  const [slotInfo, setSlotInfo] = useState({ loading: false, loaded: false, error: false, booked: [], slots: [], hasOpdSchedules: false });
 
   const messagesEndRef = useRef(null);
 
@@ -103,7 +106,7 @@ export default function ChatBox() {
         return;
       }
 
-      await API.post("/patient-appointments/book", {
+      await API.post("/patient-appointments/book-from-chat", {
         doctorId,
         date,
         time,
@@ -127,6 +130,27 @@ export default function ChatBox() {
       const errMsg =
         err.response?.data?.error || "Booking failed. Please try again.";
       toast.error(errMsg);
+    }
+  };
+
+  const loadChatSlots = async (doctor, date) => {
+    setSlotInfo({ loading: true, loaded: false, error: false, booked: [], slots: [], hasOpdSchedules: false });
+    setSelectedTime("");
+    try {
+      const res = await API.get("/patient-appointments/booked-slots", {
+        params: { doctorId: doctor.id, date },
+      });
+      setSlotInfo({
+        loading: false,
+        loaded: true,
+        error: false,
+        booked: res.data?.bookedSlots || [],
+        slots: res.data?.availableSlots ?? res.data?.shiftSlots ?? [],
+        hasOpdSchedules: Boolean(res.data?.hasOpdSchedules),
+      });
+    } catch {
+      setSlotInfo({ loading: false, loaded: false, error: true, booked: [], slots: [], hasOpdSchedules: false });
+      toast.error("Could not load available appointment times.");
     }
   };
 
@@ -264,7 +288,12 @@ export default function ChatBox() {
                         <div className="booking-buttons">
                           <button
                             className={`btn-yes ${activeDoctorId === c.doctor.id ? "active" : ""}`}
-                            onClick={() => setActiveDoctorId(c.doctor.id)}
+                            onClick={() => {
+                              setActiveDoctorId(c.doctor.id);
+                              setSelectedDate("");
+                              setSelectedTime("");
+                              setSlotInfo({ loading: false, loaded: false, error: false, booked: [], slots: [], hasOpdSchedules: false });
+                            }}
                           >
                             Yes
                           </button>
@@ -297,23 +326,58 @@ export default function ChatBox() {
                               type="date"
                               value={selectedDate}
                               onChange={(e) => {
-                                setSelectedDate(e.target.value);
-                                setSelectedTime("");
+                                const nextDate = e.target.value;
+                                setSelectedDate(nextDate);
+                                if (nextDate) loadChatSlots(c.doctor, nextDate);
+                                else setSlotInfo({ loading: false, loaded: false, error: false, booked: [], slots: [], hasOpdSchedules: false });
                               }}
-                              min={new Date().toISOString().split("T")[0]}
+                              min={getTodayDateStr()}
                             />
                           </div>
 
                           {selectedDate && (
                           <div className="chat-input-field">
                             <label className="chat-input-label">
-                              <FaClock style={{ fontSize: 10 }} /> Time
+                              <FaClock style={{ fontSize: 10 }} /> Time Slot
                             </label>
-                            <input
-                              type="time"
-                              value={selectedTime}
-                              onChange={(e) => setSelectedTime(e.target.value)}
-                            />
+                            {(() => {
+                              const slots = slotInfo.hasOpdSchedules || !slotInfo.loaded
+                                ? slotInfo.slots
+                                : generateDoctorSlots(c.doctor.timing);
+                              const availableSlots = slots.filter((slot) =>
+                                !slotInfo.booked.includes(slot.value) &&
+                                !slotInfo.booked.includes(slot.label) &&
+                                !slot.shiftFull &&
+                                !isSlotPastForToday(selectedDate, slot.value)
+                              );
+                              return (
+                                <CustomSelect
+                                  value={selectedTime}
+                                  disabled={slotInfo.loading || !slotInfo.loaded || slotInfo.error || availableSlots.length === 0}
+                                  onChange={(e) => setSelectedTime(e.target.value)}
+                                  placeholder={
+                                    slotInfo.loading
+                                      ? "Loading OPD slots..."
+                                      : slotInfo.error
+                                      ? "Availability unavailable"
+                                      : !slotInfo.loaded
+                                      ? "Choose a date first"
+                                      : availableSlots.length
+                                      ? "Choose Time Slot"
+                                      : slotInfo.hasOpdSchedules
+                                      ? "No available OPD slots"
+                                      : "No available time slots"
+                                  }
+                                  ariaLabel="Available appointment time slots"
+                                >
+                                  {availableSlots.map((slot) => (
+                                    <option key={slot.value} value={slot.value}>
+                                      {slot.label} - {slot.shiftName || `${slot.period} Slot`}
+                                    </option>
+                                  ))}
+                                </CustomSelect>
+                              );
+                            })()}
                           </div>
                           )}
                         </div>

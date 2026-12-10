@@ -1016,12 +1016,12 @@
    PRACTO CARE TRUST GUARANTEE
    ───────────────────────────────────────────────────────────── */
 .practo-guarantee-banner {
-  background: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 100%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+  border: 1px solid #dbeafe;
   border-radius: 20px;
   padding: 36px 28px;
-  color: #ffffff;
-  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.2);
+  color: #0f172a;
+  box-shadow: 0 16px 36px rgba(2, 132, 199, 0.1);
   position: relative;
   overflow: hidden;
 }
@@ -1035,13 +1035,13 @@
   font-size: 22px;
   font-weight: 800;
   margin: 0 0 8px 0;
-  color: #ffffff;
+  color: #0f172a;
   letter-spacing: -0.4px;
 }
 
 .practo-guarantee-header p {
   font-size: 15px;
-  color: #94a3b8;
+  color: #64748b;
   margin: 0;
   max-width: 600px;
   margin-left: auto;
@@ -1055,12 +1055,12 @@
 }
 
 .practo-guarantee-item {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #dbeafe;
   border-radius: 16px;
   padding: 22px 16px;
   text-align: center;
-  backdrop-filter: blur(12px);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   display: flex;
   flex-direction: column;
@@ -1069,9 +1069,9 @@
 
 .practo-guarantee-item:hover {
   transform: translateY(-5px);
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.2);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+  background: #ffffff;
+  border-color: #7dd3fc;
+  box-shadow: 0 12px 30px rgba(2, 132, 199, 0.12);
 }
 
 .guarantee-icon-wrapper {
@@ -1088,31 +1088,31 @@
 }
 
 .guarantee-icon-wrapper.shield {
-  background: rgba(2, 132, 199, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.3);
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+  background: #e0f2fe;
+  color: #0284c7;
+  border: 1px solid #bae6fd;
+  box-shadow: 0 4px 14px rgba(2, 132, 199, 0.1);
 }
 
 .guarantee-icon-wrapper.bolt {
-  background: rgba(217, 119, 6, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(251, 191, 36, 0.3);
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
+  background: #fff7ed;
+  color: #ea580c;
+  border: 1px solid #fed7aa;
+  box-shadow: 0 4px 14px rgba(234, 88, 12, 0.08);
 }
 
 .guarantee-icon-wrapper.chat {
-  background: rgba(5, 150, 105, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.3);
-  box-shadow: 0 0 20px rgba(52, 211, 153, 0.15);
+  background: #ecfdf5;
+  color: #059669;
+  border: 1px solid #a7f3d0;
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.08);
 }
 
 .guarantee-icon-wrapper.lock {
-  background: rgba(124, 58, 237, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(192, 132, 252, 0.3);
-  box-shadow: 0 0 20px rgba(192, 132, 252, 0.15);
+  background: #f5f3ff;
+  color: #7c3aed;
+  border: 1px solid #ddd6fe;
+  box-shadow: 0 4px 14px rgba(124, 58, 237, 0.08);
 }
 
 .practo-guarantee-item:hover .guarantee-icon-wrapper {
@@ -1123,13 +1123,13 @@
   font-size: 16px;
   font-weight: 700;
   margin: 0 0 10px 0;
-  color: #ffffff;
+  color: #0f172a;
   letter-spacing: -0.2px;
 }
 
 .practo-guarantee-item p {
   font-size: 13.5px;
-  color: #94a3b8;
+  color: #64748b;
   line-height: 1.6;
   margin: 0;
 }
