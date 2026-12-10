@@ -19,7 +19,7 @@ export default function PatientAppointments() {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("ALL");
-  const [dateFilter, setDateFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("TODAY");
   const [timeFilter, setTimeFilter] = useState("ALL");
   const [page, setPage] = useState(1);
   const limit = 5;
@@ -155,7 +155,7 @@ export default function PatientAppointments() {
           </div>
           <div>
             <h1 className="appt-page-title">My Appointments</h1>
-            <p className="appt-page-subtitle">View, reschedule, or cancel your scheduled doctor visits</p>
+            <p className="appt-page-subtitle">View and manage your doctor visits, including completed consultations</p>
           </div>
         </div>
 
@@ -171,6 +171,7 @@ export default function PatientAppointments() {
           { key: "ALL", label: "All" },
           { key: "SCHEDULED", label: "Scheduled" },
           { key: "RESCHEDULED", label: "Rescheduled" },
+          { key: "COMPLETED", label: "Completed" },
           { key: "CANCELLED", label: "Cancelled" },
         ].map((tab) => (
           <button
@@ -196,7 +197,7 @@ export default function PatientAppointments() {
         <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
           <h3 className="appt-list-title">
             <BsCalendar2Check />
-            Scheduled Appointments
+            Appointments
           </h3>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
             <CustomSelect
@@ -257,11 +258,13 @@ export default function PatientAppointments() {
                   const statusClass =
                     st === "CANCELLED"
                       ? "appt-status-badge cancelled"
+                      : st === "COMPLETED"
+                      ? "appt-status-badge completed"
                       : st === "RESCHEDULED"
                       ? "appt-status-badge rescheduled"
                       : "appt-status-badge";
                   const label =
-                    st === "CANCELLED" ? "Cancelled" : st === "RESCHEDULED" ? "Rescheduled" : "Scheduled";
+                    st === "CANCELLED" ? "Cancelled" : st === "COMPLETED" ? "Completed" : st === "RESCHEDULED" ? "Rescheduled" : "Scheduled";
                   return (
                     <tr key={a.id}>
                       <td>
@@ -300,7 +303,7 @@ export default function PatientAppointments() {
                           <button
                             type="button"
                             className="appt-action-btn reschedule"
-                            disabled={actionLoading || st === "CANCELLED"}
+                            disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes(st)}
                             onClick={() => openReschedule(a)}
                           >
                             Reschedule
@@ -308,7 +311,7 @@ export default function PatientAppointments() {
                           <button
                             type="button"
                             className="appt-action-btn cancel"
-                            disabled={actionLoading || st === "CANCELLED"}
+                            disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes(st)}
                             onClick={() => handleCancel(a)}
                           >
                             Cancel

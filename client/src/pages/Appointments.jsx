@@ -34,8 +34,9 @@ export default function Appointments() {
   const [patients, setPatients] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [appointments, setAppointments] = useState([]);
-  const [dateFilter, setDateFilter] = useState("ALL");
+  const [dateFilter, setDateFilter] = useState("TODAY");
   const [timeFilter, setTimeFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState("ALL");
   const [page, setPage] = useState(1);
   const limit = 5;
 
@@ -174,8 +175,8 @@ export default function Appointments() {
   }, []);
 
   const filteredAppointments = useMemo(
-    () => filterAndSortAppointmentsAsc(appointments, { dateFilter, timeFilter }),
-    [appointments, dateFilter, timeFilter]
+    () => filterAndSortAppointmentsAsc(appointments, { dateFilter, timeFilter, statusFilter }),
+    [appointments, dateFilter, timeFilter, statusFilter]
   );
 
   const totalPages = Math.max(1, Math.ceil(filteredAppointments.length / limit));
@@ -650,9 +651,23 @@ export default function Appointments() {
         <div className="appt-list-header" style={{ flexWrap: "wrap", gap: "12px" }}>
           <h3 className="appt-list-title">
             <BsCalendar2Check />
-            Scheduled Appointments
+            Appointments
           </h3>
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <CustomSelect
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              style={{ width: "145px" }}
+            >
+              <option value="ALL">All Statuses</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="RESCHEDULED">Rescheduled</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
+            </CustomSelect>
             <CustomSelect
               value={dateFilter}
               onChange={(e) => {
@@ -760,12 +775,16 @@ export default function Appointments() {
                         const statusClass =
                           st === "CANCELLED"
                             ? "appt-status-badge cancelled"
+                            : st === "COMPLETED"
+                            ? "appt-status-badge completed"
                             : st === "RESCHEDULED"
                             ? "appt-status-badge rescheduled"
                             : "appt-status-badge";
                         const label =
                           st === "CANCELLED"
                             ? "Cancelled"
+                            : st === "COMPLETED"
+                            ? "Completed"
                             : st === "RESCHEDULED"
                             ? "Rescheduled"
                             : "Scheduled";
@@ -783,7 +802,7 @@ export default function Appointments() {
                           <button
                             type="button"
                             className="appt-action-btn reschedule"
-                            disabled={actionLoading || (a.status || "").toUpperCase() === "CANCELLED"}
+                            disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes((a.status || "").toUpperCase())}
                             onClick={() => openRescheduleModal(a)}
                           >
                             Reschedule
@@ -791,7 +810,7 @@ export default function Appointments() {
                           <button
                             type="button"
                             className="appt-action-btn cancel"
-                            disabled={actionLoading || (a.status || "").toUpperCase() === "CANCELLED"}
+                            disabled={actionLoading || ["CANCELLED", "COMPLETED"].includes((a.status || "").toUpperCase())}
                             onClick={() => handleCancelAppointment(a)}
                           >
                             Cancel

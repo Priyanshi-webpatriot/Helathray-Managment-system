@@ -478,6 +478,9 @@ export const cancelAppointment = async (req, res) => {
     if (existing.status === "CANCELLED") {
       return res.status(400).json({ error: "Appointment is already cancelled" });
     }
+    if (existing.status === "COMPLETED") {
+      return res.status(400).json({ error: "Completed appointments cannot be cancelled" });
+    }
 
     const updated = await prisma.appointment.update({
       where: { id: existing.id },
@@ -534,6 +537,9 @@ export const rescheduleAppointment = async (req, res) => {
 
     if (existing.status === "CANCELLED") {
       return res.status(400).json({ error: "Cannot reschedule a cancelled appointment" });
+    }
+    if (existing.status === "COMPLETED") {
+      return res.status(400).json({ error: "Completed appointments cannot be rescheduled" });
     }
 
     const normalizedTime = normalizeTimeTo24Hour(time);

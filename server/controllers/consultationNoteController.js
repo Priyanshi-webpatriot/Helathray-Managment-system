@@ -1342,13 +1342,45 @@ Rewrite this as a friendly, reassuring summary for the patient. Return plain tex
     const serializedFinalNote = typeof finalNote === "string" ? finalNote : JSON.stringify(finalNote);
 
     // Update DB with encrypted sensitive fields
-    const note = await prisma.consultationNote.update({
-      where: { id: Number(noteId) },
-      data: {
-        finalNote: encrypt(serializedFinalNote),
-        patientNote: encrypt(formattedPatientNote),
-        status: "APPROVED",
-      },
+    const approvalTime = new Date();
+    const appointmentDateParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(approvalTime).reduce((parts, part) => {
+      if (part.type !== "literal") parts[part.type] = part.value;
+      return parts;
+    }, {});
+    const appointmentDateKey = `${appointmentDateParts.year}-${appointmentDateParts.month}-${appointmentDateParts.day}`;
+    const appointmentDayStart = new Date(`${appointmentDateKey}T00:00:00.000Z`);
+    const appointmentDayEnd = new Date(`${appointmentDateKey}T23:59:59.999Z`);
+
+    const note = await prisma.$transaction(async (tx) => {
+      const approvedNote = await tx.consultationNote.update({
+        where: { id: Number(noteId) },
+        data: {
+          finalNote: encrypt(serializedFinalNote),
+          patientNote: encrypt(formattedPatientNote),
+          status: "APPROVED",
+        },
+      });
+
+      // Draft notes are created for a patient and doctor, but do not carry an
+      // appointment ID. Complete that pair's active appointment for today.
+      if (existingNote.doctorId) {
+        await tx.appointment.updateMany({
+          where: {
+            patientId: existingNote.patientId,
+            doctorId: existingNote.doctorId,
+            status: { in: ["SCHEDULED", "RESCHEDULED"] },
+            date: { gte: appointmentDayStart, lte: appointmentDayEnd },
+          },
+          data: { status: "COMPLETED" },
+        });
+      }
+
+      return approvedNote;
     });
 
     // --- Sync & Store into MedicalRecord table ---
