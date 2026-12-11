@@ -2084,27 +2084,43 @@ export default function ConsultationNote({ patient }) {
                   {/* STICKY WORKSPACE FOOTER FOR STEP 2 & 3 */}
                   {(currentStep === 2 || currentStep === 3) && (
                     <div className={tw("cn-footer")}>
-                      <button
-                        className={tw("consult-btn btn-outline")}
-                        onClick={() => setCurrentStep(currentStep === 2 ? 1 : 2)}
-                      >
-                        {currentStep === 2 ? "← Back to Audio" : "← Back to Transcript"}
-                      </button>
+                      <div className={tw("cn-footer-leading")}>
+                        <div className={tw("cn-footer-step-mark")}>
+                          <span>{currentStep === 2 ? "02" : "03"}</span>
+                        </div>
+                        <div className={tw("cn-footer-step-copy")}>
+                          <span className={tw("cn-footer-step-caption")}>CONSULTATION WORKFLOW</span>
+                          <strong>{currentStep === 2 ? "Review transcript" : "Finalize clinical note"}</strong>
+                        </div>
+                        <button
+                          type="button"
+                          className={tw("cn-footer-back")}
+                          onClick={() => setCurrentStep(currentStep === 2 ? 1 : 2)}
+                        >
+                          {currentStep === 2 ? "← Back to Audio" : "← Back to Transcript"}
+                        </button>
+                      </div>
 
                       {currentStep === 2 ? (
-                        <button
-                          className={tw("consult-btn btn-primary")}
-                          onClick={() => generateSOAPNote(selectedTemplate)}
-                          disabled={loading || (!transcript.trim() && dialogueTurns.length === 0)}
+                        <div className={tw("cn-footer-actions cn-footer-generate")}
                         >
-                          <HiOutlineSparkles style={{ marginRight: 6 }} />
-                          Generate {CLINICAL_TEMPLATES.find((t) => t.id === selectedTemplate)?.label || "Clinical SOAP Note"}
-                        </button>
+                          <span className={tw("cn-footer-action-hint")}>Ready to create your note?</span>
+                          <button
+                            className={tw("consult-btn btn-primary cn-footer-generate-btn")}
+                            onClick={() => generateSOAPNote(selectedTemplate)}
+                            disabled={loading || (!transcript.trim() && dialogueTurns.length === 0)}
+                          >
+                            <HiOutlineSparkles style={{ marginRight: 6 }} />
+                            Generate {CLINICAL_TEMPLATES.find((t) => t.id === selectedTemplate)?.label || "Clinical SOAP Note"}
+                          </button>
+                        </div>
                       ) : (
-                        <div className={tw("cn-footer-right")}>
+                        <div className={tw("cn-footer-actions")}>
+                          <span className={tw("cn-footer-action-hint")}>DOCUMENT ACTIONS</span>
+                          <div className={tw("cn-footer-right")}>
                           <button
                             type="button"
-                            className={tw("consult-btn btn-outline")}
+                            className={tw("consult-btn cn-footer-tool-btn")}
                             onClick={() => handlePrintTemplate(editedData)}
                             title="Print this clinical document"
                           >
@@ -2112,7 +2128,7 @@ export default function ConsultationNote({ patient }) {
                           </button>
                           <button
                             type="button"
-                            className={tw("consult-btn btn-outline")}
+                            className={tw("consult-btn cn-footer-tool-btn")}
                             onClick={() => {
                               const type = editedData?.templateType || selectedTemplate;
                               let textToCopy = "";
@@ -2176,12 +2192,13 @@ export default function ConsultationNote({ patient }) {
 
                           <button
                             id="approve-note-btn"
-                            className={tw("consult-btn btn-success")}
+                            className={tw("consult-btn cn-footer-approve-btn")}
                             onClick={approveNote}
                             disabled={loading}
                           >
                             <FaCheckCircle style={{ marginRight: 6 }} /> Approve &amp; Save Note
                           </button>
+                          </div>
                         </div>
                       )}
                     </div>

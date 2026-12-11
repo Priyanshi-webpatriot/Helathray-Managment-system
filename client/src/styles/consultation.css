@@ -865,24 +865,141 @@
   padding: 4px 6px;
 }
 
-/* ── STEP 3: FOOTER BAR ── */
+/* ── CLINICAL WORKFLOW ACTION DOCK ── */
 .cn-footer {
-  padding: 14px 26px;
-  border-top: 1px solid #f1f5f9;
-  background: #ffffff;
+  padding: 12px 18px;
+  border-top: 1px solid #d6e9f4;
+  background: linear-gradient(110deg, #ffffff 0%, #f4faff 58%, #eef8ff 100%);
+  box-shadow: 0 -8px 24px rgba(22, 72, 102, 0.07);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 18px;
   flex-wrap: wrap;
   flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.cn-footer-leading {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.cn-footer-step-mark {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: linear-gradient(145deg, #0284c7, #06b6d4);
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.2);
+}
+
+.cn-footer-step-mark span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.cn-footer-step-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 120px;
+}
+
+.cn-footer-step-caption,
+.cn-footer-action-hint {
+  color: #668092;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.85px;
+  white-space: nowrap;
+}
+
+.cn-footer-step-copy strong {
+  color: #173b50;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.cn-footer-back,
+.cn-footer .consult-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 1px solid #d2e5ef;
+  border-radius: 9px;
+  color: #28556f;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.cn-footer-back:hover,
+.cn-footer .cn-footer-tool-btn:hover {
+  border-color: #74c5e8;
+  color: #0369a1;
+  background: #eff9ff;
+}
+
+.cn-footer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
 }
 
 .cn-footer-right {
   display: flex;
   align-items: center;
+  gap: 7px;
+}
+
+.cn-footer .cn-footer-tool-btn {
+  border-color: #d2e5ef;
+  color: #28556f;
+  background: #ffffff;
+}
+
+.cn-footer .cn-footer-approve-btn,
+.cn-footer .cn-footer-generate-btn {
+  border: 1px solid #0284c7;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0284c7, #06b6d4);
+  box-shadow: 0 4px 10px rgba(2, 132, 199, 0.18);
+}
+
+.cn-footer .cn-footer-approve-btn:hover,
+.cn-footer .cn-footer-generate-btn:hover:not(:disabled) {
+  border-color: #0369a1;
+  color: #ffffff;
+  background: linear-gradient(135deg, #0369a1, #0891b2);
+  transform: translateY(-1px);
+}
+
+.cn-footer .cn-footer-approve-btn:disabled,
+.cn-footer .cn-footer-generate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.cn-footer-generate {
   gap: 10px;
-  flex-wrap: wrap;
 }
 
 /* ── RESPONSIVE ── */
@@ -950,7 +1067,15 @@
     overflow: visible;
   }
   .cn-footer {
-    padding: 12px 16px;
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .cn-footer-leading {
+    flex: 1 1 100%;
+  }
+  .cn-footer-actions {
+    justify-content: space-between;
+    flex: 1 1 100%;
   }
   .cn-studio-grid {
     grid-template-columns: 1fr;
@@ -965,6 +1090,53 @@
 }
 
 @media (max-width: 640px) {
+  .cn-footer {
+    align-items: stretch;
+    gap: 10px;
+    padding: 10px;
+  }
+  .cn-footer-leading {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .cn-footer-step-mark {
+    width: 36px;
+    height: 36px;
+    flex-basis: 36px;
+  }
+  .cn-footer-step-copy {
+    min-width: 0;
+  }
+  .cn-footer-back,
+  .cn-footer .consult-btn {
+    min-height: 34px;
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+  .cn-footer-actions {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .cn-footer-action-hint {
+    font-size: 7px;
+  }
+  .cn-footer-right {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .cn-footer-approve-btn {
+    grid-column: 1 / -1;
+  }
+  .cn-footer-generate {
+    align-items: stretch;
+  }
+  .cn-footer-generate-btn {
+    width: 100%;
+    white-space: normal !important;
+  }
   .cn-modal [style*="grid-template-columns"] {
     grid-template-columns: 1fr !important;
   }

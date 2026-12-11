@@ -900,7 +900,7 @@ export default function DoctorPatientHistory() {
           <input
             type="text"
             className={tw("pnw-search-input")}
-            placeholder="Search by patient name, diagnosis, medication, or notes..."
+            placeholder="Search by name, diag..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
