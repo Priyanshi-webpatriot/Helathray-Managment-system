@@ -3,6 +3,7 @@ import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 
 import API from "../api";
+import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 
 import { FaUserMd } from "react-icons/fa";
 
@@ -11,6 +12,7 @@ export default function DoctorReminderBox() {
     const [open, setOpen] = useState(false);
 
     const [reminders, setReminders] = useState([]);
+    const [deleteReminderId, setDeleteReminderId] = useState(null);
 
     const fetchReminders = async () => {
         try {
@@ -24,9 +26,15 @@ export default function DoctorReminderBox() {
     };
 
     const handleDelete = async (id) => {
+        setDeleteReminderId(id);
+    };
+
+    const confirmDelete = async () => {
+        if (!deleteReminderId) return;
         try {
-            await API.delete(`/reminders/${id}`);
-            setReminders((prev) => prev.filter((r) => r.id !== id));
+            await API.delete(`/reminders/${deleteReminderId}`);
+            setReminders((prev) => prev.filter((r) => r.id !== deleteReminderId));
+            setDeleteReminderId(null);
         } catch (error) {
             console.error("Failed to delete reminder", error);
         }
@@ -103,6 +111,13 @@ export default function DoctorReminderBox() {
                     </div>
                 </div>
             )}
+            <ConfirmDeleteDialog
+                open={!!deleteReminderId}
+                title="Delete Reminder?"
+                message="Please confirm before removing this appointment reminder."
+                onCancel={() => setDeleteReminderId(null)}
+                onConfirm={confirmDelete}
+            />
         </>
     );
 }

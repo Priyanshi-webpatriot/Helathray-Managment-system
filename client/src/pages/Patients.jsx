@@ -12,6 +12,7 @@ import { BsThreeDotsVertical, BsInbox } from "react-icons/bs";
 import { toast } from "react-toastify";
 import CustomSelect from "../components/CustomSelect.jsx";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
+import { PROFILE_TEXT_MAX_LENGTHS, validateProfileText } from "../utils/profileTextValidation";
 
 export default function Patients() {
   const navigate = useNavigate();
@@ -75,7 +76,9 @@ export default function Patients() {
     if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 100) {
       newErrors.name = "Name must be between 2 and 100 characters";
     }
-    if (!form.age || !Number.isInteger(numericAge) || numericAge < 0 || numericAge > 150) {
+    const nameError = validateProfileText(form.name, "name", { required: true });
+    if (nameError) newErrors.name = nameError;
+    if (form.age === "" || !Number.isInteger(numericAge) || numericAge < 0 || numericAge > 150) {
       newErrors.age = "Age must be a whole number between 0 and 150";
     }
     if (!["Male", "Female", "Other"].includes(String(form.gender || ""))) {
@@ -266,6 +269,7 @@ export default function Patients() {
           <label className={tw("form-label")}>Patient Name</label>
           <input
             placeholder="Full Name"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
             value={form.name}
             onChange={(e) => {
               setForm({ ...form, name: e.target.value });
@@ -279,6 +283,9 @@ export default function Patients() {
           <label className={tw("form-label")}>Age</label>
           <input
             type="number"
+            min="0"
+            max="150"
+            step="1"
             placeholder="Age"
             value={form.age}
             onChange={(e) => {

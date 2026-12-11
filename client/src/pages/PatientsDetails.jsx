@@ -186,17 +186,19 @@ export default function PatientsDetails() {
             })}
           </div>
 
-          <div className="relative w-full sm:max-w-[320px] sm:flex-1">
+          <div className="relative w-full min-w-0 sm:max-w-[320px] sm:flex-1">
             <FaSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400" />
             <input
               type="text"
               placeholder="Search patient, phone, email..."
               value={searchTerm}
               onChange={(e) => {
-                setSearchTerm(e.target.value);
+                setSearchTerm(e.target.value.slice(0, 120));
                 setCurrentPage(1);
               }}
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-9 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
+              maxLength={120}
+              style={{ boxSizing: "border-box", minWidth: 0, paddingLeft: "38px", paddingRight: "38px" }}
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
             />
             {searchTerm && (
               <button

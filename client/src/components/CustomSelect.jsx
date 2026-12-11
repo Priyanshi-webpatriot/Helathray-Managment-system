@@ -70,15 +70,15 @@ export default function CustomSelect({
       const openUp = spaceBelow < 260 && spaceAbove > spaceBelow;
       const viewportPad = 12;
       const maxAllowed = window.innerWidth - viewportPad * 2;
-      let desired = Math.max(rect.width, 220);
-      const menu = menuRef.current;
-      if (menu) {
-        const previousWidth = menu.style.width;
-        menu.style.width = "max-content";
-        desired = Math.max(rect.width, menu.scrollWidth, 220);
-        menu.style.width = previousWidth;
-      }
-      const width = Math.min(Math.max(desired, rect.width), Math.min(420, maxAllowed));
+      const measureCanvas = document.createElement("canvas");
+      const measureContext = measureCanvas.getContext("2d");
+      if (measureContext) measureContext.font = "500 13px system-ui, sans-serif";
+      const widestOption = parsedOptions.reduce(
+        (width, option) => Math.max(width, measureContext?.measureText(String(option.label || "")).width || 0),
+        0
+      );
+      const desired = Math.max(180, widestOption + 64);
+      const width = Math.min(desired, 420, maxAllowed);
       let left = rect.left;
       if (left + width > window.innerWidth - viewportPad) {
         left = window.innerWidth - viewportPad - width;
@@ -89,7 +89,7 @@ export default function CustomSelect({
         top: rect.bottom + 6,
         bottom: window.innerHeight - rect.top + 6,
         width,
-        minWidth: width,
+        minWidth: Math.min(180, maxAllowed),
         openUp,
       });
     };

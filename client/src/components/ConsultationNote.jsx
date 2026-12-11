@@ -2,6 +2,7 @@ import "../styles/consultation.css";
 import { tw } from "../utils/cssUtilities.js";
 import { useState, useEffect, useRef } from "react";
 import API from "../api";
+import ConfirmDeleteDialog from "./ConfirmDeleteDialog";
 
 import {
   FaMicrophone, FaStop, FaPause, FaPlay, FaUpload, FaFileAlt, FaStethoscope,
@@ -343,7 +344,7 @@ function printClinicalDocument(title, htmlContent) {
 // ==========================================
 // 1. QUICK OPD PRESCRIPTION DOCUMENT
 // ==========================================
-function QuickOpdCard({ data, editable, onChange, onPrint, onCopy }) {
+function QuickOpdCard({ data, editable, onChange, onPrint, onCopy, onRequestDelete }) {
   if (!data) return null;
   const meds = Array.isArray(data.medications_table) ? data.medications_table : [];
   const complaints = Array.isArray(data.chief_complaints) ? data.chief_complaints : [];
@@ -351,7 +352,18 @@ function QuickOpdCard({ data, editable, onChange, onPrint, onCopy }) {
   const medicationText = (list) => list.map((m) => `${m.name || "Medicine"} (${m.timing || "1-0-1"} - ${m.food || "After Food"} x ${m.duration || "3 Days"})`).join(", ");
   const updateMedicine = (index, key, value) => { const list = meds.map((m, i) => i === index ? { ...m, [key]: value } : m); onChange("medications_table", list); onChange("medications", medicationText(list)); };
   const addMedicine = () => { const list = [...meds, { name: "", timing: "1-0-1", food: "After Food", duration: "3 Days" }]; onChange("medications_table", list); onChange("medications", medicationText(list)); };
-  const removeMedicine = (index) => { const list = meds.filter((_, i) => i !== index); onChange("medications_table", list); onChange("medications", list.length ? medicationText(list) : "None prescribed yet."); };
+  const removeMedicine = (index) => {
+    onRequestDelete({
+      title: "Remove Medicine?",
+      message: "Please confirm before removing this medicine from the prescription.",
+      itemName: meds[index]?.name,
+      action: () => {
+        const list = meds.filter((_, i) => i !== index);
+        onChange("medications_table", list);
+        onChange("medications", list.length ? medicationText(list) : "None prescribed yet.");
+      },
+    });
+  };
   const field = (title, key, fallback, rows = 2, aliases = []) => <section className="paper-entry"><h3>{title}</h3>{editable ? <textarea className="paper-control" rows={rows} value={data[key] || fallback || ""} onChange={(e) => update(key, e.target.value, aliases)} /> : <p>{data[key] || fallback || "—"}</p>}</section>;
   return <article className="clinical-paper clinical-paper--opd">
     <header className="paper-masthead"><div><span className="paper-kicker">OUTPATIENT DEPARTMENT</span><h2>Clinical Prescription</h2><p>Consultation record and treatment instructions</p></div><div className="paper-masthead-mark">Rx</div></header>
@@ -461,6 +473,7 @@ export default function ConsultationNote({ patient }) {
   const [loadingNotes, setLoadingNotes] = useState(false);
   const [deletingNoteId, setDeletingNoteId] = useState(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   // Clinical Safety & Pre-Visit Flash (RxNote + ROSC AI)
   const safetyProfile = getPatientSafetyProfile(patient, pastNotes);
@@ -967,10 +980,16 @@ export default function ConsultationNote({ patient }) {
   };
 
   const handleDeleteTurn = (index) => {
-    setDialogueTurns((prev) => {
-      const updated = prev.filter((_, i) => i !== index);
-      setTranscript(serializeDialogue(updated));
-      return updated;
+    setPendingDelete({
+      title: "Delete Dialogue Turn?",
+      message: "Please confirm before removing this part of the consultation transcript.",
+      action: () => {
+        setDialogueTurns((prev) => {
+          const updated = prev.filter((_, i) => i !== index);
+          setTranscript(serializeDialogue(updated));
+          return updated;
+        });
+      },
     });
   };
 
@@ -1249,6 +1268,11 @@ export default function ConsultationNote({ patient }) {
     } finally {
       setDeletingNoteId(null);
     }
+  };
+
+  const confirmPendingDelete = () => {
+    pendingDelete?.action?.();
+    setPendingDelete(null);
   };
 
   const parseNote = (note) => {
@@ -1982,6 +2006,7 @@ export default function ConsultationNote({ patient }) {
                             onChange={handleFieldEdit}
                             onPrint={() => handlePrintTemplate(editedData)}
                             onCopy={(text, label) => copyToClipboard(text, label)}
+                            onRequestDelete={setPendingDelete}
                           />
                         ) : editedData.templateType === "referral" ? (
                           <ReferralLetterCard
@@ -2207,6 +2232,14 @@ export default function ConsultationNote({ patient }) {
           </div>
         </div>
       )}
+      <ConfirmDeleteDialog
+        open={!!pendingDelete}
+        title={pendingDelete?.title}
+        message={pendingDelete?.message}
+        itemName={pendingDelete?.itemName}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={confirmPendingDelete}
+      />
     </>
   );
 }

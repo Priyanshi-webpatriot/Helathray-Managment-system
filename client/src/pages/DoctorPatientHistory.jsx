@@ -5,6 +5,7 @@ import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../api";
+import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
 
 import {
   FiSearch,
@@ -578,6 +579,7 @@ export default function DoctorPatientHistory() {
   const [loading, setLoading] = useState(true);
   const [selectedNote, setSelectedNote] = useState(null);
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [deleteConfirmNoteId, setDeleteConfirmNoteId] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [dateFilter, setDateFilter] = useState("ALL"); // 'ALL' | 'TODAY' | 'WEEK' | 'MONTH' | 'CUSTOM'
   const [customDate, setCustomDate] = useState("");
@@ -719,6 +721,7 @@ export default function DoctorPatientHistory() {
       if (selectedNote?.id === noteId) {
         setSelectedNote(null);
       }
+      setDeleteConfirmNoteId(null);
     } catch (err) {
       console.error("Delete failed", err);
       toast.error(err.response?.data?.error || "Failed to delete note");
@@ -1323,7 +1326,7 @@ export default function DoctorPatientHistory() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(activeNote.id)}
+                    onClick={() => setDeleteConfirmNoteId(activeNote.id)}
                     title="Delete consultation"
                     style={{
                       display: "inline-flex",
@@ -2109,6 +2112,13 @@ export default function DoctorPatientHistory() {
           </div>
         </div>
       )}
+      <ConfirmDeleteDialog
+        open={!!deleteConfirmNoteId}
+        title="Delete Consultation Note?"
+        message="Please confirm before permanently removing this consultation record."
+        onCancel={() => setDeleteConfirmNoteId(null)}
+        onConfirm={() => handleDelete(deleteConfirmNoteId)}
+      />
     </div>
   );
 }

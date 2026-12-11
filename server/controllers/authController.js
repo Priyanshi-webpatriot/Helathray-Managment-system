@@ -6,6 +6,7 @@ import { sendEmail } from "../utils/sendEmail.js";
 import { saveResetOtp, verifyStoredOtp, clearStoredOtp } from "../utils/passwordResetStore.js";
 import { logAuditEvent } from "../utils/auditLogger.js";
 import { validatePhoneNumber } from "../utils/phoneValidator.js";
+import { validateProfileTextFields } from "../utils/profileTextValidation.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET || JWT_SECRET.length < 32) {
@@ -62,6 +63,23 @@ export const registerUser = async (req, res) => {
 
     const normalizedRole = typeof role === "string" ? role.trim().toLowerCase() : "";
     const normalizedEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+
+    const profileTextError = validateProfileTextFields(
+      { name, specialty, city, state, organizationName },
+      normalizedRole === "doctor"
+        ? [
+            ["name", { required: true }], ["specialty"], ["city"], ["state"],
+            ...(orgAction === "create" ? [["organizationName", { required: true }]] : []),
+          ]
+        : [["name", { required: true }]]
+    );
+    if (profileTextError) return res.status(400).json({ error: profileTextError });
+
+    if (normalizedRole === "patient" && age !== undefined && age !== null && String(age).trim() !== "") {
+      if (!Number.isInteger(Number(age)) || Number(age) < 0 || Number(age) > 150) {
+        return res.status(400).json({ error: "Age must be a whole number between 0 and 150 years." });
+      }
+    }
 
     const phoneToCheck = normalizedRole === "doctor" ? (mobile || contact) : contact;
     const phoneValidation = validatePhoneNumber(phoneToCheck);

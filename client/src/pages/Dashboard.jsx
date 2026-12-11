@@ -30,6 +30,7 @@ import {
 } from "react-icons/bs";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import { PROFILE_TEXT_MAX_LENGTHS, validateAgeYears, validateProfileText } from "../utils/profileTextValidation";
 import API from "../api";
 import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
@@ -157,6 +158,16 @@ export default function Dashboard() {
 
   const handleSaveProfile = async (e) => {
     e?.preventDefault();
+    const nameError = validateProfileText(profileForm.name, "name", { required: true });
+    if (nameError) {
+      toast.warning(nameError);
+      return;
+    }
+    const ageError = validateAgeYears(profileForm.age, { required: true });
+    if (ageError) {
+      toast.warning(ageError);
+      return;
+    }
     if (!String(profileForm.contact || "").trim()) {
       toast.warning("Contact phone number is required.");
       return;
@@ -836,6 +847,7 @@ export default function Dashboard() {
                       <input
                         type="text"
                         required
+                        maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
                         value={profileForm.name}
                         onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
                         placeholder="e.g. John Doe"
@@ -846,8 +858,9 @@ export default function Dashboard() {
                       <label>Age (Years) *</label>
                       <input
                         type="number"
-                        min="1"
-                        max="125"
+                        min="0"
+                        max="150"
+                        step="1"
                         required
                         value={profileForm.age}
                         onChange={(e) => setProfileForm({ ...profileForm, age: e.target.value })}

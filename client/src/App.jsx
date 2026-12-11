@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import API from "./api";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -75,10 +75,25 @@ const RequireAuth = ({ children, roles }) => {
   return children;
 };
 
+function ScrollToTop() {
+  const { pathname, search, hash } = useLocation();
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll("main").forEach((main) => {
+      main.scrollTop = 0;
+      main.scrollLeft = 0;
+    });
+  }, [pathname, search, hash]);
+
+  return null;
+}
+
 function App() {
   return (
     
     <BrowserRouter>
+      <ScrollToTop />
       <CustomCursor />
       <ToastContainer />
 

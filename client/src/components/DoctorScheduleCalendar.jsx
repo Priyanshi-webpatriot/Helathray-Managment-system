@@ -124,19 +124,18 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
       });
     }
 
-    // Trailing days for next month to complete the row
-    const remainingCells = 7 - (days.length % 7);
-    if (remainingCells < 7) {
-      for (let nextDayNum = 1; nextDayNum <= remainingCells; nextDayNum++) {
-        const nextDate = new Date(currentYear, currentMonth + 1, nextDayNum);
-        const key = formatYMD(nextDate);
-        days.push({
-          dayNumber: nextDayNum,
-          dateKey: key,
-          isCurrentMonth: false,
-          appointments: appointmentsByDate[key] || []
-        });
-      }
+    // Keep six calendar rows so the calendar panel has a consistent height
+    // across months, including months that would otherwise use only four or five.
+    const remainingCells = 42 - days.length;
+    for (let nextDayNum = 1; nextDayNum <= remainingCells; nextDayNum++) {
+      const nextDate = new Date(currentYear, currentMonth + 1, nextDayNum);
+      const key = formatYMD(nextDate);
+      days.push({
+        dayNumber: nextDayNum,
+        dateKey: key,
+        isCurrentMonth: false,
+        appointments: appointmentsByDate[key] || []
+      });
     }
 
     return days;
@@ -378,7 +377,13 @@ export default function DoctorScheduleCalendar({ appointments = [], doctorName =
                   } ${isTodayCell ? "is-today" : ""} ${
                     isSelectedCell ? "is-selected" : ""
                   } ${hasAppts ? "has-appts" : ""}`)}
-                  onClick={() => setSelectedDateStr(cell.dateKey)}
+                  onClick={() => {
+                    setSelectedDateStr(cell.dateKey);
+                    if (!cell.isCurrentMonth) {
+                      const clickedDate = new Date(`${cell.dateKey}T00:00:00`);
+                      setCurrentDate(new Date(clickedDate.getFullYear(), clickedDate.getMonth(), 1));
+                    }
+                  }}
                 >
                   <div className={tw("doc-cal-day-top")}>
                     <span className={tw("doc-cal-day-num")}>{cell.dayNumber}</span>

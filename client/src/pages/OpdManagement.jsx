@@ -1,6 +1,7 @@
 import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
+import ConfirmDeleteDialog from "../components/ConfirmDeleteDialog";
 import { toast } from "react-toastify";
 import {
   FaPlus,
@@ -60,6 +61,7 @@ export default function OpdManagement() {
   const [shiftForm, setShiftForm] = useState(INITIAL_SHIFT);
   const [savingShift, setSavingShift] = useState(false);
   const [deleteConfirmShift, setDeleteConfirmShift] = useState(null);
+  const [deleteConfirmDepartment, setDeleteConfirmDepartment] = useState(null);
   const [deletingShift, setDeletingShift] = useState(false);
 
   // Department Form
@@ -225,10 +227,12 @@ export default function OpdManagement() {
     }
   };
 
-  const handleDeleteDepartment = async (id) => {
+  const handleDeleteDepartment = async () => {
+    if (!deleteConfirmDepartment) return;
     try {
-      await API.delete(`/organizations/departments/${id}`);
+      await API.delete(`/organizations/departments/${deleteConfirmDepartment.id}`);
       toast.success("Department removed.");
+      setDeleteConfirmDepartment(null);
       await loadAll();
     } catch (err) {
       toast.error(err.response?.data?.error || "Failed to delete department.");
@@ -519,7 +523,7 @@ export default function OpdManagement() {
                       {dept.description && <div style={{ fontSize: "12.5px", color: "#64748b" }}>{dept.description}</div>}
                     </div>
                     {canManageTeamOrDepts && (
-                      <button type="button" className={tw("btn-danger")} style={{ padding: "6px 10px" }} onClick={() => handleDeleteDepartment(dept.id)}>
+                      <button type="button" className={tw("btn-danger")} style={{ padding: "6px 10px" }} onClick={() => setDeleteConfirmDepartment(dept)}>
                         <FaTrash />
                       </button>
                     )}
@@ -921,6 +925,14 @@ export default function OpdManagement() {
           </div>
         </div>
       )}
+      <ConfirmDeleteDialog
+        open={!!deleteConfirmDepartment}
+        title="Delete Department?"
+        message="Please confirm before permanently removing this department."
+        itemName={deleteConfirmDepartment?.name}
+        onCancel={() => setDeleteConfirmDepartment(null)}
+        onConfirm={handleDeleteDepartment}
+      />
     </div>
   );
 }

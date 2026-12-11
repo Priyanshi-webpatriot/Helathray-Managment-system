@@ -9,6 +9,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 import CustomSelect from "../components/CustomSelect";
+import { PROFILE_TEXT_MAX_LENGTHS, validateAgeYears, validateProfileTextFields } from "../utils/profileTextValidation";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -107,6 +108,29 @@ export default function Register() {
       if (!form.name || !form.email || !form.password) {
         toast.warning("Please fill in all required primary fields");
         return;
+      }
+      const profileErrors = validateProfileTextFields(
+        form,
+        form.role === "doctor"
+          ? [
+              { field: "name", required: true },
+              { field: "specialty" },
+              { field: "city" },
+              { field: "state" },
+              ...(form.orgAction === "create" ? [{ field: "organizationName", required: true }] : []),
+            ]
+          : [{ field: "name", required: true }]
+      );
+      if (Object.keys(profileErrors).length) {
+        toast.warning(Object.values(profileErrors)[0]);
+        return;
+      }
+      if (form.role === "patient") {
+        const ageError = validateAgeYears(form.age);
+        if (ageError) {
+          toast.warning(ageError);
+          return;
+        }
       }
       if (!emailVerified) {
         toast.warning("Please verify your email address with the 6-digit code first.");
@@ -244,6 +268,7 @@ export default function Register() {
                 <label>Full Name *</label>
                 <input
                   className={tw("auth-input")}
+                  maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
                   placeholder={form.role === "doctor" ? "Dr. Sarah Jenkins" : "John Doe"}
                   value={form.name}
                   onChange={e => setForm({ ...form, name: e.target.value })}
@@ -419,6 +444,9 @@ export default function Register() {
                       className={tw("auth-input")}
                       placeholder="e.g. 28"
                       type="number"
+                      min="0"
+                      max="150"
+                      step="1"
                       value={form.age}
                       onChange={e => setForm({ ...form, age: e.target.value })}
                     />
@@ -481,6 +509,7 @@ export default function Register() {
                       <label>Organization Name *</label>
                       <input
                         className={tw("auth-input")}
+                        maxLength={PROFILE_TEXT_MAX_LENGTHS.organizationName}
                         placeholder="e.g. CareScribe Heart Institute"
                         value={form.organizationName || ""}
                         onChange={e => setForm({ ...form, organizationName: e.target.value })}
@@ -532,6 +561,7 @@ export default function Register() {
                     <label>Medical Specialty</label>
                     <input
                       className={tw("auth-input")}
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.specialty}
                       placeholder="e.g. Cardiology"
                       value={form.specialty || ""}
                       onChange={e => setForm({ ...form, specialty: e.target.value })}
@@ -567,6 +597,7 @@ export default function Register() {
                     <label>City</label>
                     <input
                       className={tw("auth-input")}
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.city}
                       placeholder="e.g. Ahmedabad"
                       value={form.city || ""}
                       onChange={e => setForm({ ...form, city: e.target.value })}
@@ -579,6 +610,7 @@ export default function Register() {
                     <label>State</label>
                     <input
                       className={tw("auth-input")}
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.state}
                       placeholder="e.g. Gujarat"
                       value={form.state || ""}
                       onChange={e => setForm({ ...form, state: e.target.value })}

@@ -13,6 +13,7 @@ import {
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 import CustomSelect from "../components/CustomSelect";
+import { PROFILE_TEXT_MAX_LENGTHS, validateAgeYears, validateProfileText } from "../utils/profileTextValidation";
 
 export default function PatientProfile() {
   const navigate = useNavigate();
@@ -77,6 +78,16 @@ export default function PatientProfile() {
 
   const handleSave = async (e) => {
     e?.preventDefault();
+    const nameError = validateProfileText(form.name, "name", { required: true });
+    if (nameError) {
+      toast.warning(nameError);
+      return;
+    }
+    const ageError = validateAgeYears(form.age, { required: true });
+    if (ageError) {
+      toast.warning(ageError);
+      return;
+    }
     if (!String(form.contact || "").trim()) {
       toast.warning("Contact phone number is required.");
       return;
@@ -312,6 +323,7 @@ export default function PatientProfile() {
                     <input
                       type="text"
                       required
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                     />
@@ -321,8 +333,9 @@ export default function PatientProfile() {
                     <label>Age (Years)</label>
                     <input
                       type="number"
-                      min="1"
-                      max="125"
+                      min="0"
+                      max="150"
+                      step="1"
                       required
                       value={form.age}
                       onChange={(e) => setForm({ ...form, age: e.target.value })}

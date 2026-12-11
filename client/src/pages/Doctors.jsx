@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { FaUserMd, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaPhone, FaEnvelope, FaBriefcase, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { BsThreeDotsVertical, BsHospital, BsInbox } from "react-icons/bs";
 import { toast } from "react-toastify";
+import { PROFILE_TEXT_MAX_LENGTHS, validateProfileTextFields } from "../utils/profileTextValidation";
 
 export default function Doctors() {
   const navigate = useNavigate();
@@ -25,6 +26,9 @@ export default function Doctors() {
     mobile: "",
     email: "",
     password: "",
+    clinicName: "",
+    city: "",
+    state: "",
   });
 
   const getUserRole = () => {
@@ -58,6 +62,14 @@ export default function Doctors() {
     if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 100) {
       newErrors.name = "Name must be between 2 and 100 characters";
     }
+    const textErrors = validateProfileTextFields(form, [
+      { field: "name", required: true },
+      { field: "specialty", required: true },
+      { field: "clinicName" },
+      { field: "city" },
+      { field: "state" },
+    ]);
+    Object.assign(newErrors, textErrors);
     if (!form.specialty || String(form.specialty).trim().length > 100) {
       newErrors.specialty = "Valid specialty is required (max 100 chars)";
     }
@@ -100,6 +112,9 @@ export default function Doctors() {
       experience: doctor.experience,
       mobile: doctor.mobile,
       email: doctor.user?.email || "",
+      clinicName: doctor.clinicName === "N/A" ? "" : doctor.clinicName || "",
+      city: doctor.city === "N/A" ? "" : doctor.city || "",
+      state: doctor.state === "N/A" ? "" : doctor.state || "",
     });
     setEditingId(doctor.id);
   };
@@ -195,6 +210,9 @@ export default function Doctors() {
       mobile: "",
       email: "",
       password: "",
+      clinicName: "",
+      city: "",
+      state: "",
     });
     setEditingId(null);
     setErrors({});
@@ -223,6 +241,7 @@ export default function Doctors() {
           <label className={tw("form-label")}>Doctor Full Name</label>
           <input
             placeholder="Dr. Full Name"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
             value={form.name}
             onChange={(e) => {
               setForm({ ...form, name: e.target.value });
@@ -236,6 +255,7 @@ export default function Doctors() {
           <label className={tw("form-label")}>Medical Specialty</label>
           <input
             placeholder="e.g. Cardiology, Neurology"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.specialty}
             value={form.specialty}
             onChange={(e) => {
               setForm({ ...form, specialty: e.target.value });
@@ -297,6 +317,7 @@ export default function Doctors() {
           <label className={tw("form-label")}>Clinic / Hospital Name</label>
           <input
             placeholder="e.g. ABC CLINIC"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.clinicName}
             value={form.clinicName || ""}
             onChange={(e) => setForm({ ...form, clinicName: e.target.value })}
           />
@@ -306,6 +327,7 @@ export default function Doctors() {
           <label className={tw("form-label")}>City</label>
           <input
             placeholder="e.g. London, Toronto, New York, Mumbai"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.city}
             value={form.city || ""}
             onChange={(e) => setForm({ ...form, city: e.target.value })}
           />
@@ -315,6 +337,7 @@ export default function Doctors() {
           <label className={tw("form-label")}>State</label>
           <input
             placeholder="e.g. Madhya Pradesh"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.state}
             value={form.state || ""}
             onChange={(e) => setForm({ ...form, state: e.target.value })}
           />

@@ -2,11 +2,18 @@ import prisma from "../prisma/client.js";
 import bcrypt from "bcrypt";
 import { idOrUuidWhere, isUuid } from "../utils/resolveId.js";
 import { validatePhoneNumber } from "../utils/phoneValidator.js";
+import { validateProfileTextFields } from "../utils/profileTextValidation.js";
 
 // Create doctor
 export const createDoctor = async (req, res) => {
   try {
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
+
+    const textError = validateProfileTextFields(
+      { name, specialty, clinicName, city, state },
+      [["name", { required: true }], ["specialty"], ["clinicName"], ["city"], ["state"]]
+    );
+    if (textError) return res.status(400).json({ error: textError });
 
     const mobileCheck = validatePhoneNumber(mobile);
     if (!mobileCheck.valid) {
@@ -283,6 +290,12 @@ export const updateDoctor = async (req, res) => {
     const { id } = req.params;
     const numId = Number(id);
     const { name, specialty, experience, mobile, email, password, clinicName, city, state, address, timing, rating, image } = req.body;
+
+    const textError = validateProfileTextFields(
+      { name, specialty, clinicName, city, state },
+      [["name"], ["specialty"], ["clinicName"], ["city"], ["state"]]
+    );
+    if (textError) return res.status(400).json({ error: textError });
 
     const mobileCheck = validatePhoneNumber(mobile);
     if (!mobileCheck.valid) {

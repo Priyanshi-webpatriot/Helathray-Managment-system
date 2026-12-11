@@ -14,7 +14,7 @@ const ALLOWED_BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"];
  */
 const validatePatientFields = ({ name, age, gender, contact, bloodGroup, status, medicalNotes }, { allowEmptyName = false } = {}) => {
   if (name !== undefined && (!allowEmptyName || name !== "")) {
-    if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100) {
+    if (typeof name !== "string" || name.trim().length < 2 || name.trim().length > 100 || !/^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(name.trim())) {
       return "Patient name must be between 2 and 100 characters.";
     }
   }

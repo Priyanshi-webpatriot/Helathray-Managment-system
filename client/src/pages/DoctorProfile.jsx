@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import API from "../api";
 import { toast } from "react-toastify";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
+import { PROFILE_TEXT_MAX_LENGTHS, validateProfileTextFields } from "../utils/profileTextValidation";
 import { useNavigate } from "react-router-dom";
 import {
   FaUserMd,
@@ -121,6 +122,18 @@ export default function DoctorProfile() {
     e?.preventDefault();
     if (!doctorId) {
       toast.error("Doctor profile ID not found.");
+      return;
+    }
+    const textErrors = validateProfileTextFields(editForm, [
+      { field: "name", required: true },
+      { field: "specialty" },
+      { field: "clinicName" },
+      { field: "city" },
+      { field: "state" },
+    ]);
+    const textError = Object.values(textErrors)[0];
+    if (textError) {
+      toast.warning(textError);
       return;
     }
     const mobileErr = validatePhoneByCountry(editForm.mobile);
@@ -334,6 +347,7 @@ export default function DoctorProfile() {
                     <input
                       type="text"
                       required
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                       placeholder="e.g. Piyush Sharma"
@@ -344,6 +358,7 @@ export default function DoctorProfile() {
                     <label>Medical Specialty</label>
                     <input
                       type="text"
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.specialty}
                       value={editForm.specialty}
                       onChange={(e) => setEditForm({ ...editForm, specialty: e.target.value })}
                       placeholder="e.g. Ophthalmology"
@@ -354,6 +369,7 @@ export default function DoctorProfile() {
                     <label>Experience (Years)</label>
                     <input
                       type="text"
+                      maxLength={4}
                       inputMode="decimal"
                       value={editForm.experience === "N/A" ? "" : editForm.experience}
                       onChange={(e) => {
@@ -379,6 +395,7 @@ export default function DoctorProfile() {
                     <label>Clinic / Hospital Name</label>
                     <input
                       type="text"
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.clinicName}
                       value={editForm.clinicName}
                       onChange={(e) => setEditForm({ ...editForm, clinicName: e.target.value })}
                       placeholder="e.g. Spandan Hospital"
@@ -389,6 +406,7 @@ export default function DoctorProfile() {
                     <label>City</label>
                     <input
                       type="text"
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.city}
                       value={editForm.city}
                       onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
                       placeholder="e.g. Ahmedabad"
@@ -399,6 +417,7 @@ export default function DoctorProfile() {
                     <label>State / Province</label>
                     <input
                       type="text"
+                      maxLength={PROFILE_TEXT_MAX_LENGTHS.state}
                       value={editForm.state}
                       onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
                       placeholder="e.g. Gujarat"
