@@ -268,7 +268,7 @@ export default function Patients() {
         <div className={tw("form-group")}>
           <label className={tw("form-label")}>Patient Name</label>
           <input
-            placeholder="Full Name"
+            placeholder="Name"
             maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
             value={form.name}
             onChange={(e) => {

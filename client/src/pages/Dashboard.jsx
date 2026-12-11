@@ -843,7 +843,7 @@ export default function Dashboard() {
                 <div className={tw("patient-modal-body")}>
                   <div className={tw("modal-form-grid")}>
                     <div className={tw("modal-form-field")}>
-                      <label>Full Name *</label>
+                      <label>Name *</label>
                       <input
                         type="text"
                         required

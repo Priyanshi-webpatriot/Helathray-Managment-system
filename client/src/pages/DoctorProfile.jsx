@@ -343,7 +343,7 @@ export default function DoctorProfile() {
               <div className={tw("patient-modal-body")}>
                 <div className={tw("modal-form-grid")}>
                   <div className={tw("modal-form-field")}>
-                    <label>Doctor Full Name *</label>
+                    <label>Doctor Name *</label>
                     <input
                       type="text"
                       required

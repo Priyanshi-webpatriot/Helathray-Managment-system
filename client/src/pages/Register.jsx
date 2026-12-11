@@ -265,7 +265,7 @@ export default function Register() {
           <div className={tw("auth-fields-stack")}>
             <div className={tw("auth-fields-grid-2")}>
               <div className={tw("auth-field")}>
-                <label>Full Name *</label>
+                <label>Name *</label>
                 <input
                   className={tw("auth-input")}
                   maxLength={PROFILE_TEXT_MAX_LENGTHS.name}

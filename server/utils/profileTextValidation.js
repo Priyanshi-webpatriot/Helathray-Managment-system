@@ -1,5 +1,5 @@
 const PROFILE_TEXT_RULES = {
-  name: { label: "Full name", max: 100, pattern: /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u },
+  name: { label: "name", max: 100, pattern: /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u },
   specialty: { label: "Medical specialty", max: 100, pattern: /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} &/().,+-]*$/u },
   clinicName: { label: "Clinic / hospital name", max: 150, pattern: /^[\p{L}\p{M}\p{N}][\p{L}\p{M}\p{N} &/().,'+#-]*$/u },
   city: { label: "City", max: 100, pattern: /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u },

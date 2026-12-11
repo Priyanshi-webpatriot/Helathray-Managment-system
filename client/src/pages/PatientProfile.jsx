@@ -213,7 +213,7 @@ export default function PatientProfile() {
 
           <div className={tw("doctor-card-fields-list")}>
             <div className={tw("doctor-info-row")}>
-              <span className={tw("doctor-info-label")}>Full Name</span>
+              <span className={tw("doctor-info-label")}>Name</span>
               <strong className={tw("doctor-info-value")}>{patient.name || "—"}</strong>
             </div>
 
@@ -319,7 +319,7 @@ export default function PatientProfile() {
               <div className={tw("patient-modal-body")}>
                 <div className={tw("modal-form-grid")}>
                   <div className={tw("modal-form-field")}>
-                    <label>Full Name</label>
+                    <label>Name</label>
                     <input
                       type="text"
                       required

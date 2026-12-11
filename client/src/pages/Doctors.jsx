@@ -238,9 +238,9 @@ export default function Doctors() {
       {/* Form Panel */}
       <div className={tw("form")}>
         <div className={tw("form-group")}>
-          <label className={tw("form-label")}>Doctor Full Name</label>
+          <label className={tw("form-label")}>DoctorName</label>
           <input
-            placeholder="Dr. Full Name"
+            placeholder="Dr. Name"
             maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
             value={form.name}
             onChange={(e) => {
