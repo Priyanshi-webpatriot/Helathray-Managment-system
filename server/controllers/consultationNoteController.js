@@ -1497,16 +1497,12 @@ export const getConsultationNotes = async (req, res) => {
       });
 
       if (doctor) {
-        whereClause.OR = [
-          { doctorId: doctor.id },
-          {
-            patient: {
-              appointments: {
-                some: { doctorId: doctor.id },
-              },
-            },
-          },
-        ];
+        // Keep the doctor's history scoped to notes they authored. Matching a
+        // patient's appointment here would also expose notes from other doctors
+        // and organizations for that same patient.
+        whereClause.doctorId = doctor.id;
+      } else {
+        return res.json([]);
       }
     }
 
