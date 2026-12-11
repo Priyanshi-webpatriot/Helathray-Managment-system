@@ -31,7 +31,7 @@ export default function Patients() {
     email: "",
     password: "",
     bloodGroup: "",
-    status: "",
+    status: "ACTIVE",
     medicalNotes: "",
   });
 
@@ -131,7 +131,7 @@ export default function Patients() {
       email: patient.user?.email || "",
       password: "",
       bloodGroup: patient.bloodGroup || "",
-      status: patient.status || "",
+      status: patient.status || "ACTIVE",
       medicalNotes: patient.medicalNotes || "",
     });
     setEditingId(patient.id);
@@ -232,7 +232,7 @@ export default function Patients() {
       email: "",
       password: "",
       bloodGroup: "",
-      status: "",
+      status: "ACTIVE",
       medicalNotes: "",
     });
     setEditingId(null);

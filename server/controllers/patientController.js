@@ -63,7 +63,7 @@ export const createPatient = async (req, res) => {
       });
     }
 
-    const normalizedStatus = status ? String(status).trim().toUpperCase() : undefined;
+    const normalizedStatus = status ? String(status).trim().toUpperCase() : "ACTIVE";
     const validationError = validatePatientFields({ name, age, gender, contact, bloodGroup, status: normalizedStatus, medicalNotes });
     if (validationError) {
       return res.status(400).json({ error: validationError });
