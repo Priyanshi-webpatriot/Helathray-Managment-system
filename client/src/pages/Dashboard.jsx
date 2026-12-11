@@ -35,6 +35,21 @@ import DoctorScheduleCalendar from "../components/DoctorScheduleCalendar";
 import PhoneInput, { validatePhoneByCountry } from "../components/PhoneInput";
 import CustomSelect from "../components/CustomSelect";
 
+const getTrailingMonthBuckets = () => {
+  const currentMonth = new Date();
+  currentMonth.setDate(1);
+  currentMonth.setHours(0, 0, 0, 0);
+
+  return Array.from({ length: 12 }, (_, index) => {
+    const month = new Date(currentMonth);
+    month.setMonth(currentMonth.getMonth() - 11 + index);
+    return {
+      key: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`,
+      label: month.toLocaleDateString("en-IN", { month: "short" }),
+    };
+  });
+};
+
 export default function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(() => {
@@ -103,12 +118,7 @@ export default function Dashboard() {
       { label: "Sat", value: 0 },
       { label: "Sun", value: 0 },
     ],
-    month: [
-      { label: "W1", value: 0 },
-      { label: "W2", value: 0 },
-      { label: "W3", value: 0 },
-      { label: "W4", value: 0 },
-    ],
+    month: getTrailingMonthBuckets().map(({ label }) => ({ label, value: 0 })),
   });
 
   // Dynamic Department Distribution Data
@@ -285,7 +295,8 @@ export default function Dashboard() {
       // ── Calculate 100% Dynamic Weekly & Monthly Trends ──
       const dayNameMap = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
       const weeklyCounts = { Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0, Sun: 0 };
-      const monthlyCounts = { W1: 0, W2: 0, W3: 0, W4: 0 };
+      const monthBuckets = getTrailingMonthBuckets();
+      const monthlyCounts = Object.fromEntries(monthBuckets.map(({ key }) => [key, 0]));
 
       appointmentList.forEach((appt) => {
         if (appt.date) {
@@ -296,11 +307,8 @@ export default function Dashboard() {
               weeklyCounts[dayStr] += 1;
             }
 
-            const dayOfMonth = d.getDate();
-            if (dayOfMonth <= 7) monthlyCounts.W1 += 1;
-            else if (dayOfMonth <= 14) monthlyCounts.W2 += 1;
-            else if (dayOfMonth <= 21) monthlyCounts.W3 += 1;
-            else monthlyCounts.W4 += 1;
+            const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+            if (monthlyCounts[monthKey] !== undefined) monthlyCounts[monthKey] += 1;
           }
         }
       });
@@ -315,12 +323,7 @@ export default function Dashboard() {
           { label: "Sat", value: weeklyCounts.Sat },
           { label: "Sun", value: weeklyCounts.Sun },
         ],
-        month: [
-          { label: "W1", value: monthlyCounts.W1 },
-          { label: "W2", value: monthlyCounts.W2 },
-          { label: "W3", value: monthlyCounts.W3 },
-          { label: "W4", value: monthlyCounts.W4 },
-        ],
+        month: monthBuckets.map(({ key, label }) => ({ label, value: monthlyCounts[key] })),
       });
 
       // ── Calculate 100% Dynamic Department Breakdown ──
@@ -516,7 +519,7 @@ export default function Dashboard() {
                 <input
                   type="text"
                   className={tw("practo-search-input")}
-                  placeholder="Search doctors, specialties (e.g. Cardiologist, Orthopedic)..."
+                  placeholder="Find doctors or specialties"
                   value={patientSearch}
                   onChange={(e) => setPatientSearch(e.target.value)}
                 />
@@ -622,7 +625,7 @@ export default function Dashboard() {
                       className={tw(`chart-filter-btn ${activeRange === "month" ? "active" : ""}`)}
                       onClick={() => setActiveRange("month")}
                     >
-                      4 Weeks
+                      12 Months
                     </button>
                   </div>
                 </div>
@@ -1531,7 +1534,7 @@ export default function Dashboard() {
                 className={tw(`chart-filter-btn ${activeRange === "month" ? "active" : ""}`)}
                 onClick={() => setActiveRange("month")}
               >
-                4 Weeks
+                12 Months
               </button>
             </div>
           </div>

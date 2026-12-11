@@ -95,6 +95,8 @@ h1, h2, h3, h4, h5, h6 {
 a { text-decoration: none; color: inherit; }
 button { font-family: inherit; border: none; outline: none; transition: all 0.2s ease; }
 input, select, textarea { font-family: inherit; outline: none; transition: all 0.2s ease; }
+input, textarea { min-width: 0; max-width: 100%; }
+input::placeholder, textarea::placeholder { text-overflow: ellipsis; }
 
 /* ── CLINIC PORTAL WORKSPACE (Layout.jsx) ── */
 .clinic-workspace {
