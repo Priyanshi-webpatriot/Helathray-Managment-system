@@ -1,0 +1,837 @@
+{
+  "info": {
+    "name": "Healthray HMS (CareScribe) API",
+    "description": "Complete Postman Collection for Healthray Management System with dynamic variables ({{baseUrl}}, {{token}}, {{userId}}, {{patientId}}, {{doctorId}}, {{noteId}}, {{reminderId}}, {{recordId}}) and UUID support.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3360/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" },
+    { "key": "userId", "value": "", "type": "string" },
+    { "key": "patientId", "value": "", "type": "string" },
+    { "key": "doctorId", "value": "", "type": "string" },
+    { "key": "appointmentId", "value": "", "type": "string" },
+    { "key": "noteId", "value": "", "type": "string" },
+    { "key": "reminderId", "value": "", "type": "string" },
+    { "key": "recordId", "value": "", "type": "string" },
+    { "key": "organizationId", "value": "", "type": "string" },
+    { "key": "departmentId", "value": "", "type": "string" },
+    { "key": "memberId", "value": "", "type": "string" },
+    { "key": "scheduleId", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Doctor (Create New Organization)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Raj Sharma\",\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"create\",\n  \"organizationName\": \"CareScribe Heart Institute\",\n  \"organizationType\": \"MULTI_SPECIALTY_CLINIC\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"12\",\n  \"mobile\": \"+919876543210\",\n  \"city\": \"Ahmedabad\",\n  \"state\": \"Gujarat\",\n  \"address\": \"CG Road, Navrangpura\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Register Doctor (Join Existing Organization)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Neha Patel\",\n  \"email\": \"neha@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"role\": \"doctor\",\n  \"orgAction\": \"join\",\n  \"organizationId\": \"{{organizationId}}\",\n  \"specialty\": \"Orthopedics\",\n  \"experience\": \"4.5\",\n  \"mobile\": \"+919876543211\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Auto-saves {{token}} & {{userId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const jsonData = pm.response.json();",
+                  "if (jsonData.token) pm.collectionVariables.set(\"token\", jsonData.token);",
+                  "if (jsonData.user && (jsonData.user.uuid || jsonData.user.id)) {",
+                  "  pm.collectionVariables.set(\"userId\", String(jsonData.user.uuid || jsonData.user.id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"password\": \"Secret@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/auth/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Forgot Password (Send OTP)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"raj@hospital.com\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/forgot-password"
+          }
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"otp\": \"123456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/verify-otp"
+          }
+        },
+        {
+          "name": "Reset Password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"raj@hospital.com\",\n  \"otp\": \"123456\",\n  \"newPassword\": \"NewSecret@456\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/reset-password"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Patients",
+      "item": [
+        {
+          "name": "Get All Patients (Auto-saves {{patientId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"patientId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "Create Patient (Admin / Doctor)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisha Khan\",\n  \"age\": 34,\n  \"gender\": \"Female\",\n  \"contact\": \"9876543210\",\n  \"bloodGroup\": \"B+\",\n  \"status\": \"ACTIVE\",\n  \"email\": \"aisha.new@gmail.com\",\n  \"password\": \"Patient@123\"\n}"
+            },
+            "url": "{{baseUrl}}/patients"
+          }
+        },
+        {
+          "name": "Update Patient (Admin / Assigned Doctor)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aisha Khan\",\n  \"age\": 35,\n  \"gender\": \"Female\",\n  \"contact\": \"9876543211\",\n  \"bloodGroup\": \"B+\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": "{{baseUrl}}/patients/{{patientId}}"
+          }
+        },
+        {
+          "name": "Delete Patient (Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/patients/{{patientId}}"
+          }
+        },
+        {
+          "name": "Get Own Profile (Patient)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patients/profile"
+          }
+        },
+        {
+          "name": "Update Own Profile (Patient)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Het\",\n  \"age\": 26,\n  \"gender\": \"Male\",\n  \"contact\": \"9000011111\",\n  \"bloodGroup\": \"O+\"\n}"
+            },
+            "url": "{{baseUrl}}/patients/profile"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Doctors",
+      "item": [
+        {
+          "name": "Get All Doctors (Auto-saves {{doctorId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"doctorId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Get Doctor Profile by UserId/UUID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/doctors/profile/{{userId}}"
+          }
+        },
+        {
+          "name": "Create Doctor (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Dr. Priya Mehta\",\n  \"specialty\": \"Cardiology\",\n  \"experience\": \"8 Years\",\n  \"mobile\": \"9988776655\",\n  \"email\": \"priya@hospital.com\",\n  \"password\": \"Secret@123\",\n  \"clinicName\": \"Heart Care Clinic\",\n  \"city\": \"Mumbai\",\n  \"state\": \"Maharashtra\",\n  \"address\": \"MG Road\",\n  \"timing\": \"09:00 AM - 06:00 PM\"\n}"
+            },
+            "url": "{{baseUrl}}/doctors"
+          }
+        },
+        {
+          "name": "Update Doctor (Admin / Doctor)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Piyush\",\n  \"specialty\": \"Ophthalmology\",\n  \"experience\": \"8 Years\",\n  \"mobile\": \"5678904325\",\n  \"timing\": \"09:00 AM - 08:00 PM\"\n}"
+            },
+            "url": "{{baseUrl}}/doctors/{{doctorId}}"
+          }
+        },
+        {
+          "name": "Delete Doctor (Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/doctors/{{doctorId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Appointments",
+      "item": [
+        {
+          "name": "Get All Appointments (Auto-saves {{appointmentId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const list = res.data || res;",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"appointmentId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/appointments?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Create Appointment (Admin / Doctor Self Only)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 28,\n  \"doctorId\": 24,\n  \"date\": \"2026-12-25\",\n  \"time\": \"10:00\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments"
+          }
+        },
+        {
+          "name": "Reschedule Appointment (Admin / Doctor / Patient)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-26\",\n  \"time\": \"15:30\"\n}"
+            },
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/reschedule"
+          }
+        },
+        {
+          "name": "Cancel Appointment (Admin / Doctor / Patient)",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/cancel"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Patient Appointments",
+      "item": [
+        {
+          "name": "Get Doctor Booked Slots",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/patient-appointments/booked-slots?doctorId={{doctorId}}&date=2026-12-25"
+          }
+        },
+        {
+          "name": "Book Appointment (Patient)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doctorId\": 24,\n  \"date\": \"2026-12-25\",\n  \"time\": \"11:30\"\n}"
+            },
+            "url": "{{baseUrl}}/patient-appointments/book"
+          }
+        },
+        {
+          "name": "Get My Appointments (Patient)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/patient-appointments/my"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Consultation Notes (AI Scribe)",
+      "item": [
+        {
+          "name": "Transcribe Audio (Doctor / Admin)",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "audio",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/consultation-notes/transcribe"
+          }
+        },
+        {
+          "name": "Format Dialogue (Doctor / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transcript\": \"doctor asked how long fever patient said 3 days\"\n}"
+            },
+            "url": "{{baseUrl}}/consultation-notes/format-dialogue"
+          }
+        },
+        {
+          "name": "Generate SOAP Note (Doctor / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transcript\": \"Patient: I have fever and cough for 3 days.\",\n  \"patientId\": 28,\n  \"template\": \"SOAP\"\n}"
+            },
+            "url": "{{baseUrl}}/consultation-notes/generate-soap"
+          }
+        },
+        {
+          "name": "Save Consultation Draft (Doctor / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 28,\n  \"transcript\": \"Patient: Fever since 3 days.\",\n  \"soapNote\": \"S: Fever 3 days...\",\n  \"template\": \"SOAP\"\n}"
+            },
+            "url": "{{baseUrl}}/consultation-notes/save-draft"
+          }
+        },
+        {
+          "name": "Update Consultation Draft (Doctor / Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soapNote\": \"Updated SOAP note content...\",\n  \"diagnosis\": \"Viral Fever\",\n  \"medications\": \"Paracetamol 500mg SOS\"\n}"
+            },
+            "url": "{{baseUrl}}/consultation-notes/{{noteId}}"
+          }
+        },
+        {
+          "name": "Approve Consultation Note (Doctor / Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"noteId\": 1,\n  \"patientId\": 28,\n  \"doctorChosenStatus\": \"ACTIVE\",\n  \"finalNote\": \"Approved clinical note...\",\n  \"diagnosis\": \"Viral Fever\",\n  \"medications\": \"Paracetamol 500mg\"\n}"
+            },
+            "url": "{{baseUrl}}/consultation-notes/approve"
+          }
+        },
+        {
+          "name": "Get Consultation Notes (Auto-saves {{noteId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"noteId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/consultation-notes?patientId={{patientId}}"
+          }
+        },
+        {
+          "name": "Get My Approved Notes (Patient / Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/consultation-notes/my-notes"
+          }
+        },
+        {
+          "name": "Delete Consultation Note (Doctor / Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/consultation-notes/{{noteId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. AI Chat & Reports",
+      "item": [
+        {
+          "name": "Public Guest AI Chat (No Auth)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are the symptoms of fever?\",\n  \"history\": []\n}"
+            },
+            "url": "{{baseUrl}}/chat/public"
+          }
+        },
+        {
+          "name": "Patient AI Chat",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What are the symptoms of diabetes?\"\n}"
+            },
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Get Patient Chats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Clear Patient Chats",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/chat"
+          }
+        },
+        {
+          "name": "Doctor AI Co-pilot Chat",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Summarize this patient's history\",\n  \"patientId\": 28\n}"
+            },
+            "url": "{{baseUrl}}/chat/doctor"
+          }
+        },
+        {
+          "name": "Get Doctor AI Chats",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/chat/doctor?patientId={{patientId}}"
+          }
+        },
+        {
+          "name": "Clear Doctor AI Chats",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/chat/doctor?patientId={{patientId}}"
+          }
+        },
+        {
+          "name": "Generate PDF Report (Doctor AI)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 28,\n  \"reportType\": \"summary\"\n}"
+            },
+            "url": "{{baseUrl}}/chat/doctor/PDF-report"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Medical Records",
+      "item": [
+        {
+          "name": "Create Medical Record",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 28,\n  \"symptoms\": \"Fever, headache\",\n  \"diagnosis\": \"Viral Fever\",\n  \"vitals\": \"Temp 101F, BP 120/80\",\n  \"prescription\": \"Paracetamol 500mg BD\",\n  \"notes\": \"Rest and hydration\",\n  \"riskLevel\": \"LOW\"\n}"
+            },
+            "url": "{{baseUrl}}/medical-records"
+          }
+        },
+        {
+          "name": "Get Medical Records by Patient (Auto-saves {{recordId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"recordId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/medical-records/patient/{{patientId}}"
+          }
+        },
+        {
+          "name": "Generate Medical PDF Report",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": 28,\n  \"recordId\": 1\n}"
+            },
+            "url": "{{baseUrl}}/medical-records/doctor/report/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Reminders",
+      "item": [
+        {
+          "name": "Get Patient Reminders (Auto-saves {{reminderId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"reminderId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reminders/patient-reminders"
+          }
+        },
+        {
+          "name": "Get Doctor Reminders (Auto-saves {{reminderId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"reminderId\", String(list[0].uuid || list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reminders/doctor-reminders"
+          }
+        },
+        {
+          "name": "Delete Reminder",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/reminders/{{reminderId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Audit Logs (HIPAA)",
+      "item": [
+        {
+          "name": "Log Audit Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"PRINT_DOCUMENT\",\n  \"resource\": \"ConsultationNote\",\n  \"resourceId\": 1,\n  \"patientId\": 28,\n  \"details\": \"Doctor printed SOAP note\"\n}"
+            },
+            "url": "{{baseUrl}}/audit/log"
+          }
+        },
+        {
+          "name": "Get Audit Logs (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/audit?limit=100"
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. Organizations",
+      "item": [
+        {
+          "name": "Get Public Organizations (Auto-saves {{organizationId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"organizationId\", String(list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/public"
+          }
+        },
+        {
+          "name": "Get My Organization (Auto-saves {{organizationId}}, {{departmentId}}, {{memberId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.organization?.id) pm.collectionVariables.set(\"organizationId\", String(data.organization.id));",
+                  "if (Array.isArray(data.departments) && data.departments.length > 0) {",
+                  "  pm.collectionVariables.set(\"departmentId\", String(data.departments[0].id));",
+                  "}",
+                  "if (Array.isArray(data.members) && data.members.length > 0) {",
+                  "  pm.collectionVariables.set(\"memberId\", String(data.members[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/organizations/my"
+          }
+        },
+        {
+          "name": "Create Department (ORG_ADMIN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cardiology\",\n  \"description\": \"Heart & Vascular OPD Wing\"\n}"
+            },
+            "url": "{{baseUrl}}/organizations/departments"
+          }
+        },
+        {
+          "name": "Delete Department (ORG_ADMIN)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/organizations/departments/{{departmentId}}"
+          }
+        },
+        {
+          "name": "Update Member Role / Status / Department (ORG_ADMIN)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"role\": \"DOCTOR\",\n  \"departmentId\": \"{{departmentId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/organizations/members/{{memberId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. OPD Management",
+      "item": [
+        {
+          "name": "Get OPD Schedules (Auto-saves {{scheduleId}})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const list = pm.response.json();",
+                  "if (Array.isArray(list) && list.length > 0) {",
+                  "  pm.collectionVariables.set(\"scheduleId\", String(list[0].id));",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/opd/schedules"
+          }
+        },
+        {
+          "name": "Create OPD Schedule / Shift",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scope\": \"doctor\",\n  \"departmentId\": \"{{departmentId}}\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"dayOfWeek\": \"ALL\",\n  \"shiftName\": \"Morning OPD\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"17:00\",\n  \"breakStart\": \"13:00\",\n  \"breakEnd\": \"14:00\",\n  \"slotDurationMinutes\": 30,\n  \"patientCapacity\": 25\n}"
+            },
+            "url": "{{baseUrl}}/opd/schedules"
+          }
+        },
+        {
+          "name": "Update OPD Schedule / Shift",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dayOfWeek\": \"MON\",\n  \"shiftName\": \"Morning OPD\",\n  \"startTime\": \"09:00\",\n  \"endTime\": \"16:00\",\n  \"breakStart\": \"13:00\",\n  \"breakEnd\": \"13:30\",\n  \"slotDurationMinutes\": 30,\n  \"patientCapacity\": 30,\n  \"isActive\": true\n}"
+            },
+            "url": "{{baseUrl}}/opd/schedules/{{scheduleId}}"
+          }
+        },
+        {
+          "name": "Delete OPD Schedule / Shift",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/opd/schedules/{{scheduleId}}"
+          }
+        }
+      ]
+    }
+  ]
+}

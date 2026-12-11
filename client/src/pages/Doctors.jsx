@@ -1,7 +1,13 @@
+import "../styles/doctor.css";
+import { tw } from "../utils/cssUtilities.js";
 import { useEffect, useState } from "react";
 import API from "../api";
-import "../styles/doctor.css";
+
 import { useNavigate } from "react-router-dom";
+import { FaUserMd, FaArrowLeft, FaEdit, FaTrash, FaPlus, FaCheck, FaTimes, FaPhone, FaEnvelope, FaBriefcase, FaChevronLeft, FaChevronRight } from "react-icons/fa";
+import { BsThreeDotsVertical, BsHospital, BsInbox } from "react-icons/bs";
+import { toast } from "react-toastify";
+import { PROFILE_TEXT_MAX_LENGTHS, validateProfileTextFields } from "../utils/profileTextValidation";
 
 export default function Doctors() {
   const navigate = useNavigate();
@@ -20,6 +26,9 @@ export default function Doctors() {
     mobile: "",
     email: "",
     password: "",
+    clinicName: "",
+    city: "",
+    state: "",
   });
 
   const getUserRole = () => {
@@ -39,7 +48,7 @@ export default function Doctors() {
     fetchDoctors();
   }, []);
 
-  //  Pagination logic
+  // Pagination logic
   const indexOfLast = currentPage * recordsPerPage;
   const indexOfFirst = indexOfLast - recordsPerPage;
   const currentDoctors = doctors.slice(indexOfFirst, indexOfLast);
@@ -48,11 +57,30 @@ export default function Doctors() {
   // Validation
   const validate = () => {
     let newErrors = {};
+    const trimmedName = String(form.name || "").trim();
 
-    if (!form.name) newErrors.name = "Name is required";
-    if (!form.specialty) newErrors.specialty = "Specialty is required";
-    if (!form.experience) newErrors.experience = "Experience is required";
-    if (!form.mobile) newErrors.mobile = "Mobile is required";
+    if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 100) {
+      newErrors.name = "Name must be between 2 and 100 characters";
+    }
+    const textErrors = validateProfileTextFields(form, [
+      { field: "name", required: true },
+      { field: "specialty", required: true },
+      { field: "clinicName" },
+      { field: "city" },
+      { field: "state" },
+    ]);
+    Object.assign(newErrors, textErrors);
+    if (!form.specialty || String(form.specialty).trim().length > 100) {
+      newErrors.specialty = "Valid specialty is required (max 100 chars)";
+    }
+    if (!form.experience || String(form.experience).trim().length > 50) {
+      newErrors.experience = "Valid experience is required (max 50 chars)";
+    }
+    if (!form.mobile) {
+      newErrors.mobile = "Mobile is required";
+    } else if (!/^\d{10}$/.test(String(form.mobile).trim())) {
+      newErrors.mobile = "Mobile must be exactly 10 digits";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -67,11 +95,12 @@ export default function Doctors() {
         headers: { role: getUserRole() },
       });
 
+      toast.success("Doctor created successfully!");
       fetchDoctors();
       resetForm();
       setCurrentPage(1); // reset page
     } catch (error) {
-      alert(error.response?.data?.error || "Failed to create doctor");
+      toast.error(error.response?.data?.error || "Failed to create doctor");
     }
   };
 
@@ -83,6 +112,9 @@ export default function Doctors() {
       experience: doctor.experience,
       mobile: doctor.mobile,
       email: doctor.user?.email || "",
+      clinicName: doctor.clinicName === "N/A" ? "" : doctor.clinicName || "",
+      city: doctor.city === "N/A" ? "" : doctor.city || "",
+      state: doctor.state === "N/A" ? "" : doctor.state || "",
     });
     setEditingId(doctor.id);
   };
@@ -96,28 +128,77 @@ export default function Doctors() {
         headers: { role: getUserRole() },
       });
 
+      toast.success("Doctor updated successfully!");
       fetchDoctors();
       resetForm();
       setCurrentPage(1);
     } catch (error) {
-      alert(error.response?.data?.error || "Failed to update doctor");
+      toast.error(error.response?.data?.error || "Failed to update doctor");
     }
   };
 
   // Delete
-  const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete?")) return;
+  const handleDelete = (id) => {
+    toast(
+      ({ closeToast }) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <span style={{ fontSize: "13.5px", fontWeight: "600", color: "#1e293b" }}>
+            Are you sure you want to delete this Doctor profile?
+          </span>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <button
+              onClick={closeToast}
+              style={{
+                padding: "5px 12px",
+                borderRadius: "6px",
+                border: "1px solid #cbd5e1",
+                background: "#ffffff",
+                color: "#475569",
+                fontSize: "12px",
+                fontWeight: "600",
+                cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={async () => {
+                closeToast();
+                try {
+                  await API.delete(`/doctors/${id}`, {
+                    headers: { role: getUserRole() },
+                  });
 
-    try {
-      await API.delete(`/doctors/${id}`, {
-        headers: { role: getUserRole() },
-      });
-
-      fetchDoctors();
-      setCurrentPage(1);
-    } catch (error) {
-      alert(error.response?.data?.error || "Failed to delete doctor");
-    }
+                  toast.success("Doctor deleted successfully!");
+                  fetchDoctors();
+                  setCurrentPage(1);
+                } catch (error) {
+                  toast.error(error.response?.data?.error || "Failed to delete doctor");
+                }
+              }}
+              style={{
+                padding: "5px 12px",
+                borderRadius: "6px",
+                border: "none",
+                background: "#ef4444",
+                color: "#ffffff",
+                fontSize: "12px",
+                fontWeight: "600",
+                cursor: "pointer",
+              }}
+            >
+              Delete
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        autoClose: 5000,
+        closeOnClick: false,
+        draggable: false,
+        position: "top-center",
+      }
+    );
   };
 
   // Reset Form
@@ -129,42 +210,52 @@ export default function Doctors() {
       mobile: "",
       email: "",
       password: "",
+      clinicName: "",
+      city: "",
+      state: "",
     });
     setEditingId(null);
     setErrors({});
   };
 
   return (
-    <div className="doctor-page">
+    <div className={tw("doctor-page")}>
       {/* Header */}
-      <div className="header">
-        <h2>Doctor Management</h2>
-        <button
-      className="back-btn"
-      onClick={() => navigate(-1)}
-    >
-       Back
-    </button>
-        <span>{doctors.length} records</span>
+      <div className={tw("header")}>
+        <div className={tw("header-title-group")}>
+          <button className={tw("back-btn")} onClick={() => navigate(-1)} title="Go back">
+            <FaArrowLeft />
+            <span>Back</span>
+          </button>
+          <h2>
+            <FaUserMd className={tw("header-icon")} />
+            <span>Medical Staff Management</span>
+          </h2>
+        </div>
+        <span className={tw("header-badge")}>{doctors.length} Records</span>
       </div>
 
-      {/* Form */}
-      <div className="form">
-        <div className="form-group">
+      {/* Form Panel */}
+      <div className={tw("form")}>
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>DoctorName</label>
           <input
-            placeholder="Doctor Name"
+            placeholder="Dr. Name"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.name}
             value={form.name}
             onChange={(e) => {
               setForm({ ...form, name: e.target.value });
               setErrors({ ...errors, name: "" });
             }}
           />
-          {errors.name && <span className="error">{errors.name}</span>}
+          {errors.name && <span className={tw("error")}>{errors.name}</span>}
         </div>
 
-        <div className="form-group">
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Medical Specialty</label>
           <input
-            placeholder="Specialty"
+            placeholder="e.g. Cardiology, Neurology"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.specialty}
             value={form.specialty}
             onChange={(e) => {
               setForm({ ...form, specialty: e.target.value });
@@ -172,27 +263,35 @@ export default function Doctors() {
             }}
           />
           {errors.specialty && (
-            <span className="error">{errors.specialty}</span>
+            <span className={tw("error")}>{errors.specialty}</span>
           )}
         </div>
 
-        <div className="form-group">
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Experience (Years)</label>
           <input
-            placeholder="Experience (years)"
+            type="text"
+            inputMode="decimal"
+            placeholder="e.g. 12 or 0.5"
             value={form.experience}
             onChange={(e) => {
-              setForm({ ...form, experience: e.target.value });
+              const cleaned = e.target.value.replace(/[^0-9.]/g, "");
+              const parts = cleaned.split(".");
+              const intPart = (parts[0] || "").slice(0, 2);
+              const val = parts.length > 1 ? `${intPart}.${parts.slice(1).join("")}` : intPart;
+              setForm({ ...form, experience: val });
               setErrors({ ...errors, experience: "" });
             }}
           />
           {errors.experience && (
-            <span className="error">{errors.experience}</span>
+            <span className={tw("error")}>{errors.experience}</span>
           )}
         </div>
 
-        <div className="form-group">
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Official Email</label>
           <input
-            placeholder="Email"
+            placeholder="doctor@hospital.org"
             value={form.email}
             onChange={(e) => {
               setForm({ ...form, email: e.target.value });
@@ -201,10 +300,11 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Password {editingId && "(Leave blank to keep current)"}</label>
           <input
             type="password"
-            placeholder="Password"
+            placeholder="Secure password"
             value={form.password}
             onChange={(e) => {
               setForm({ ...form, password: e.target.value });
@@ -213,9 +313,58 @@ export default function Doctors() {
           />
         </div>
 
-        <div className="form-group">
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Clinic / Hospital Name</label>
           <input
-            placeholder="Mobile"
+            placeholder="e.g. ABC CLINIC"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.clinicName}
+            value={form.clinicName || ""}
+            onChange={(e) => setForm({ ...form, clinicName: e.target.value })}
+          />
+        </div>
+
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>City</label>
+          <input
+            placeholder="e.g. London, Toronto, New York, Mumbai"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.city}
+            value={form.city || ""}
+            onChange={(e) => setForm({ ...form, city: e.target.value })}
+          />
+        </div>
+
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>State</label>
+          <input
+            placeholder="e.g. Madhya Pradesh"
+            maxLength={PROFILE_TEXT_MAX_LENGTHS.state}
+            value={form.state || ""}
+            onChange={(e) => setForm({ ...form, state: e.target.value })}
+          />
+        </div>
+
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Full Address</label>
+          <input
+            placeholder="e.g. Khedi Road, Near Civil Lines"
+            value={form.address || ""}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
+        </div>
+
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>OPD Timings</label>
+          <input
+            placeholder="e.g. 09:00 AM - 08:00 PM"
+            value={form.timing || ""}
+            onChange={(e) => setForm({ ...form, timing: e.target.value })}
+          />
+        </div>
+
+        <div className={tw("form-group")}>
+          <label className={tw("form-label")}>Direct Mobile</label>
+          <input
+            placeholder="3425678904"
             value={form.mobile}
             onChange={(e) => {
               setForm({ ...form, mobile: e.target.value });
@@ -223,31 +372,48 @@ export default function Doctors() {
             }}
           />
           {errors.mobile && (
-            <span className="error">{errors.mobile}</span>
+            <span className={tw("error")}>{errors.mobile}</span>
           )}
         </div>
 
-        {editingId ? (
-          <button onClick={handleUpdate}>Update</button>
-        ) : (
-          <button onClick={handleCreate}>Add</button>
-        )}
+        <div className={tw("form-actions-row")}>
+          {editingId ? (
+            <>
+              <button className={tw("update-btn")} onClick={handleUpdate}>
+                <FaCheck />
+                <span>Save Changes</span>
+              </button>
+              <button className={tw("cancel-btn")} onClick={resetForm}>
+                <FaTimes />
+                <span>Cancel</span>
+              </button>
+            </>
+          ) : (
+            <button className={tw("add-btn")} onClick={handleCreate}>
+              <FaPlus />
+              <span>Add Doctor</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Table */}
-      <div className="table-wrapper">
+      <div className={tw("table-wrapper")}>
         {doctors.length === 0 ? (
-          <div className="empty">No doctors found</div>
+          <div className={tw("empty")}>
+            <BsInbox size={28} style={{ marginBottom: "8px", opacity: 0.5 }} />
+            <p>No Doctor profiles recorded</p>
+          </div>
         ) : (
           <>
             <table>
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Specialty</th>
+                  <th>Doctor</th>
+                  <th>Clinical Specialty</th>
                   <th>Experience</th>
-                  <th>Mobile</th>
-                  <th>Email</th>
+                  <th>Contact Mobile</th>
+                  <th>Email Address</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -255,19 +421,33 @@ export default function Doctors() {
               <tbody>
                 {currentDoctors.map((d) => (
                   <tr key={d.id}>
-                    <td>{d.name}</td>
-                    <td>{d.specialty}</td>
-                    <td>{d.experience}</td>
-                    <td>{d.mobile}</td>
-                    <td>{d.user?.email}</td>
                     <td>
-                      <div className="action-menu">
-                        <span className="dots">⋮</span>
+                      <div className={tw("table-cell-bold")}>{d.name}</div>
+                    </td>
+                    <td>
+                      <span className={tw("doctor-specialty-chip")}>{d.specialty}</span>
+                    </td>
+                    <td>
+                      <span className={tw("experience-badge")}>{d.experience} Years</span>
+                    </td>
+                    <td>
+                      <span className={tw("table-cell-muted")}>{d.mobile || "—"}</span>
+                    </td>
+                    <td>
+                      <span className={tw("table-cell-muted")}>{d.user?.email || "—"}</span>
+                    </td>
+                    <td>
+                      <div className={tw("action-menu")}>
+                        <button className={tw("dots-btn")} title="Actions">
+                          <BsThreeDotsVertical />
+                        </button>
 
-                        <div className="dropdown">
-                          <button onClick={() => handleEdit(d)}>Edit</button>
-                          <button onClick={() => handleDelete(d.id)}>
-                            Delete
+                        <div className={tw("dropdown")}>
+                          <button onClick={() => handleEdit(d)}>
+                            <FaEdit /> Edit
+                          </button>
+                          <button className={tw("delete-opt")} onClick={() => handleDelete(d.id)}>
+                            <FaTrash /> Delete
                           </button>
                         </div>
                       </div>
@@ -278,29 +458,25 @@ export default function Doctors() {
             </table>
 
             {/* Pagination UI */}
-            <div className="pagination">
+            <div className={tw("pagination")}>
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage(currentPage - 1)}
               >
-                Prev
+                <FaChevronLeft />
+                <span>Prev</span>
               </button>
 
-              {[...Array(totalPages)].map((_, i) => (
-                <button
-                  key={i}
-                  className={currentPage === i + 1 ? "active" : ""}
-                  onClick={() => setCurrentPage(i + 1)}
-                >
-                  {i + 1}
-                </button>
-              ))}
+              <span className={tw("pagination-page-indicator")}>
+                Page {currentPage} of {totalPages || 1}
+              </span>
 
               <button
-                disabled={currentPage === totalPages}
+                disabled={currentPage === totalPages || totalPages === 0}
                 onClick={() => setCurrentPage(currentPage + 1)}
               >
-                Next
+                <span>Next</span>
+                <FaChevronRight />
               </button>
             </div>
           </>

@@ -14,6 +14,7 @@ generator client {
 
 model User {
   id       Int      @id @default(autoincrement())
+  uuid     String?  @unique @default(uuid())
   name     String
   email    String   @unique
   password String
@@ -30,6 +31,7 @@ enum PatientStatus {
 
 model Patient {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   age        Int
   gender     String
@@ -50,25 +52,45 @@ model Patient {
 
 model Doctor {
   id         Int     @id @default(autoincrement())
+  uuid       String? @unique @default(uuid())
   name       String
   specialty  String
   experience String?
   mobile     String?
+  clinicName String?
+  city       String?
+  state      String?
+  address    String?
+  timing     String?
+  rating     Float?  @default(4.8)
+  image      String?
 
-  userId            Int?          @unique
-  user              User?         @relation(fields: [userId], references: [id])
+  userId            Int?                @unique
+  user              User?               @relation(fields: [userId], references: [id])
+  organizationId    Int?
+  organization      Organization?       @relation(fields: [organizationId], references: [id], onDelete: SetNull)
   appointments      Appointment[]
   doctorChats       DoctorChat[]
   consultationNotes ConsultationNote[]
+  orgMemberships    OrganizationMember[]
+  opdSchedules      OpdSchedule[]
 }
 
 model Appointment {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int
   date      DateTime
 
   time      String?
+  status                  String           @default("SCHEDULED") // SCHEDULED | RESCHEDULED | CANCELLED
+  bookingType             AppointmentType? @default(ONLINE)
+  bookingSource           String            @default("DIRECT")
+
+  patientReminderSent     Boolean @default(false)
+  doctorReminderSent      Boolean @default(false)
+  patientSameDayEmailSent Boolean @default(false)
 
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 
@@ -104,6 +126,7 @@ model DoctorChat {
 
 model MedicalRecord {
   id        Int @id @default(autoincrement())
+  uuid      String? @unique @default(uuid())
   patientId Int
 
   symptoms        String? @db.Text
@@ -120,17 +143,9 @@ model MedicalRecord {
   patient Patient @relation(fields: [patientId], references: [id], onDelete: Cascade)
 }
 
-model MedicalReport {
-  id        Int    @id @default(autoincrement())
-  patientId Int
-  doctorId  Int?
-  report    String @db.Text
-
-  createdAt DateTime @default(now())
-}
-
 model ConsultationNote {
   id        Int      @id @default(autoincrement())
+  uuid      String?  @unique @default(uuid())
   patientId Int
   doctorId  Int?
 
@@ -149,11 +164,12 @@ model ConsultationNote {
 
 model Reminder {
   id Int @id @default(autoincrement())
+  uuid String? @unique @default(uuid())
 
   appointmentId Int
   appointment   Appointment @relation(fields: [appointmentId], references: [id])
 
-  message String
+  message String @db.Text
 
   receiverType String?
 
@@ -162,4 +178,124 @@ model Reminder {
   sent Boolean @default(false)
 
   createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id         Int      @id @default(autoincrement())
+  userId     Int?
+  userRole   String?
+  userName   String?
+  action     String   // e.g. "VIEW_CONSULTATION", "APPROVE_NOTE", "PRINT_NOTE", "COPY_NOTE", "DELETE_NOTE"
+  resource   String   // e.g. "ConsultationNote", "Patient", "Appointment"
+  resourceId Int?
+  patientId  Int?
+  ipAddress  String?
+  userAgent  String?
+  details    String?  @db.Text
+  createdAt  DateTime @default(now())
+}
+
+enum OrganizationType {
+  CLINIC
+  MULTI_SPECIALTY_CLINIC
+}
+
+enum OrganizationRole {
+  ORG_ADMIN
+  DEPARTMENT_HEAD
+  DOCTOR
+}
+
+enum MembershipStatus {
+  APPROVED
+  PENDING
+  REJECTED
+}
+
+enum AppointmentType {
+  ONLINE
+  WALK_IN
+}
+
+model Organization {
+  id              Int              @id @default(autoincrement())
+  uuid            String?          @unique @default(uuid())
+  name            String
+  type            OrganizationType @default(CLINIC)
+  city            String?
+  state           String?
+  address         String?
+  phone           String?
+  createdByUserId Int?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  doctors      Doctor[]
+  departments  Department[]
+  members      OrganizationMember[]
+  opdSchedules OpdSchedule[]
+}
+
+model Department {
+  id             Int          @id @default(autoincrement())
+  uuid           String?      @unique @default(uuid())
+  organizationId Int
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  createdAt      DateTime     @default(now())
+
+  members      OrganizationMember[]
+  opdSchedules OpdSchedule[]
+}
+
+model OrganizationMember {
+  id             Int              @id @default(autoincrement())
+  uuid           String?          @unique @default(uuid())
+  organizationId Int
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  doctorId       Int
+  doctor         Doctor           @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  userId         Int
+  departmentId   Int?
+  department     Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  role           OrganizationRole @default(DOCTOR)
+  status         MembershipStatus @default(PENDING)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@unique([organizationId, doctorId])
+}
+
+model OpdSchedule {
+  id                  Int          @id @default(autoincrement())
+  uuid                String?      @unique @default(uuid())
+  organizationId      Int?
+  organization        Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  departmentId        Int?
+  department          Department?  @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  doctorId            Int?
+  doctor              Doctor?      @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  dayOfWeek           String       @default("ALL") // ALL | MON | TUE | WED | THU | FRI | SAT | SUN
+  shiftName           String       @default("Morning OPD")
+  startTime           String       // e.g. "09:00"
+  endTime             String       // e.g. "13:00"
+  breakStart          String?      // e.g. "11:00"
+  breakEnd            String?      // e.g. "11:15"
+  slotDurationMinutes Int          @default(30)
+  patientCapacity     Int          @default(20)
+  allowOnline         Boolean      @default(true)
+  allowWalkIn         Boolean      @default(true)
+  isActive            Boolean      @default(true)
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+}
+
+model PasswordResetOtp {
+  email       String    @id
+  otpHash     String
+  attempts    Int       @default(0)
+  lockedUntil DateTime?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
 }

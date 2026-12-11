@@ -1,1 +1,227 @@
-/* Styles moved centrally to src/index.css */
+/* Floating reminders and notifications */
+.reminder-icon,
+.doctor-reminder-icon {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 1000;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.2);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.reminder-icon {
+  left: max(20px, env(safe-area-inset-left));
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+.doctor-reminder-icon {
+  right: max(20px, env(safe-area-inset-right));
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+}
+
+.reminder-icon:hover,
+.doctor-reminder-icon:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 11px 26px rgba(15, 23, 42, 0.24);
+}
+
+.reminder-chatbox,
+.doctor-reminder-chatbox {
+  position: fixed;
+  z-index: 1001;
+  bottom: calc(88px + env(safe-area-inset-bottom));
+  width: min(340px, calc(100vw - 32px));
+  height: min(450px, calc(100dvh - 112px));
+  min-height: 220px;
+  max-height: calc(100vh - 112px);
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+
+.reminder-chatbox {
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.doctor-reminder-chatbox {
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.reminder-header,
+.doctor-reminder-header {
+  flex: 0 0 auto;
+  padding: 14px 16px;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.reminder-header {
+  background: linear-gradient(135deg, #f59e0b, #fbbf24);
+}
+
+.doctor-reminder-header {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+}
+
+.reminder-messages,
+.doctor-reminder-messages {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px;
+  background: #f8fafc;
+}
+
+.reminder-messages > p,
+.doctor-reminder-messages > p {
+  padding: 20px 12px;
+  color: #64748b;
+  text-align: center;
+  font-size: 13px;
+}
+
+.reminder-card,
+.doctor-reminder-card {
+  position: relative;
+  min-width: 0;
+  margin-bottom: 10px;
+  padding: 12px 30px 12px 12px;
+  overflow-wrap: anywhere;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.reminder-card {
+  border-left: 4px solid #f59e0b;
+}
+
+.doctor-reminder-card {
+  border-left: 4px solid #0284c7;
+}
+
+.reminder-card p,
+.doctor-reminder-card p {
+  margin: 0 0 7px;
+  color: #1e293b;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.reminder-card small,
+.doctor-reminder-card small {
+  color: #64748b;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.doctor-notifications-dropdown {
+  box-sizing: border-box;
+}
+
+.doctor-notifications-list {
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+@supports not (height: 100dvh) {
+  .reminder-chatbox,
+  .doctor-reminder-chatbox {
+    height: min(450px, calc(100vh - 112px));
+  }
+}
+
+@media (max-width: 600px) {
+  .reminder-icon,
+  .doctor-reminder-icon {
+    bottom: max(14px, env(safe-area-inset-bottom));
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+  }
+
+  .reminder-icon {
+    left: max(12px, env(safe-area-inset-left));
+  }
+
+  .doctor-reminder-icon {
+    right: max(12px, env(safe-area-inset-right));
+  }
+
+  .reminder-chatbox,
+  .doctor-reminder-chatbox {
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    bottom: calc(74px + env(safe-area-inset-bottom));
+    width: auto;
+    height: min(460px, calc(100dvh - 92px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+    max-height: calc(100vh - 92px);
+    min-height: 180px;
+    border-radius: 16px;
+  }
+
+  .doctor-notifications-dropdown {
+    position: fixed !important;
+    top: calc(68px + env(safe-area-inset-top)) !important;
+    left: max(12px, env(safe-area-inset-left)) !important;
+    right: max(12px, env(safe-area-inset-right)) !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top)) !important;
+  }
+
+  .doctor-notifications-list {
+    max-height: calc(100dvh - 150px - env(safe-area-inset-top)) !important;
+  }
+}
+
+@supports not (height: 100dvh) {
+  @media (max-width: 600px) {
+    .reminder-chatbox,
+    .doctor-reminder-chatbox {
+      height: min(460px, calc(100vh - 92px));
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .reminder-header,
+  .doctor-reminder-header {
+    padding: 12px 14px;
+    font-size: 14px;
+  }
+
+  .reminder-messages,
+  .doctor-reminder-messages {
+    padding: 9px;
+  }
+}
+
+@media (max-height: 520px) and (max-width: 900px) {
+  .reminder-chatbox,
+  .doctor-reminder-chatbox {
+    top: max(8px, env(safe-area-inset-top));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    height: auto;
+    max-height: none;
+  }
+}

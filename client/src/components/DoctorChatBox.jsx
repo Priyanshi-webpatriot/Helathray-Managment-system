@@ -1,15 +1,39 @@
-import { useState, useEffect } from "react";
-import API from "../api";
 import "../styles/chatbox.css";
+import { tw } from "../utils/cssUtilities.js";
+import { useState, useEffect, useRef } from "react";
+import API from "../api";
+
 import ReactMarkdown from "react-markdown";
-import { FaSave, FaFilePdf } from "react-icons/fa";
+import DOMPurify from "dompurify";
+import { FaTimes, FaClipboardList, FaPills, FaExclamationTriangle } from "react-icons/fa";
 import { FaUserDoctor } from "react-icons/fa6";
+import { toast } from "react-toastify";
 
 export default function DoctorChatBox({ patient }) {
   const [message, setMessage] = useState("");
   const [chat, setChat] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  const messagesContainerRef = useRef(null);
+  const messagesEndRef = useRef(null);
+
+  const scrollToBottom = (behavior = "smooth") => {
+    if (messagesContainerRef.current) {
+      messagesContainerRef.current.scrollTo({
+        top: messagesContainerRef.current.scrollHeight,
+        behavior,
+      });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior });
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen) {
+      scrollToBottom("smooth");
+    }
+  }, [chat, loading, isOpen]);
 
   // =========================
   // FETCH OLD CHATS
@@ -19,17 +43,7 @@ export default function DoctorChatBox({ patient }) {
     try {
       if (!patient?.id) return;
 
-      const user = JSON.parse(localStorage.getItem("user"));
-
-      const res = await API.get(
-        `/chat/doctor?patientId=${patient.id}`,
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
+      const res = await API.get(`/chat/doctor?patientId=${patient.id}`);
 
       const formattedChats = [];
 
@@ -45,11 +59,15 @@ export default function DoctorChatBox({ patient }) {
         });
       });
 
-      setChat(formattedChats);
-
-      // AUTO ANALYZE FIRST TIME
-      if (res.data.length === 0) {
-        autoAnalyzePatient();
+      if (formattedChats.length === 0) {
+        setChat([
+          {
+            type: "bot",
+            text: `Hello Doctor. I am your Clinical Assistant for **${patient.name}** (${patient.age ? `${patient.age} yrs` : "Age N/A"}, ${patient.gender || "Gender N/A"}, Blood: ${patient.bloodGroup || "N/A"}).\n\nAsk me any specific question about this patient's symptoms, medication dosages, drug interactions, or diagnostic recommendations.`,
+          },
+        ]);
+      } else {
+        setChat(formattedChats);
       }
 
     } catch (err) {
@@ -58,15 +76,82 @@ export default function DoctorChatBox({ patient }) {
   };
 
   // =========================
+  // CLEAR DOCTOR CHATS
+  // =========================
+  const clearDoctorChatHistory = () => {
+    toast(
+      ({ closeToast }) => (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          <span style={{ fontSize: "13.5px", fontWeight: "600", color: "#1e293b" }}>
+            Clear chat history with AI Assistant for {patient?.name || "this patient"}?
+          </span>
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+            <button
+              onClick={closeToast}
+              style={{
+                padding: "5px 12px",
+                borderRadius: "6px",
+                border: "1px solid #cbd5e1",
+                background: "#ffffff",
+                color: "#475569",
+                fontSize: "12px",
+                fontWeight: "600",
+                cursor: "pointer",
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              onClick={async () => {
+                closeToast();
+                try {
+                  if (!patient?.id) return;
+                  await API.delete(`/chat/doctor?patientId=${patient.id}`);
+                  setChat([
+                    {
+                      type: "bot",
+                      text: `Hello Doctor. I am your Clinical Assistant for **${patient.name}** (${patient.age ? `${patient.age} yrs` : "Age N/A"}, ${patient.gender || "Gender N/A"}, Blood: ${patient.bloodGroup || "N/A"}).\n\nAsk me any specific question about this patient's symptoms, medication dosages, drug interactions, or diagnostic recommendations.`,
+                    },
+                  ]);
+                  toast.success("Chat history cleared successfully!");
+                } catch (err) {
+                  console.error("Failed to clear doctor chats:", err);
+                  toast.error("Failed to clear chat history.");
+                }
+              }}
+              style={{
+                padding: "5px 12px",
+                borderRadius: "6px",
+                border: "none",
+                background: "#ef4444",
+                color: "#ffffff",
+                fontSize: "12px",
+                fontWeight: "600",
+                cursor: "pointer",
+              }}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      ),
+      {
+        autoClose: 5000,
+        closeOnClick: false,
+        draggable: false,
+      }
+    );
+  };
+
+  // =========================
   // SEND MESSAGE
   // =========================
 
-  const sendMessage = async () => {
-    if (!message.trim()) return;
+  const sendMessage = async (customMessage) => {
+    const textToSend = typeof customMessage === "string" ? customMessage : message;
+    if (!textToSend.trim()) return;
 
-    const user = JSON.parse(localStorage.getItem("user"));
-
-    const currentMessage = message;
+    const currentMessage = textToSend;
 
     // INSTANT UI UPDATE
     setChat((prev) => [
@@ -81,19 +166,10 @@ export default function DoctorChatBox({ patient }) {
     setLoading(true);
 
     try {
-      const res = await API.post(
-        "/chat/doctor",
-        {
-          message: currentMessage,
-          patient,
-        },
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
+      const res = await API.post("/chat/doctor", {
+        message: currentMessage,
+        patient,
+      });
 
       setChat((prev) => [
         ...prev,
@@ -110,168 +186,12 @@ export default function DoctorChatBox({ patient }) {
         ...prev,
         {
           type: "bot",
-          text: "AI failed...",
+          text: "I encountered an error retrieving that information. Please try asking again.",
         },
       ]);
     }
 
     setLoading(false);
-  };
-
-  // =========================
-  // AUTO PATIENT ANALYSIS
-  // =========================
-
-  const autoAnalyzePatient = async () => {
-    if (!patient?.id) return;
-
-    const user = JSON.parse(localStorage.getItem("user"));
-
-    setLoading(true);
-
-    setChat((prev) => [
-      ...prev,
-      {
-        type: "user",
-        text: `Analyze patient: ${patient.name}`,
-      },
-    ]);
-
-    try {
-      const res = await API.post(
-        "/chat/doctor",
-        {
-          message: `
-Provide a professional clinical assessment for this patient.
-Include observations, preventive advice, risk evaluation, and follow-up recommendations.
-Avoid mentioning missing information.
-`,
-          patient,
-        },
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
-
-      setChat((prev) => [
-        ...prev,
-        {
-          type: "bot",
-          text: res.data.reply,
-        },
-      ]);
-
-    } catch (err) {
-      console.log(err);
-
-      setChat((prev) => [
-        ...prev,
-        {
-          type: "bot",
-          text: "AI analysis failed...",
-        },
-      ]);
-    }
-
-    setLoading(false);
-  };
-
-  // =========================
-  // SAVE MEDICAL RECORD
-  // =========================
-
-  const saveMedicalRecord = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-
-      await API.post(
-        "/chat/doctor/PDF-report",
-        { patient },
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
-
-      alert("Medical Record Saved");
-
-    } catch (err) {
-      console.log(err);
-
-      alert("Failed to save medical record");
-    }
-  };
-
-  // =========================
-  // GENERATE PDF REPORT
-  // =========================
-
-  const generateReport = async () => {
-    try {
-      const user = JSON.parse(localStorage.getItem("user"));
-
-      // STEP 1: GET AI REPORT
-      const reportRes = await API.post(
-        "/chat/doctor/PDF-report",
-        { patient },
-        {
-          headers: {
-            role: "doctor",
-            userid: user.id,
-          },
-        }
-      );
-
-      // STEP 2: ADD PATIENT INFO
-      const report = {
-        ...reportRes.data,
-
-        patientName: patient.name,
-        age: patient.age,
-        gender: patient.gender,
-        bloodGroup: patient.bloodGroup,
-        status: patient.status,
-      };
-
-      // STEP 3: GENERATE PDF
-      const pdfRes = await API.post(
-        "/medical-records/doctor/report/pdf",
-        report,
-        {
-          responseType: "blob",
-        }
-      );
-
-      // STEP 4: DOWNLOAD PDF
-      const url = window.URL.createObjectURL(
-        new Blob([pdfRes.data])
-      );
-
-      const link = document.createElement("a");
-
-      link.href = url;
-
-      link.setAttribute(
-        "download",
-        `medical-report-${patient.name}.pdf`
-      );
-
-      document.body.appendChild(link);
-
-      link.click();
-
-      link.remove();
-
-    } catch (err) {
-      console.log(err);
-
-      alert("Failed to generate PDF report");
-    }
   };
 
   // =========================
@@ -279,11 +199,12 @@ Avoid mentioning missing information.
   // =========================
 
   useEffect(() => {
-    if (patient?.id) {
-      setIsOpen(true);
-
-      fetchDoctorChats();
+    if (!patient?.id) {
+      setChat([]);
+      setIsOpen(false);
+      return;
     }
+    fetchDoctorChats();
   }, [patient?.id]);
 
   return (
@@ -291,8 +212,14 @@ Avoid mentioning missing information.
       {/* FLOATING ICON */}
 
       <div
-        className="chat-icon"
-        onClick={() => setIsOpen(!isOpen)}
+        className={tw("chat-icon")}
+        onClick={() => {
+          if (!patient?.id) {
+            toast.info("Please select a patient using Analyze first");
+            return;
+          }
+          setIsOpen(!isOpen);
+        }}
       >
           <FaUserDoctor />
       </div>
@@ -300,69 +227,163 @@ Avoid mentioning missing information.
       {/* CHATBOX */}
 
       {isOpen && (
-        <div className="chatbox">
+        <div className={tw("chatbox")}>
 
           {/* HEADER */}
 
-          <div className="doctor-ai-header">
-            Doctor AI Assistant
-          </div>
-
-          {/* ACTION BUTTONS */}
-
-          <div className="action-buttons">
+          <div className={tw("doctor-ai-header")} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <FaUserDoctor style={{ fontSize: "16px" }} />
+              <span>AI Assistant · {patient?.name}</span>
+            </div>
             <button
-              className="action-btn save-btn"
-              onClick={saveMedicalRecord}
+              type="button"
+              className={tw("clear-chat-btn")}
+              onClick={clearDoctorChatHistory}
+              title="Clear clinical chat history for this patient"
+              style={{
+                background: "rgba(255, 255, 255, 0.18)",
+                border: "1px solid rgba(255, 255, 255, 0.35)",
+                color: "#ffffff",
+                padding: "4px 10px",
+                borderRadius: "8px",
+                fontSize: "11.5px",
+                fontWeight: "700",
+                cursor: "pointer",
+                transition: "all 0.2s ease",
+              }}
             >
-              <FaSave /> Save Record
+              Clear Chat
             </button>
-
-            <button
-              className="action-btn pdf-btn"
-              onClick={generateReport}
-            >
-              <FaFilePdf /> Save PDF
-
+            <button type="button" className={tw("chat-close-btn")} onClick={() => setIsOpen(false)} aria-label="Close chat">
+              <FaTimes />
             </button>
           </div>
 
           {/* MESSAGES */}
 
-          <div className="messages">
+          <div className={tw("messages min-h-0")} ref={messagesContainerRef}>
             {chat.map((c, i) => (
               <div
                 key={i}
-                className={`msg ${c.type}`}
+                className={`min-w-0 max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-sm ${c.type === "user" ? "self-end rounded-br-[2px] bg-sky-600 text-white" : "self-start rounded-bl-[2px] border border-slate-200 bg-white text-slate-900"}`}
               >
-                <ReactMarkdown>
-                  {c.text}
+                <ReactMarkdown
+                  skipHtml={true}
+                  disallowedElements={["script", "iframe", "object", "embed", "form", "input", "style"]}
+                  unwrapDisallowed={true}
+                  urlTransform={(url) => (/^(https?:|mailto:|tel:|\/|#)/i.test(String(url || "").trim()) ? url : "")}
+                  components={{
+                    p: ({ children }) => <p className="m-0 mb-2 last:mb-0 break-words">{children}</p>,
+                    ul: ({ children }) => <ul className="my-1 list-disc pl-5">{children}</ul>,
+                    ol: ({ children }) => <ol className="my-1 list-decimal pl-5">{children}</ol>,
+                    a: ({ href, children }) => (
+                      <a href={href} target="_blank" rel="noopener noreferrer">
+                        {children}
+                      </a>
+                    ),
+                  }}
+                >
+                  {DOMPurify.sanitize(String(c.text || ""), { ALLOWED_TAGS: [], ALLOWED_ATTR: [] })}
                 </ReactMarkdown>
               </div>
             ))}
 
             {loading && (
-              <div className="msg bot">
-                Analyzing patient...
+              <div className="min-w-0 max-w-[85%] break-words rounded-2xl rounded-bl-[2px] border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-slate-900 shadow-sm">
+                Thinking and reviewing clinical data...
               </div>
             )}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* QUICK SUGGESTION PROMPTS */}
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", padding: "8px 12px", background: "#f8fafc", borderTop: "1px solid #e2e8f0" }}>
+            <button
+              type="button"
+              onClick={() => sendMessage(`Summarize ${patient?.name}'s current medical status and known vitals.`)}
+              disabled={loading}
+              style={{
+                fontSize: "11px",
+                fontWeight: "600",
+                padding: "5px 10px",
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: "12px",
+                cursor: "pointer",
+                color: "#0369a1",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <FaClipboardList style={{ fontSize: "11px", color: "#0284c7" }} />
+              <span>Patient Summary</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => sendMessage(`What medications or treatments are clinically suggested for ${patient?.name}?`)}
+              disabled={loading}
+              style={{
+                fontSize: "11px",
+                fontWeight: "600",
+                padding: "5px 10px",
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: "12px",
+                cursor: "pointer",
+                color: "#0369a1",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <FaPills style={{ fontSize: "11px", color: "#e11d48" }} />
+              <span>Suggested Rx</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => sendMessage(`Are there any potential drug interactions, contraindications, or red flags for ${patient?.name}?`)}
+              disabled={loading}
+              style={{
+                fontSize: "11px",
+                fontWeight: "600",
+                padding: "5px 10px",
+                background: "#ffffff",
+                border: "1px solid #cbd5e1",
+                borderRadius: "12px",
+                cursor: "pointer",
+                color: "#0369a1",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "5px",
+              }}
+            >
+              <FaExclamationTriangle style={{ fontSize: "11px", color: "#d97706" }} />
+              <span>Contraindications</span>
+            </button>
           </div>
 
           {/* INPUT AREA */}
 
-          <div className="input-area">
+          <div className={tw("input-area")}>
             <input
+              className="min-w-0 flex-1"
               value={message}
               onChange={(e) =>
                 setMessage(e.target.value)
               }
-              placeholder="Ask AI about patient..."
+              placeholder={`Ask a medical or clinical question about ${patient?.name || "patient"}...`}
               onKeyDown={(e) =>
                 e.key === "Enter" && sendMessage()
               }
             />
 
-            <button onClick={sendMessage}>
+            <button
+              className="!h-10 !w-auto !min-w-[64px] shrink-0 rounded-lg !bg-sky-700 px-4 text-sm font-bold text-white transition hover:!bg-sky-800 disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={() => sendMessage()}
+              disabled={loading}
+            >
               Send
             </button>
           </div>

@@ -1,5 +1,8 @@
-import { Link, Outlet, useNavigate } from "react-router-dom";
 import "../styles/layout.css";
+import { tw } from "../utils/cssUtilities.js";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+
+import { BsHospital } from "react-icons/bs";
 
 export default function Layout() {
   const user = JSON.parse(localStorage.getItem("user"));
@@ -11,13 +14,15 @@ export default function Layout() {
   };
 
   return (
-    <div className="layout">
+    <div className={tw("layout")}>
 
       {/* SIDEBAR */}
-      <div className="sidebar">
-        <h2>🏥 Health System</h2>
+      <div className={tw("sidebar")}>
+        <h2 style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <BsHospital /> Health System
+        </h2>
 
-        <div className="menu">
+        <div className={tw("menu")}>
           <Link to="/dashboard">Dashboard</Link>
 
           {user?.role === "admin" && (
@@ -39,12 +44,12 @@ export default function Layout() {
       </div>
 
       {/* CONTENT */}
-      <div className="content">
+      <div className={tw("content")}>
 
         {/* TOP BAR */}
-        <div className="topbar">
+        <div className={tw("topbar")}>
           <h1>Welcome, {user?.name}</h1>
-          <button className="logout-btn" onClick={logout}>
+          <button className={tw("logout-btn")} onClick={logout}>
             Logout
           </button>
         </div>
