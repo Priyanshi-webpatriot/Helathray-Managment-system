@@ -249,19 +249,85 @@ function printClinicalDocument(title, htmlContent) {
       <head>
         <title>${title}</title>
         <style>
-          @page { margin: 18mm; size: A4; }
-          body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f172a; line-height: 1.5; margin: 0; padding: 24px; font-size: 13px; }
-          .hdr { border-bottom: 2px solid #0284c7; padding-bottom: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; }
-          .hdr h1 { margin: 0; font-size: 20px; color: #0369a1; text-transform: uppercase; letter-spacing: 0.5px; }
-          .hdr p { margin: 3px 0 0 0; font-size: 12px; color: #64748b; }
-          .box { border: 1px solid #cbd5e1; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; background: #fafafa; }
-          .box-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 4px; }
-          .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; background: #e0f2fe; color: #0369a1; }
-          table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12.5px; }
-          th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
-          th { background: #f1f5f9; font-weight: 700; }
-          .sign-area { margin-top: 50px; display: flex; justify-content: flex-end; }
-          .sign-line { border-top: 1px solid #0f172a; width: 220px; text-align: center; padding-top: 6px; font-weight: 700; }
+          @page { margin: 14mm; }
+          * { box-sizing: border-box; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #172b3d; line-height: 1.55; margin: 0; padding: 0; font-size: 11pt; }
+          .print-document { position: relative; }
+          .print-masthead { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; padding:0 0 18px; border-bottom:3px solid #087da8; }
+          .print-clinic { margin:0; font:700 21pt Georgia,serif; letter-spacing:.2px; color:#123c56; }
+          .print-clinic-sub { margin:4px 0 0; color:#526b7c; font-size:9pt; }
+          .print-contact { text-align:right; font-size:9pt; color:#526b7c; }
+          .print-title { margin:26px 0 18px; text-align:center; font:700 16pt Georgia,serif; letter-spacing:1.3px; text-transform:uppercase; }
+          .print-meta { display:flex; justify-content:space-between; gap:18px; border-bottom:1px solid #9fb2bf; padding:8px 0; margin-bottom:20px; font-size:10pt; }
+          .print-patient { padding:12px 0; border-top:1px solid #9fb2bf; border-bottom:1px solid #9fb2bf; margin:16px 0 20px; }
+          .print-patient strong { color:#123c56; }
+          .print-section { margin:18px 0; break-inside:avoid; }
+          .print-section h2 { font:700 10pt Arial,sans-serif; text-transform:uppercase; letter-spacing:.8px; color:#087da8; margin:0 0 7px; }
+          .print-section p { margin:4px 0; }
+          .print-rx-mark { font:italic 40pt Georgia,serif; color:#087da8; line-height:1; margin:8px 0; }
+          .print-rx-table { width:100%; border-collapse:collapse; font-size:9.5pt; margin:8px 0 14px; }
+          .print-rx-table th { text-align:left; border-top:1.5px solid #244a62; border-bottom:1px solid #244a62; padding:7px 5px; color:#244a62; }
+          .print-rx-table td { border-bottom:1px solid #c4d0d8; padding:8px 5px; vertical-align:top; }
+          .print-signatures { display:flex; justify-content:space-between; gap:32px; margin-top:54px; break-inside:avoid; }
+          .print-signature { width:220px; border-top:1px solid #314b5c; padding-top:6px; text-align:center; font-size:9pt; }
+          .print-letter { font-family:Georgia,serif; font-size:11.5pt; line-height:1.75; }
+          .print-rule { border:0; border-top:1px solid #9fb2bf; margin:18px 0; }
+          .print-priority { font-weight:700; text-transform:uppercase; letter-spacing:.7px; }
+          .print-footer { position:absolute; bottom:0; left:0; right:0; border-top:1px solid #9fb2bf; padding-top:7px; font-size:8.5pt; color:#526b7c; }
+          .certificate-print-head { text-align:center; border-bottom:4px double #876d39; padding:0 0 18px; margin-bottom:10px; }
+          .certificate-print-head p { margin:0 0 18px; color:#493c23; font:700 18pt Georgia,serif; }
+          .certificate-print-head div { color:#493c23; font:700 16pt Georgia,serif; letter-spacing:1.6px; }
+          .certificate-print-head small { display:block; margin-top:5px; color:#665b44; }
+          .certificate-print-declaration { margin:30px 0; font:14pt/1.8 Georgia,serif; }
+          .certificate-print-condition { padding:12px 0; margin:16px 0; border-top:1px solid #cbbf9f; border-bottom:1px solid #cbbf9f; }
+          .certificate-print-condition h2,.certificate-print-fitness h2 { margin:0 0 5px; color:#725d31; font:700 9pt Arial,sans-serif; letter-spacing:.8px; text-transform:uppercase; }
+          .certificate-print-fitness { margin:18px 0; padding:10px 0; border-top:1px solid #cbbf9f; border-bottom:1px solid #cbbf9f; }
+          .certificate-print-purpose { margin-top:28px; color:#665b44; font-size:9.5pt; }
+          .certificate-print-signatures { display:flex; justify-content:space-between; gap:50px; margin-top:70px; font-size:9pt; }
+          .certificate-print-signatures div { width:42%; padding-top:8px; border-top:1px solid #665b44; }
+          .certificate-print-signatures div:last-child { text-align:right; }
+          .certificate-print-signatures span,.certificate-print-signatures small { display:block; }
+          .certificate-print-signatures small { margin-top:4px; color:#665b44; }
+          .certificate-print-brand { display:flex; align-items:center; gap:12px; padding-bottom:12px; border-bottom:1px solid #d3e0e5; }
+          .certificate-print-seal { display:grid; place-items:center; width:34px; height:34px; border:1px solid #078ca7; border-radius:50%; color:#078ca7; font-size:18pt; }
+          .certificate-print-brand strong { display:block; color:#173b50; font-size:12pt; }
+          .certificate-print-brand small { display:block; margin:2px 0 0; color:#718591; font-size:7pt; letter-spacing:1px; }
+          .certificate-print-brand em { margin-left:auto; color:#83949e; font-size:7pt; font-style:normal; letter-spacing:1px; }
+          .certificate-print-heading { margin:20px 0; }
+          .certificate-print-heading>span,.certificate-print-condition>span,.certificate-print-rest span,.certificate-print-fitness>span,.certificate-print-advice>span { color:#078ca7; font-size:8pt; font-weight:700; letter-spacing:1px; }
+          .certificate-print-heading h1 { margin:3px 0; color:#173b50; font:700 22pt Arial,sans-serif; }
+          .certificate-print-heading p { margin:0; color:#6b7d87; font-size:9pt; }
+          .certificate-print-meta { display:flex; justify-content:space-between; padding:8px 0; border-top:1px solid #d3e0e5; border-bottom:1px solid #d3e0e5; font-size:8pt; }
+          .certificate-print-declaration { margin:18px 0; font:12pt/1.7 Georgia,serif; }
+          .certificate-print-condition { display:grid; grid-template-columns:130px 1fr; gap:12px; padding:10px 0; border-top:1px solid #bfd0d8; border-bottom:1px solid #bfd0d8; }
+          .certificate-print-condition>strong { font:600 12pt/1.5 Georgia,serif; }
+          .certificate-print-rest { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:12px; margin:16px 0; padding:12px; border-left:3px solid #078ca7; background:#edf7f8; }
+          .certificate-print-rest div { display:grid; gap:5px; }
+          .certificate-print-rest strong { color:#173b50; font-size:11pt; }
+          .certificate-print-fitness,.certificate-print-advice { padding:10px 0; border-bottom:1px solid #d8e1e5; }
+          .certificate-print-fitness p,.certificate-print-advice p { margin:5px 0 0; font-size:9.5pt; }
+          .discharge-print { color:#203746; font:10pt/1.5 Arial,sans-serif; }
+          .discharge-print-head { display:flex; justify-content:space-between; align-items:center; gap:20px; padding-bottom:14px; border-bottom:2px solid #0b8e9f; }
+          .discharge-print-head>div:first-child>span,.discharge-print-head small,.discharge-print-patient small,.discharge-print-diagnosis small,.discharge-print-columns section>small,.discharge-print-followup>small { display:block; color:#078ca7; font-size:7.5pt; font-weight:700; letter-spacing:1px; }
+          .discharge-print-head h1 { margin:4px 0; color:#17394c; font-size:16pt; }
+          .discharge-print-head p { margin:0; color:#718591; }
+          .discharge-print-date { text-align:right; }
+          .discharge-print-date strong { display:block; margin-top:4px; }
+          .discharge-print-patient { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:15px; padding:12px 0; border-bottom:1px solid #dce7eb; }
+          .discharge-print-patient strong,.discharge-print-patient span { display:block; margin-top:4px; }
+          .discharge-print-overview { padding:9px 12px; border-left:3px solid #08a0ac; background:#f0f8f9; }
+          .discharge-print-diagnosis { padding:12px 14px; margin:12px 0; color:white; background:#17445b; break-inside:avoid; }
+          .discharge-print-diagnosis small { color:#a9e9ed; }
+          .discharge-print-diagnosis strong { display:block; margin-top:4px; font-size:13pt; }
+          .discharge-print-columns { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
+          .discharge-print-columns section { padding:10px 0; border-bottom:1px solid #e2e9ec; break-inside:avoid; }
+          .discharge-print-columns p { margin:5px 0 0; white-space:pre-wrap; }
+          .discharge-print-warning { padding:10px 13px; margin:14px 0 4px; border-left:3px solid #d58b27; background:#fff8eb; break-inside:avoid; }
+          .discharge-print-warning strong { color:#a66316; }
+          .discharge-print-warning p { margin:5px 0 0; }
+          .discharge-print-followup { padding:10px 0; border-bottom:1px solid #dce7eb; }
+          .discharge-print-followup p { margin:4px 0 0; }
+          .discharge-print-footer { display:flex; justify-content:space-between; gap:12px; margin-top:20px; padding-top:8px; border-top:1px solid #dce7eb; color:#718591; font-size:8pt; }
           @media print { body { padding: 0; } }
         </style>
       </head>
@@ -275,1062 +341,88 @@ function printClinicalDocument(title, htmlContent) {
 }
 
 // ==========================================
-// 1. QUICK OPD PRESCRIPTION CARD (RxNote India Inspired)
+// 1. QUICK OPD PRESCRIPTION DOCUMENT
 // ==========================================
 function QuickOpdCard({ data, editable, onChange, onPrint, onCopy }) {
   if (!data) return null;
-
-  const medList = Array.isArray(data.medications_table) ? data.medications_table : [];
+  const meds = Array.isArray(data.medications_table) ? data.medications_table : [];
   const complaints = Array.isArray(data.chief_complaints) ? data.chief_complaints : [];
-
-  return (
-    <div className={tw("cn-doc-card")}>
-      <div className={tw("cn-doc-header-banner")}>
-        <div className={tw("cn-doc-title-group")}>
-          <div className={tw("cn-doc-main-title")}>
-            <FaBolt style={{ color: "#f59e0b" }} />
-            Quick OPD Prescription Note
-          </div>
-          <div className={tw("cn-doc-sub-title")}>
-            RxNote India Standard · 1-0-1 Timings &amp; Prescriptions
-          </div>
-        </div>
-        <div className={tw("cn-doc-badge-pill")} style={{ background: "#fef3c7", color: "#b45309" }}>
-          <FaBolt style={{ marginRight: 5 }} /> Fast OPD Mode
-        </div>
-      </div>
-
-      {data.quick_summary && (
-        <div className={tw("soap-summary-strip")}>
-          <MdOutlineSummarize className={tw("soap-summary-icon")} />
-          <p>{data.quick_summary}</p>
-        </div>
-      )}
-
-      {/* Grid: Complaints & Diagnosis */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#0284c7" }}>
-            <FaCommentMedical /> Chief Complaints
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={3}
-              value={
-                Array.isArray(data.chief_complaints)
-                  ? data.chief_complaints.join("\n")
-                  : (data.chief_complaints || data.what_patient_said || "")
-              }
-              onChange={(e) => onChange("chief_complaints", e.target.value.split("\n").filter(Boolean))}
-              placeholder="e.g. Fever 101F x 2 days&#10;Sore throat x 3 days"
-            />
-          ) : (
-            <ul style={{ margin: "4px 0 0 16px", padding: 0, fontSize: "13px", color: "#334155" }}>
-              {complaints.length > 0 ? (
-                complaints.map((c, i) => <li key={i}>{c}</li>)
-              ) : (
-                <li>{data.what_patient_said || "None"}</li>
-              )}
-            </ul>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#0d9488" }}>
-            <FaStethoscope /> Clinical Diagnosis
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={3}
-              value={data.diagnosis || data.likely_diagnosis || ""}
-              onChange={(e) => {
-                onChange("diagnosis", e.target.value);
-                onChange("likely_diagnosis", e.target.value);
-              }}
-              placeholder="e.g. Acute Pharyngitis with viral fever"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")} style={{ fontWeight: 700, color: "#0f172a" }}>
-              {data.diagnosis || data.likely_diagnosis || "—"}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Examination */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#7c3aed" }}>
-          <FaEye /> Clinical Examination &amp; Vitals
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.examination || data.what_was_observed || ""}
-            onChange={(e) => {
-              onChange("examination", e.target.value);
-              onChange("what_was_observed", e.target.value);
-            }}
-            placeholder="e.g. Temp: 100.4F, Pharyngeal erythema present, Chest clear."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.examination || data.what_was_observed || "—"}</p>
-        )}
-      </div>
-
-      {/* 1-0-1 Medications Table */}
-      <div className={tw("cn-doc-section")}>
-        <div
-          className={tw("cn-doc-section-header")}
-          style={{
-            color: "#ea580c",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: "8px",
-          }}
-        >
-          <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
-            <FaPills /> Prescribed Medicines (1-0-1 Timings)
-          </span>
-          {editable && (
-            <button
-              type="button"
-              className={tw("cn-doc-btn")}
-              onClick={() => {
-                const updated = [
-                  ...medList,
-                  { name: "", timing: "1-0-1", food: "After Food", duration: "3 Days" },
-                ];
-                onChange("medications_table", updated);
-                onChange(
-                  "medications",
-                  updated
-                    .map((m) => `${m.name || "Medicine"} (${m.timing || "1-0-1"} - ${m.food || "After Food"} x ${m.duration || "3 Days"})`)
-                    .join(", ")
-                );
-              }}
-              style={{ fontSize: "11.5px", padding: "5px 10px", color: "#0284c7", borderColor: "#bae6fd", background: "#f0f9ff" }}
-            >
-              <FaPlus /> Add Medicine
-            </button>
-          )}
-        </div>
-        {medList.length > 0 ? (
-          <div className={tw("cn-med-table-wrapper")}>
-            <table className={tw("cn-med-table")}>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Medicine / Formulation</th>
-                  <th>Dosage Timing</th>
-                  <th>Meal Relation</th>
-                  <th>Duration</th>
-                  {editable && <th style={{ width: "44px", textAlign: "center" }}>Del</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {medList.map((m, idx) => {
-                  const updateMedField = (field, value) => {
-                    const updated = medList.map((row, i) =>
-                      i === idx ? { ...row, [field]: value } : row
-                    );
-                    onChange("medications_table", updated);
-                    onChange(
-                      "medications",
-                      updated
-                        .map((item) => `${item.name || "Medicine"} (${item.timing || "1-0-1"} - ${item.food || "After Food"} x ${item.duration || "3 Days"})`)
-                        .join(", ")
-                    );
-                  };
-                  const removeMedRow = () => {
-                    const updated = medList.filter((_, i) => i !== idx);
-                    onChange("medications_table", updated);
-                    onChange(
-                      "medications",
-                      updated.length > 0
-                        ? updated
-                            .map((item) => `${item.name || "Medicine"} (${item.timing || "1-0-1"} - ${item.food || "After Food"} x ${item.duration || "3 Days"})`)
-                            .join(", ")
-                        : "None prescribed yet."
-                    );
-                  };
-                  return (
-                    <tr key={idx}>
-                      <td style={{ color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
-                      <td>
-                        {editable ? (
-                          <input
-                            type="text"
-                            value={m.name || ""}
-                            onChange={(e) => updateMedField("name", e.target.value)}
-                            placeholder="Medicine name & dose"
-                            style={{
-                              width: "100%",
-                              minWidth: "150px",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              border: "1px solid #cbd5e1",
-                              fontSize: "13px",
-                              fontWeight: 600,
-                              color: "#0f172a",
-                            }}
-                          />
-                        ) : (
-                          <span style={{ fontWeight: 700, color: "#0f172a" }}>{m.name || "Medicine"}</span>
-                        )}
-                      </td>
-                      <td>
-                        {editable ? (
-                          <input
-                            type="text"
-                            value={m.timing || ""}
-                            onChange={(e) => updateMedField("timing", e.target.value)}
-                            placeholder="1-0-1"
-                            style={{
-                              width: "90px",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              border: "1px solid #cbd5e1",
-                              fontSize: "12.5px",
-                              fontWeight: 700,
-                              color: "#b45309",
-                              background: "#fffbeb",
-                            }}
-                          />
-                        ) : (
-                          <span className={tw("cn-timing-chip")}>{m.timing || "1-0-1"}</span>
-                        )}
-                      </td>
-                      <td>
-                        {editable ? (
-                          <CustomSelect
-                            value={m.food || "After Food"}
-                            onChange={(e) => updateMedField("food", e.target.value)}
-                            style={{ minWidth: "135px" }}
-                          >
-                            <option value="After Food">After Food</option>
-                            <option value="Before Food">Before Food</option>
-                            <option value="With Food">With Food</option>
-                            <option value="Empty Stomach">Empty Stomach</option>
-                            <option value="At Bedtime">At Bedtime</option>
-                          </CustomSelect>
-                        ) : (
-                          <span className={tw("cn-food-chip")}>{m.food || "After Food"}</span>
-                        )}
-                      </td>
-                      <td>
-                        {editable ? (
-                          <input
-                            type="text"
-                            value={m.duration || ""}
-                            onChange={(e) => updateMedField("duration", e.target.value)}
-                            placeholder="3 Days"
-                            style={{
-                              width: "95px",
-                              padding: "6px 10px",
-                              borderRadius: "8px",
-                              border: "1px solid #cbd5e1",
-                              fontSize: "12.5px",
-                              fontWeight: 600,
-                              color: "#475569",
-                            }}
-                          />
-                        ) : (
-                          <span style={{ fontWeight: 600, color: "#475569" }}>{m.duration || "—"}</span>
-                        )}
-                      </td>
-                      {editable && (
-                        <td style={{ textAlign: "center" }}>
-                          <button
-                            type="button"
-                            onClick={removeMedRow}
-                            title="Remove medicine"
-                            style={{
-                              width: "30px",
-                              height: "30px",
-                              borderRadius: "8px",
-                              border: "1px solid #fecaca",
-                              background: "#fef2f2",
-                              color: "#dc2626",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              cursor: "pointer",
-                              fontSize: "12px",
-                            }}
-                          >
-                            <FaTrash />
-                          </button>
-                        </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.medications || ""}
-            onChange={(e) => onChange("medications", e.target.value)}
-            placeholder="No medicines recorded. Click '+ Add Medicine' above to add structured 1-0-1 prescriptions."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.medications || "None prescribed yet."}</p>
-        )}
-      </div>
-
-      {/* Instructions & Review */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#16a34a" }}>
-            <FaClipboardList /> Instructions &amp; Advice
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.instructions || data.treatment_plan || ""}
-              onChange={(e) => {
-                onChange("instructions", e.target.value);
-                onChange("treatment_plan", e.target.value);
-              }}
-              placeholder="e.g. Warm water gargles, avoid cold drinks, hydrate well."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.instructions || data.treatment_plan || "—"}</p>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#b45309" }}>
-            <FaCalendarAlt /> Review SOS / Next Visit
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.review_after || data.follow_up || ""}
-              onChange={(e) => {
-                onChange("review_after", e.target.value);
-                onChange("follow_up", e.target.value);
-              }}
-              placeholder="e.g. Review after 3 days or SOS if fever persists."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.review_after || data.follow_up || "—"}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Card Toolbar */}
-      <div className={tw("cn-doc-action-bar")}>
-        <button type="button" className={tw("cn-doc-btn")} onClick={onPrint}>
-          <FaPrint /> Print Rx Note
-        </button>
-        <button
-          type="button"
-          className={tw("cn-doc-btn")}
-          onClick={() => {
-            const lines = [
-              `OPD PRESCRIPTION: ${data.diagnosis || data.likely_diagnosis || ""}`,
-              `Complaints: ${Array.isArray(data.chief_complaints) ? data.chief_complaints.join(", ") : data.what_patient_said}`,
-              `Examination: ${data.examination || data.what_was_observed}`,
-              `Medications:\n${Array.isArray(data.medications_table) ? data.medications_table.map((m) => `• ${m.name}: ${m.timing} (${m.food}) x ${m.duration}`).join("\n") : data.medications}`,
-              `Advice: ${data.instructions || data.treatment_plan}`,
-              `Follow-up: ${data.review_after || data.follow_up}`,
-            ].join("\n\n");
-            onCopy(lines, "Quick OPD Prescription");
-          }}
-        >
-          <FaCopy /> Copy Prescription
-        </button>
-      </div>
-    </div>
-  );
+  const update = (key, value, aliases = []) => { onChange(key, value); aliases.forEach((alias) => onChange(alias, value)); };
+  const medicationText = (list) => list.map((m) => `${m.name || "Medicine"} (${m.timing || "1-0-1"} - ${m.food || "After Food"} x ${m.duration || "3 Days"})`).join(", ");
+  const updateMedicine = (index, key, value) => { const list = meds.map((m, i) => i === index ? { ...m, [key]: value } : m); onChange("medications_table", list); onChange("medications", medicationText(list)); };
+  const addMedicine = () => { const list = [...meds, { name: "", timing: "1-0-1", food: "After Food", duration: "3 Days" }]; onChange("medications_table", list); onChange("medications", medicationText(list)); };
+  const removeMedicine = (index) => { const list = meds.filter((_, i) => i !== index); onChange("medications_table", list); onChange("medications", list.length ? medicationText(list) : "None prescribed yet."); };
+  const field = (title, key, fallback, rows = 2, aliases = []) => <section className="paper-entry"><h3>{title}</h3>{editable ? <textarea className="paper-control" rows={rows} value={data[key] || fallback || ""} onChange={(e) => update(key, e.target.value, aliases)} /> : <p>{data[key] || fallback || "—"}</p>}</section>;
+  return <article className="clinical-paper clinical-paper--opd">
+    <header className="paper-masthead"><div><span className="paper-kicker">OUTPATIENT DEPARTMENT</span><h2>Clinical Prescription</h2><p>Consultation record and treatment instructions</p></div><div className="paper-masthead-mark">Rx</div></header>
+    <div className="paper-patient-line"><strong>{data.patient_name || data._patient?.name || "Patient"}</strong><span>Age: {data._patient?.age || "—"}</span><span>Gender: {data._patient?.gender || "—"}</span><span>Date: {new Date().toLocaleDateString("en-IN")}</span></div>
+    {data.quick_summary && <p className="paper-summary">{data.quick_summary}</p>}
+    <div className="paper-columns"><section className="paper-entry"><h3>Chief complaints</h3>{editable ? <textarea className="paper-control" rows={3} value={complaints.length ? complaints.join("\n") : (data.chief_complaints || data.what_patient_said || "")} onChange={(e) => onChange("chief_complaints", e.target.value.split("\n").filter(Boolean))} /> : <ul className="paper-list">{complaints.length ? complaints.map((item, i) => <li key={i}>{item}</li>) : <li>{data.what_patient_said || "—"}</li>}</ul>}</section>
+      {field("Clinical diagnosis", "diagnosis", data.likely_diagnosis, 3, ["likely_diagnosis"])}</div>
+    {field("Examination and vitals", "examination", data.what_was_observed, 2, ["what_was_observed"])}
+    <section className="paper-entry paper-prescription"><div className="paper-section-heading"><h3>Medicines and dosage</h3>{editable && <button type="button" className="paper-link-button" onClick={addMedicine}><FaPlus /> Add medicine</button>}</div>
+      {meds.length ? <div className="paper-table-scroll"><table className="paper-rx-table"><thead><tr><th>#</th><th>Medicine</th><th>Timing</th><th>Meal relation</th><th>Duration</th>{editable && <th>Remove</th>}</tr></thead><tbody>{meds.map((m, i) => <tr key={i}><td>{i + 1}</td><td>{editable ? <input className="paper-control" value={m.name || ""} placeholder="Medicine and dose" onChange={(e) => updateMedicine(i, "name", e.target.value)} /> : m.name || "Medicine"}</td><td>{editable ? <input className="paper-control" value={m.timing || ""} onChange={(e) => updateMedicine(i, "timing", e.target.value)} /> : m.timing || "1-0-1"}</td><td>{editable ? <CustomSelect className="paper-control" value={m.food || "After Food"} onChange={(e) => updateMedicine(i, "food", e.target.value)}><option>After Food</option><option>Before Food</option><option>With Food</option><option>Empty Stomach</option><option>At Bedtime</option></CustomSelect> : m.food || "After Food"}</td><td>{editable ? <input className="paper-control" value={m.duration || ""} onChange={(e) => updateMedicine(i, "duration", e.target.value)} /> : m.duration || "—"}</td>{editable && <td><button type="button" className="paper-icon-button" title="Remove medicine" onClick={() => removeMedicine(i)}><FaTrash /></button></td>}</tr>)}</tbody></table></div> : editable ? <textarea className="paper-control" rows={2} value={data.medications || ""} onChange={(e) => onChange("medications", e.target.value)} placeholder="Add prescription details or use Add medicine." /> : <p>{data.medications || "None prescribed yet."}</p>}
+    </section>
+    <div className="paper-columns">{field("Instructions and advice", "instructions", data.treatment_plan, 2, ["treatment_plan"])}{field("Review / follow-up", "review_after", data.follow_up, 2, ["follow_up"])}</div>
+    <div className="paper-actions"><button type="button" className="paper-action" onClick={onPrint}><FaPrint /> Print prescription</button><button type="button" className="paper-action" onClick={() => onCopy([`OPD PRESCRIPTION: ${data.diagnosis || data.likely_diagnosis || ""}`, `Complaints: ${complaints.join(", ") || data.what_patient_said || ""}`, `Examination: ${data.examination || data.what_was_observed || ""}`, `Medications:\n${meds.length ? meds.map((m) => `• ${m.name}: ${m.timing} (${m.food}) x ${m.duration}`).join("\n") : data.medications || ""}`, `Advice: ${data.instructions || data.treatment_plan || ""}`, `Follow-up: ${data.review_after || data.follow_up || ""}`].join("\n\n"), "Quick OPD Prescription")}><FaCopy /> Copy prescription</button></div>
+  </article>;
 }
 
-// ==========================================
-// 2. SPECIALIST REFERRAL LETTER CARD
-// ==========================================
 function ReferralLetterCard({ data, editable, onChange, onPrint, onCopy }) {
   if (!data) return null;
-
-  const urgencyColors = {
-    Urgent: { bg: "#fef2f2", text: "#b91c1c", border: "#fecaca" },
-    "Semi-Urgent": { bg: "#fffbeb", text: "#b45309", border: "#fde68a" },
-    Routine: { bg: "#ecfdf5", text: "#15803d", border: "#a7f3d0" },
-  };
   const urgency = data.referral_urgency || "Routine";
-  const uStyle = urgencyColors[urgency] || urgencyColors.Routine;
-
-  return (
-    <div className={tw("cn-doc-card")}>
-      <div className={tw("cn-doc-header-banner")}>
-        <div className={tw("cn-doc-title-group")}>
-          <div className={tw("cn-doc-main-title")}>
-            <FaPaperPlane style={{ color: "#8b5cf6" }} />
-            Specialist Referral Letter
-          </div>
-          <div className={tw("cn-doc-sub-title")}>
-            Formal Consultant Opinion, Clinical Summary &amp; Transfer
-          </div>
-        </div>
-        <div
-          className={tw("cn-doc-badge-pill")}
-          style={{ background: uStyle.bg, color: uStyle.text, border: `1px solid ${uStyle.border}` }}
-        >
-          <FaCheckCircle style={{ marginRight: 5, fontSize: 10 }} /> {urgency} Priority
-        </div>
-      </div>
-
-      {data.quick_summary && (
-        <div className={tw("soap-summary-strip")}>
-          <MdOutlineSummarize className={tw("soap-summary-icon")} />
-          <p>{data.quick_summary}</p>
-        </div>
-      )}
-
-      {/* Recipient & Reason */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#8b5cf6" }}>
-            <FaUserMd /> To (Specialist / Department)
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.recipient_specialty || ""}
-              onChange={(e) => onChange("recipient_specialty", e.target.value)}
-              placeholder="e.g. Department of Cardiology / Senior Consultant"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")} style={{ fontWeight: 700, color: "#6d28d9" }}>
-              {data.recipient_specialty || "Specialist Consultant"}
-            </p>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#b91c1c" }}>
-            <FaStethoscope /> Reason for Referral
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.referral_reason || ""}
-              onChange={(e) => onChange("referral_reason", e.target.value)}
-              placeholder="e.g. Evaluation of chest discomfort, rule out ischemic etiology"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.referral_reason || "—"}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Clinical Summary */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#0284c7" }}>
-          <FaCommentMedical /> Clinical Summary &amp; Presentation
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={3}
-            value={data.clinical_summary || data.what_patient_said || ""}
-            onChange={(e) => {
-              onChange("clinical_summary", e.target.value);
-              onChange("what_patient_said", e.target.value);
-            }}
-            placeholder="Comprehensive clinical history and physical findings..."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.clinical_summary || data.what_patient_said || "—"}</p>
-        )}
-      </div>
-
-      {/* Investigations & Medications */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#7c3aed" }}>
-            <FaEye /> Investigations / Vitals
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.investigations_done || data.what_was_observed || ""}
-              onChange={(e) => {
-                onChange("investigations_done", e.target.value);
-                onChange("what_was_observed", e.target.value);
-              }}
-              placeholder="Vitals, lab tests, imaging performed..."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.investigations_done || data.what_was_observed || "—"}</p>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#0d9488" }}>
-            <FaPills /> Current Medications
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.current_medications || data.medications || ""}
-              onChange={(e) => {
-                onChange("current_medications", e.target.value);
-                onChange("medications", e.target.value);
-              }}
-              placeholder="Current active medications..."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.current_medications || data.medications || "—"}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Questions for Consultant */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#16a34a" }}>
-          <FaLightbulb /> Specific Questions for Specialist
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.specific_questions || ""}
-            onChange={(e) => onChange("specific_questions", e.target.value)}
-            placeholder="Specific clinical questions or management guidance requested..."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.specific_questions || "Specialist clinical review and management advice."}</p>
-        )}
-      </div>
-
-      {/* Full Formal Referral Letter Text */}
-      {data.full_letter && (
-        <details className={tw("transcript-accordion")} open>
-          <summary>
-            <span>Full Formatted Referral Letter (Print Ready)</span>
-            <span style={{ fontSize: 12, color: "#64748b" }}>Click to collapse</span>
-          </summary>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={7}
-              style={{ marginTop: "10px" }}
-              value={data.full_letter}
-              onChange={(e) => onChange("full_letter", e.target.value)}
-            />
-          ) : (
-            <pre style={{ margin: "10px 0 0 0", whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: "13px", lineHeight: "1.6", color: "#334155" }}>
-              {data.full_letter}
-            </pre>
-          )}
-        </details>
-      )}
-
-      {/* Card Toolbar */}
-      <div className={tw("cn-doc-action-bar")}>
-        <button type="button" className={tw("cn-doc-btn")} onClick={onPrint}>
-          <FaPrint /> Print Referral Letter
-        </button>
-        <button
-          type="button"
-          className={tw("cn-doc-btn")}
-          onClick={() => {
-            const letter = data.full_letter || [
-              `REFERRAL TO: ${data.recipient_specialty || "Specialist"}`,
-              `URGENCY: ${urgency}`,
-              `REASON: ${data.referral_reason}`,
-              `CLINICAL SUMMARY: ${data.clinical_summary}`,
-              `INVESTIGATIONS: ${data.investigations_done}`,
-              `MEDICATIONS: ${data.current_medications}`,
-              `QUESTIONS: ${data.specific_questions}`,
-            ].join("\n\n");
-            onCopy(letter, "Referral Letter");
-          }}
-        >
-          <FaCopy /> Copy Letter
-        </button>
-      </div>
-    </div>
-  );
+  const field = (title, key, fallback = "—", aliases = [], rows = 3) => <section className="paper-entry"><h3>{title}</h3>{editable ? <textarea className="paper-control" rows={rows} value={data[key] || ""} onChange={(e) => { onChange(key, e.target.value); aliases.forEach((alias) => onChange(alias, e.target.value)); }} /> : <p>{data[key] || fallback}</p>}</section>;
+  return <article className="clinical-paper clinical-paper--referral">
+    <header className="paper-masthead"><div><span className="paper-kicker">CLINICAL CORRESPONDENCE</span><h2>Specialist Referral</h2><p>Request for consultation and continuation of care</p></div><div className={`paper-priority paper-priority--${urgency.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{urgency} priority</div></header>
+    <div className="paper-letter-address"><div><span>TO</span>{editable ? <textarea className="paper-control" rows={2} value={data.recipient_specialty || ""} onChange={(e) => onChange("recipient_specialty", e.target.value)} placeholder="Specialist / department" /> : <strong>{data.recipient_specialty || "Specialist Consultant"}</strong>}</div><div className="paper-date-line">Date: {new Date().toLocaleDateString("en-IN")}</div></div>
+    <div className="paper-patient-line"><strong>Re: {data.patient_name || data._patient?.name || "Patient"}</strong><span>Age: {data._patient?.age || "—"}</span><span>Gender: {data._patient?.gender || "—"}</span></div>
+    {data.quick_summary && <p className="paper-summary">{data.quick_summary}</p>}
+    <p className="paper-salutation">Dear Colleague,</p>
+    {field("Reason for referral", "referral_reason", "Specialist evaluation and management.", [], 2)}
+    {field("Clinical history and presentation", "clinical_summary", data.what_patient_said || "—", ["what_patient_said"], 4)}
+    <div className="paper-columns">{field("Investigations and observations", "investigations_done", data.what_was_observed || "—", ["what_was_observed"], 3)}{field("Current medications", "current_medications", data.medications || "—", ["medications"], 3)}</div>
+    {field("Provisional diagnosis", "provisional_diagnosis", data.likely_diagnosis || "—", ["likely_diagnosis"], 2)}
+    {field("Question for the specialist", "specific_questions", "Specialist clinical review and management advice.", [], 2)}
+    {data.full_letter && <details className="paper-letter-full" open><summary>Full referral letter text</summary>{editable ? <textarea className="paper-control" rows={7} value={data.full_letter} onChange={(e) => onChange("full_letter", e.target.value)} /> : <pre>{data.full_letter}</pre>}</details>}
+    <p className="paper-closing">Thank you for assessing this patient and advising on further management.</p>
+    <div className="paper-signature"><strong>Referring practitioner</strong><span>Signature and clinic stamp</span></div>
+    <div className="paper-actions"><button type="button" className="paper-action" onClick={onPrint}><FaPrint /> Print referral</button><button type="button" className="paper-action" onClick={() => onCopy(data.full_letter || [`REFERRAL TO: ${data.recipient_specialty || "Specialist"}`, `URGENCY: ${urgency}`, `REASON: ${data.referral_reason || ""}`, `CLINICAL SUMMARY: ${data.clinical_summary || ""}`, `INVESTIGATIONS: ${data.investigations_done || ""}`, `MEDICATIONS: ${data.current_medications || ""}`, `QUESTIONS: ${data.specific_questions || ""}`].join("\n\n"), "Referral Letter")}><FaCopy /> Copy letter</button></div>
+  </article>;
 }
 
-// ==========================================
-// 3. MEDICAL SICKNESS CERTIFICATE CARD
-// ==========================================
-function MedicalCertificateCard({ data, editable, onChange, onPrint, onCopy }) {
+function MedicalCertificateCard({ data, editable, onChange, onPrint, onCopy, organizationName, doctorName }) {
   if (!data) return null;
-
-  return (
-    <div className={tw("cn-doc-card cn-cert-container")}>
-      <div className={tw("cn-cert-header")}>
-        <div className={tw("cn-cert-title")}>
-          <FaCertificate style={{ marginRight: 8, color: "#10b981", verticalAlign: "middle" }} />
-          Medical Sickness &amp; Fitness Certificate
-        </div>
-        <div className={tw("cn-cert-subtitle")}>
-          Official Clinical Certification for Employer / Educational Institution
-        </div>
-      </div>
-
-      <div style={{ fontSize: "13px", color: "#334155", lineHeight: "1.6" }}>
-        This is to certify that{" "}
-        <strong style={{ color: "#065f46" }}>{data.patient_name || data._patient?.name || "the patient"}</strong> has been clinically examined and advised medical rest as detailed below:
-      </div>
-
-      {/* Certified Diagnosis */}
-      <div className={tw("cn-doc-section")} style={{ marginTop: "10px" }}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#065f46" }}>
-          <FaStethoscope /> Certified Medical Diagnosis
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.illness_diagnosis || data.likely_diagnosis || ""}
-            onChange={(e) => {
-              onChange("illness_diagnosis", e.target.value);
-              onChange("likely_diagnosis", e.target.value);
-            }}
-            placeholder="e.g. Acute Viral Gastroenteritis with Dehydration"
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")} style={{ fontWeight: 700, color: "#0f172a" }}>
-            {data.illness_diagnosis || data.likely_diagnosis || "—"}
-          </p>
-        )}
-      </div>
-
-      {/* Leave Period Strip */}
-      <div className={tw("cn-cert-leave-box")}>
-        <div>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Recommended Rest</span>
-          {editable ? (
-            <input
-              type="text"
-              style={{ width: "100%", padding: "4px 8px", marginTop: "2px", border: "1px solid #a7f3d0", borderRadius: "6px", fontWeight: 700, fontSize: "13px" }}
-              value={data.rest_days_recommended || ""}
-              onChange={(e) => onChange("rest_days_recommended", e.target.value)}
-              placeholder="e.g. 3 Days"
-            />
-          ) : (
-            <div style={{ fontWeight: 800, fontSize: "15px", color: "#065f46" }}>
-              {data.rest_days_recommended || "3 Days"}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Leave From</span>
-          {editable ? (
-            <input
-              type="text"
-              style={{ width: "100%", padding: "4px 8px", marginTop: "2px", border: "1px solid #a7f3d0", borderRadius: "6px", fontSize: "13px" }}
-              value={data.rest_from_date || ""}
-              onChange={(e) => onChange("rest_from_date", e.target.value)}
-              placeholder="e.g. Today"
-            />
-          ) : (
-            <div style={{ fontWeight: 700, fontSize: "13.5px", color: "#0f172a" }}>
-              {data.rest_from_date || "Today"}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Leave To</span>
-          {editable ? (
-            <input
-              type="text"
-              style={{ width: "100%", padding: "4px 8px", marginTop: "2px", border: "1px solid #a7f3d0", borderRadius: "6px", fontSize: "13px" }}
-              value={data.rest_to_date || ""}
-              onChange={(e) => onChange("rest_to_date", e.target.value)}
-              placeholder="e.g. Date"
-            />
-          ) : (
-            <div style={{ fontWeight: 700, fontSize: "13.5px", color: "#0f172a" }}>
-              {data.rest_to_date || "—"}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Fitness Status Declaration */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#059669" }}>
-          <FaCheckCircle /> Fitness Status Declaration
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.fitness_status || ""}
-            onChange={(e) => onChange("fitness_status", e.target.value)}
-            placeholder="e.g. Unfit for work/school during rest period; fit to resume on [Date]"
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.fitness_status || "Unfit for work/classes during the above period."}</p>
-        )}
-      </div>
-
-      {/* Doctor's Remarks */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#475569" }}>
-          <FaClipboardList /> Doctor's Clinical Remarks
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.doctor_remarks || data.treatment_plan || ""}
-            onChange={(e) => {
-              onChange("doctor_remarks", e.target.value);
-              onChange("treatment_plan", e.target.value);
-            }}
-            placeholder="e.g. Strict bed rest and oral hydration advised."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.doctor_remarks || data.treatment_plan || "—"}</p>
-        )}
-      </div>
-
-      {/* Full Formal Certificate preview */}
-      {data.full_certificate && (
-        <details className={tw("transcript-accordion")}>
-          <summary>
-            <span>Full Formal Certificate Text (Click to preview/edit)</span>
-            <span style={{ fontSize: 12, color: "#64748b" }}>Expand</span>
-          </summary>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={6}
-              style={{ marginTop: "10px" }}
-              value={data.full_certificate}
-              onChange={(e) => onChange("full_certificate", e.target.value)}
-            />
-          ) : (
-            <pre style={{ margin: "10px 0 0 0", whiteSpace: "pre-wrap", fontFamily: "inherit", fontSize: "13px", lineHeight: "1.6", color: "#334155" }}>
-              {data.full_certificate}
-            </pre>
-          )}
-        </details>
-      )}
-
-      {/* Signature Area */}
-      <div className={tw("cn-cert-sign-area")}>
-        <div style={{ textAlign: "right" }}>
-          <div style={{ borderTop: "1.5px solid #065f46", width: "200px", paddingTop: "6px", fontWeight: 700, fontSize: "12.5px", color: "#065f46" }}>
-            Attending Medical Officer
-          </div>
-          <div style={{ fontSize: "11px", color: "#64748b" }}>Signature &amp; Clinic Seal</div>
-        </div>
-      </div>
-
-      {/* Toolbar */}
-      <div className={tw("cn-doc-action-bar")}>
-        <button type="button" className={tw("cn-doc-btn")} onClick={onPrint}>
-          <FaPrint /> Print Certificate
-        </button>
-        <button
-          type="button"
-          className={tw("cn-doc-btn")}
-          onClick={() => {
-            const certText = data.full_certificate || [
-              `MEDICAL SICKNESS & FITNESS CERTIFICATE`,
-              `Patient: ${data.patient_name || data._patient?.name}`,
-              `Diagnosis: ${data.illness_diagnosis}`,
-              `Recommended Rest: ${data.rest_days_recommended} (From ${data.rest_from_date} to ${data.rest_to_date})`,
-              `Fitness Status: ${data.fitness_status}`,
-              `Remarks: ${data.doctor_remarks}`,
-            ].join("\n\n");
-            onCopy(certText, "Medical Certificate");
-          }}
-        >
-          <FaCopy /> Copy Certificate
-        </button>
-      </div>
-    </div>
-  );
+  const patientName = data.patient_name || data._patient?.name || "the patient";
+  const field = (title, key, fallback = "—", aliases = []) => <div className="certificate-fact"><dt>{title}</dt><dd>{editable ? <input className="paper-control" value={data[key] || ""} onChange={(e) => { onChange(key, e.target.value); aliases.forEach((alias) => onChange(alias, e.target.value)); }} /> : (data[key] || fallback)}</dd></div>;
+  return <article className="clinical-paper clinical-paper--certificate">
+    <header className="certificate-brandline"><span className="certificate-emblem"><FaCertificate /></span><div>{organizationName && <h2>{organizationName}</h2>}<p>Clinical services · Medical documentation</p></div><span className="certificate-serial">MEDICAL RECORD</span></header>
+    <div className="certificate-titlebar"><span>DOCUMENT</span><h1>Medical Certificate</h1><p>Certificate of examination and recommended medical leave</p></div>
+    <p className="certificate-statement">This is to certify that {editable ? <input className="paper-control certificate-patient-input" aria-label="Patient name" value={data.patient_name || data._patient?.name || ""} onChange={(e) => onChange("patient_name", e.target.value)} /> : <strong>{patientName}</strong>}, aged <strong>{data._patient?.age || "—"}</strong>, was examined and is receiving medical care for the condition described below.</p>
+    <div className="certificate-diagnosis"><span>CLINICAL IMPRESSION</span><strong>{editable ? <textarea className="paper-control" rows={2} value={data.illness_diagnosis || data.likely_diagnosis || ""} onChange={(e) => { onChange("illness_diagnosis", e.target.value); onChange("likely_diagnosis", e.target.value); }} /> : (data.illness_diagnosis || data.likely_diagnosis || "—")}</strong></div>
+    <div className="certificate-leave-line"><div><span>RECOMMENDED REST</span>{editable ? <input className="paper-control" value={data.rest_days_recommended || ""} onChange={(e) => onChange("rest_days_recommended", e.target.value)} /> : <strong>{data.rest_days_recommended || "3 Days"}</strong>}</div><div><span>FROM</span>{editable ? <input className="paper-control" value={data.rest_from_date || ""} onChange={(e) => onChange("rest_from_date", e.target.value)} /> : <strong>{data.rest_from_date || "Today"}</strong>}</div><div><span>THROUGH</span>{editable ? <input className="paper-control" value={data.rest_to_date || ""} onChange={(e) => onChange("rest_to_date", e.target.value)} /> : <strong>{data.rest_to_date || "—"}</strong>}</div></div>
+    <div className="certificate-status"><span>FITNESS / WORK STATUS</span>{editable ? <textarea className="paper-control" rows={2} value={data.fitness_status || ""} onChange={(e) => onChange("fitness_status", e.target.value)} /> : <p>{data.fitness_status || "Unfit for work/classes during the above period."}</p>}</div>
+    <div className="certificate-remarks"><span>CLINICAL ADVICE</span>{editable ? <textarea className="paper-control" rows={2} value={data.doctor_remarks || data.treatment_plan || ""} onChange={(e) => { onChange("doctor_remarks", e.target.value); onChange("treatment_plan", e.target.value); }} /> : <p>{data.doctor_remarks || data.treatment_plan || "—"}</p>}</div>
+    {data.full_certificate && <details className="paper-letter-full"><summary>Additional certificate text</summary>{editable ? <textarea className="paper-control" rows={5} value={data.full_certificate} onChange={(e) => onChange("full_certificate", e.target.value)} /> : <pre>{data.full_certificate}</pre>}</details>}
+    <p className="certificate-purpose">Issued at the request of the patient / guardian for presentation to the relevant employer or institution.</p>
+    <div className="certificate-signatures"><div><span>Patient / Guardian</span><small>Signature</small></div><div><span>{doctorName || "Attending Medical Officer"}</span><small>Signature · Registration number · Seal</small></div></div>
+    <div className="paper-actions"><button type="button" className="paper-action" onClick={onPrint}><FaPrint /> Print certificate</button><button type="button" className="paper-action" onClick={() => onCopy(data.full_certificate || [`MEDICAL CERTIFICATE`, `Patient: ${patientName}`, `Diagnosis: ${data.illness_diagnosis || data.likely_diagnosis || ""}`, `Recommended Rest: ${data.rest_days_recommended || ""} (From ${data.rest_from_date || ""} to ${data.rest_to_date || ""})`, `Fitness Status: ${data.fitness_status || ""}`, `Remarks: ${data.doctor_remarks || ""}`].join("\n\n"), "Medical Certificate")}><FaCopy /> Copy certificate</button></div>
+  </article>;
 }
 
-// ==========================================
-// 4. DISCHARGE & PROCEDURAL SUMMARY CARD
-// ==========================================
-function DischargeSummaryCard({ data, editable, onChange, onPrint, onCopy }) {
+function DischargeSummaryCard({ data, editable, onChange, onPrint, onCopy, organizationName, doctorName }) {
   if (!data) return null;
-
-  return (
-    <div className={tw("cn-doc-card")}>
-      <div className={tw("cn-doc-header-banner")}>
-        <div className={tw("cn-doc-title-group")}>
-          <div className={tw("cn-doc-main-title")}>
-            <FaHospital style={{ color: "#ec4899" }} />
-            Discharge &amp; Procedural Summary
-          </div>
-          <div className={tw("cn-doc-sub-title")}>
-            Hospital IPD Ward Discharge or Day-Care Procedure Documentation
-          </div>
-        </div>
-        <div className={tw("cn-doc-badge-pill")} style={{ background: "#fce7f3", color: "#be185d" }}>
-          <FaHospital style={{ marginRight: 5 }} /> Official Discharge Record
-        </div>
-      </div>
-
-      {data.quick_summary && (
-        <div className={tw("soap-summary-strip")}>
-          <MdOutlineSummarize className={tw("soap-summary-icon")} />
-          <p>{data.quick_summary}</p>
-        </div>
-      )}
-
-      {/* Dates & Diagnosis */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#0284c7" }}>
-            <FaCalendarAlt /> Stay Period (Admission / Discharge)
-          </div>
-          <div style={{ display: "flex", gap: "10px" }}>
-            <div style={{ flex: 1 }}>
-              <span style={{ fontSize: "11px", color: "#64748b" }}>Admission:</span>
-              {editable ? (
-                <input
-                  type="text"
-                  style={{ width: "100%", padding: "4px 8px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "12.5px" }}
-                  value={data.admission_date || ""}
-                  onChange={(e) => onChange("admission_date", e.target.value)}
-                  placeholder="e.g. Admission date"
-                />
-              ) : (
-                <div style={{ fontWeight: 600, fontSize: "12.5px" }}>{data.admission_date || "—"}</div>
-              )}
-            </div>
-            <div style={{ flex: 1 }}>
-              <span style={{ fontSize: "11px", color: "#64748b" }}>Discharge:</span>
-              {editable ? (
-                <input
-                  type="text"
-                  style={{ width: "100%", padding: "4px 8px", border: "1px solid #cbd5e1", borderRadius: "6px", fontSize: "12.5px" }}
-                  value={data.discharge_date || ""}
-                  onChange={(e) => onChange("discharge_date", e.target.value)}
-                  placeholder="e.g. Discharge date"
-                />
-              ) : (
-                <div style={{ fontWeight: 600, fontSize: "12.5px" }}>{data.discharge_date || "Today"}</div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#be185d" }}>
-            <FaStethoscope /> Final Diagnosis
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.final_diagnosis || data.likely_diagnosis || ""}
-              onChange={(e) => {
-                onChange("final_diagnosis", e.target.value);
-                onChange("likely_diagnosis", e.target.value);
-              }}
-              placeholder="e.g. Acute Gastroenteritis, successfully rehydrated"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")} style={{ fontWeight: 700, color: "#0f172a" }}>
-              {data.final_diagnosis || data.likely_diagnosis || "—"}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Procedure Performed & Vitals */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#7c3aed" }}>
-            <FaClipboardList /> Procedure / Management Performed
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.procedure_performed || ""}
-              onChange={(e) => onChange("procedure_performed", e.target.value)}
-              placeholder="e.g. Conservative medical management, IV rehydration"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.procedure_performed || "—"}</p>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#0284c7" }}>
-            <FaEye /> Discharge Vitals &amp; Condition
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={2}
-              value={data.discharge_vitals || data.what_was_observed || ""}
-              onChange={(e) => {
-                onChange("discharge_vitals", e.target.value);
-                onChange("what_was_observed", e.target.value);
-              }}
-              placeholder="e.g. BP 120/80, Pulse 76/min, Afebrile, Stable"
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.discharge_vitals || data.what_was_observed || "—"}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Hospital Course */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#334155" }}>
-          <FaCommentMedical /> Hospital Course &amp; Response to Treatment
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.hospital_course || data.what_patient_said || ""}
-            onChange={(e) => onChange("hospital_course", e.target.value)}
-            placeholder="Clinical progression during hospital stay..."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.hospital_course || data.what_patient_said || "—"}</p>
-        )}
-      </div>
-
-      {/* Discharge Medications & Diet/Advice */}
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#8b5cf6" }}>
-            <FaPills /> Discharge Medications
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={3}
-              value={data.discharge_medications || data.medications || ""}
-              onChange={(e) => {
-                onChange("discharge_medications", e.target.value);
-                onChange("medications", e.target.value);
-              }}
-              placeholder="Discharge medicines with dose, frequency, and duration..."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.discharge_medications || data.medications || "—"}</p>
-          )}
-        </div>
-
-        <div className={tw("cn-doc-section")}>
-          <div className={tw("cn-doc-section-header")} style={{ color: "#16a34a" }}>
-            <FaClipboardList /> Diet &amp; Lifestyle Advice
-          </div>
-          {editable ? (
-            <textarea
-              className={tw("cn-doc-textarea")}
-              rows={3}
-              value={data.diet_lifestyle_advice || data.treatment_plan || ""}
-              onChange={(e) => {
-                onChange("diet_lifestyle_advice", e.target.value);
-                onChange("treatment_plan", e.target.value);
-              }}
-              placeholder="Diet restrictions, wound care, physical activity..."
-            />
-          ) : (
-            <p className={tw("cn-doc-value-view")}>{data.diet_lifestyle_advice || data.treatment_plan || "—"}</p>
-          )}
-        </div>
-      </div>
-
-      {/* Emergency Red Flags */}
-      <div className={tw("cn-doc-section")} style={{ background: "#fef2f2", border: "1px solid #fecaca", borderRadius: "10px", padding: "12px 14px" }}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#b91c1c" }}>
-          <FaExclamationTriangle /> Return to Emergency Immediately If (Red Flags)
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            style={{ background: "#ffffff", borderColor: "#fca5a5" }}
-            value={data.emergency_red_flags || (Array.isArray(data.warning_signs) ? data.warning_signs.join("\n") : "")}
-            onChange={(e) => onChange("emergency_red_flags", e.target.value)}
-            placeholder="High persistent fever, chest pain, severe vomiting, shortness of breath..."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")} style={{ color: "#991b1b", fontWeight: 600 }}>
-            {data.emergency_red_flags || (Array.isArray(data.warning_signs) ? data.warning_signs.join(", ") : "Severe recurrence of symptoms.")}
-          </p>
-        )}
-      </div>
-
-      {/* Follow-up */}
-      <div className={tw("cn-doc-section")}>
-        <div className={tw("cn-doc-section-header")} style={{ color: "#0284c7" }}>
-          <FaCalendarAlt /> Follow-up Instructions
-        </div>
-        {editable ? (
-          <textarea
-            className={tw("cn-doc-textarea")}
-            rows={2}
-            value={data.follow_up_instructions || data.follow_up || ""}
-            onChange={(e) => {
-              onChange("follow_up_instructions", e.target.value);
-              onChange("follow_up", e.target.value);
-            }}
-            placeholder="e.g. OPD review in Surgery OPD on Day 5 at 10:00 AM."
-          />
-        ) : (
-          <p className={tw("cn-doc-value-view")}>{data.follow_up_instructions || data.follow_up || "—"}</p>
-        )}
-      </div>
-
-      {/* Toolbar */}
-      <div className={tw("cn-doc-action-bar")}>
-        <button type="button" className={tw("cn-doc-btn")} onClick={onPrint}>
-          <FaPrint /> Print Summary
-        </button>
-        <button
-          type="button"
-          className={tw("cn-doc-btn")}
-          onClick={() => {
-            const sumText = data.full_summary || [
-              `DISCHARGE SUMMARY`,
-              `Admission: ${data.admission_date} | Discharge: ${data.discharge_date}`,
-              `Diagnosis: ${data.final_diagnosis}`,
-              `Procedure: ${data.procedure_performed}`,
-              `Hospital Course: ${data.hospital_course}`,
-              `Discharge Vitals: ${data.discharge_vitals}`,
-              `Discharge Medications: ${data.discharge_medications}`,
-              `Advice: ${data.diet_lifestyle_advice}`,
-              `Red Flags: ${data.emergency_red_flags}`,
-              `Follow-up: ${data.follow_up_instructions}`,
-            ].join("\n\n");
-            onCopy(sumText, "Discharge Summary");
-          }}
-        >
-          <FaCopy /> Copy Summary
-        </button>
-      </div>
-    </div>
-  );
+  const field = (title, key, fallback = "—", aliases = [], rows = 2) => <section className="discharge-section"><h3>{title}</h3>{editable ? <textarea className="paper-control" rows={rows} value={data[key] || ""} onChange={(e) => { onChange(key, e.target.value); aliases.forEach((alias) => onChange(alias, e.target.value)); }} /> : <p>{data[key] || fallback}</p>}</section>;
+  return <article className="discharge-document">
+    <header className="discharge-masthead"><div className="discharge-symbol"><FaHospital /></div><div className="discharge-identity"><span>CARE TRANSITION DOCUMENT</span>{organizationName && <h2>{organizationName}</h2>}<p>Discharge summary</p></div><div className="discharge-issued"><span>DISCHARGE DATE</span><strong>{data.discharge_date || "Today"}</strong></div></header>
+    <div className="discharge-patient"><div><span>PATIENT</span><strong>{data.patient_name || data._patient?.name || "Patient"}</strong><small>Age / Gender: {data._patient?.age || "—"} / {data._patient?.gender || "—"}</small></div><div><span>ADMISSION</span>{editable ? <input className="paper-control" value={data.admission_date || ""} onChange={(e) => onChange("admission_date", e.target.value)} /> : <strong>{data.admission_date || "—"}</strong>}</div><div><span>DISCHARGED</span>{editable ? <input className="paper-control" value={data.discharge_date || ""} onChange={(e) => onChange("discharge_date", e.target.value)} /> : <strong>{data.discharge_date || "Today"}</strong>}</div></div>
+    {data.quick_summary && <p className="discharge-overview">{data.quick_summary}</p>}
+    <section className="discharge-diagnosis"><span>FINAL DIAGNOSIS</span>{editable ? <textarea className="paper-control" rows={2} value={data.final_diagnosis || data.likely_diagnosis || ""} onChange={(e) => { onChange("final_diagnosis", e.target.value); onChange("likely_diagnosis", e.target.value); }} /> : <strong>{data.final_diagnosis || data.likely_diagnosis || "—"}</strong>}</section>
+    <div className="discharge-grid">{field("Procedure / management", "procedure_performed", "—", [], 2)}{field("Hospital course and response", "hospital_course", data.what_patient_said || "—", [], 3)}{field("Condition and vitals at discharge", "discharge_vitals", data.what_was_observed || "—", ["what_was_observed"], 2)}{field("Discharge medications", "discharge_medications", data.medications || "—", ["medications"], 3)}{field("Diet and home care", "diet_lifestyle_advice", data.treatment_plan || "—", ["treatment_plan"], 3)}</div>
+    <section className="discharge-warning"><div><FaExclamationTriangle /><h3>When to seek urgent care</h3></div>{editable ? <textarea className="paper-control" rows={2} value={data.emergency_red_flags || (Array.isArray(data.warning_signs) ? data.warning_signs.join("\n") : "")} onChange={(e) => onChange("emergency_red_flags", e.target.value)} /> : <p>{data.emergency_red_flags || (Array.isArray(data.warning_signs) ? data.warning_signs.join(", ") : "Severe recurrence of symptoms.")}</p>}</section>
+    {field("Follow-up plan", "follow_up_instructions", data.follow_up || "—", ["follow_up"], 2)}
+    <footer className="discharge-footer"><span>Prepared by {doctorName || "attending clinician"}</span><span>Keep this summary for your next visit</span></footer>
+    <div className="paper-actions"><button type="button" className="paper-action" onClick={onPrint}><FaPrint /> Print summary</button><button type="button" className="paper-action" onClick={() => onCopy(data.full_summary || [`DISCHARGE SUMMARY`, `Admission: ${data.admission_date} | Discharge: ${data.discharge_date}`, `Diagnosis: ${data.final_diagnosis}`, `Procedure: ${data.procedure_performed}`, `Hospital Course: ${data.hospital_course}`, `Discharge Vitals: ${data.discharge_vitals}`, `Discharge Medications: ${data.discharge_medications}`, `Advice: ${data.diet_lifestyle_advice}`, `Red Flags: ${data.emergency_red_flags}`, `Follow-up: ${data.follow_up_instructions}`].join("\n\n"), "Discharge Summary")}><FaCopy /> Copy summary</button></div>
+  </article>;
 }
 
 // ==========================================
@@ -1362,6 +454,7 @@ export default function ConsultationNote({ patient }) {
   const [loadingMsg, setLoadingMsg] = useState("");
   const [savedNoteId, setSavedNoteId] = useState(null);
   const [approved, setApproved] = useState(false);
+  const [organizationName, setOrganizationName] = useState("");
 
   // Past Notes
   const [pastNotes, setPastNotes] = useState([]);
@@ -1382,6 +475,18 @@ export default function ConsultationNote({ patient }) {
   const fileInputRef = useRef(null);
 
   const user = JSON.parse(localStorage.getItem("user") || "{}");
+
+  useEffect(() => {
+    let active = true;
+    API.get("/organizations/my")
+      .then((res) => {
+        if (active) setOrganizationName(res.data?.organization?.name || user?.clinicName || "");
+      })
+      .catch(() => {
+        if (active) setOrganizationName(user?.clinicName || "");
+      });
+    return () => { active = false; };
+  }, []);
 
   // Keep Audio Object URL synced
   useEffect(() => {
@@ -1999,168 +1104,26 @@ export default function ConsultationNote({ patient }) {
     const patName = patient?.name || data._patient?.name || "Patient";
     const dateStr = new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
     const docName = user?.name ? `Dr. ${user.name}` : "Attending Physician";
-    const clinic = user?.clinicName || "Healthray Multi-Specialty Clinic";
+    const clinic = organizationName || user?.clinicName || "";
 
     let title = "Clinical Consultation Document";
     let bodyHtml = "";
 
     if (type === "quick_opd") {
       title = `OPD Prescription - ${patName}`;
-      const medRows = Array.isArray(data.medications_table) && data.medications_table.length > 0
-        ? data.medications_table.map((m, i) => `
-            <tr>
-              <td>${i + 1}</td>
-              <td><strong>${m.name}</strong></td>
-              <td><span class="badge">${m.timing || "1-0-1"}</span></td>
-              <td>${m.food || "After Food"}</td>
-              <td>${m.duration || "—"}</td>
-            </tr>
-          `).join("")
-        : `<tr><td colspan="5">${data.medications || "No medications prescribed"}</td></tr>`;
-
-      const compList = Array.isArray(data.chief_complaints) && data.chief_complaints.length > 0
-        ? data.chief_complaints.map((c) => `<li>${c}</li>`).join("")
-        : `<li>${data.what_patient_said || "—"}</li>`;
-
-      bodyHtml = `
-        <div class="hdr">
-          <div>
-            <h1>${clinic}</h1>
-            <p>Outpatient Department (OPD) Prescription</p>
-          </div>
-          <div style="text-align: right;">
-            <p><strong>Date:</strong> ${dateStr}</p>
-            <p><strong>Doctor:</strong> ${docName}</p>
-          </div>
-        </div>
-        <div class="box">
-          <p><strong>Patient:</strong> ${patName} | <strong>Age/Gender:</strong> ${patient?.age || "—"} / ${patient?.gender || "—"} | <strong>Blood Group:</strong> ${patient?.bloodGroup || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Chief Complaints</div>
-          <ul style="margin: 4px 0 0 16px; padding: 0;">${compList}</ul>
-        </div>
-        <div class="box">
-          <div class="box-title">Diagnosis & Examination</div>
-          <p><strong>Diagnosis:</strong> ${data.diagnosis || data.likely_diagnosis || "—"}</p>
-          <p><strong>Examination:</strong> ${data.examination || data.what_was_observed || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Rx - Prescribed Medications (1-0-1 Timings)</div>
-          <table>
-            <thead>
-              <tr><th>#</th><th>Medicine</th><th>Timing</th><th>Relation to Food</th><th>Duration</th></tr>
-            </thead>
-            <tbody>${medRows}</tbody>
-          </table>
-        </div>
-        <div class="box">
-          <div class="box-title">Instructions & Follow-up</div>
-          <p><strong>Advice:</strong> ${data.instructions || data.treatment_plan || "—"}</p>
-          <p><strong>Review:</strong> ${data.review_after || data.follow_up || "—"}</p>
-        </div>
-        <div class="sign-area">
-          <div class="sign-line">${docName}<br/><small style="font-weight: normal; color: #64748b;">Signature / Reg No.</small></div>
-        </div>
-      `;
+      const meds = Array.isArray(data.medications_table) && data.medications_table.length ? data.medications_table : [];
+      const medRows = meds.length ? meds.map((m, i) => `<tr><td>${i + 1}</td><td><strong>${m.name || "Medicine"}</strong></td><td>${m.timing || "1-0-1"}</td><td>${m.food || "After Food"}</td><td>${m.duration || "—"}</td></tr>`).join("") : `<tr><td colspan="5">${data.medications || "No medicines prescribed"}</td></tr>`;
+      const complaints = Array.isArray(data.chief_complaints) && data.chief_complaints.length ? data.chief_complaints.map((item) => `<li>${item}</li>`).join("") : `<li>${data.what_patient_said || "—"}</li>`;
+      bodyHtml = `<article class="print-document print-rx"><header class="print-masthead"><div><h1 class="print-clinic">${clinic}</h1><p class="print-clinic-sub">Outpatient Department · Clinical Prescription</p></div><div class="print-contact">${docName}<br/>Consulting practitioner</div></header><h2 class="print-title">OPD Prescription</h2><div class="print-meta"><span><strong>Patient:</strong> ${patName}</span><span><strong>Date:</strong> ${dateStr}</span></div><div class="print-patient"><strong>Age / Gender:</strong> ${patient?.age || "—"} / ${patient?.gender || "—"} &nbsp; <strong>Blood group:</strong> ${patient?.bloodGroup || "—"}</div><section class="print-section"><h2>Presenting complaints</h2><ul>${complaints}</ul></section><section class="print-section"><h2>Assessment and examination</h2><p><strong>Diagnosis:</strong> ${data.diagnosis || data.likely_diagnosis || "—"}</p><p><strong>Examination / vitals:</strong> ${data.examination || data.what_was_observed || "—"}</p></section><div class="print-rx-mark">℞</div><table class="print-rx-table"><thead><tr><th>#</th><th>Medicine and formulation</th><th>Timing</th><th>Meal relation</th><th>Duration</th></tr></thead><tbody>${medRows}</tbody></table><section class="print-section"><h2>Advice and follow-up</h2><p><strong>Advice:</strong> ${data.instructions || data.treatment_plan || "—"}</p><p><strong>Review:</strong> ${data.review_after || data.follow_up || "—"}</p></section><div class="print-signatures"><div></div><div class="print-signature">${docName}<br/>Signature / Registration number</div></div><footer class="print-footer">Please bring this prescription to your next consultation.</footer></article>`;
     } else if (type === "referral") {
       title = `Specialist Referral Letter - ${patName}`;
-      bodyHtml = `
-        <div class="hdr">
-          <div>
-            <h1>${clinic}</h1>
-            <p>Clinical Specialist Referral Letter</p>
-          </div>
-          <div style="text-align: right;">
-            <p><strong>Date:</strong> ${dateStr}</p>
-            <p><strong>Priority:</strong> <span class="badge">${data.referral_urgency || "Routine"}</span></p>
-          </div>
-        </div>
-        <div class="box">
-          <p><strong>To:</strong> ${data.recipient_specialty || "Specialist Consultant"}</p>
-          <p><strong>Re:</strong> Referral of ${patName} (Age: ${patient?.age || "—"}, Gender: ${patient?.gender || "—"})</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Reason for Referral</div>
-          <p>${data.referral_reason || "Specialist evaluation and management."}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Clinical History & Presentation</div>
-          <p>${data.clinical_summary || data.what_patient_said || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Investigations & Current Medications</div>
-          <p><strong>Investigations / Vitals:</strong> ${data.investigations_done || data.what_was_observed || "—"}</p>
-          <p><strong>Active Medications:</strong> ${data.current_medications || data.medications || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Provisional Diagnosis & Specific Questions</div>
-          <p><strong>Suspected Diagnosis:</strong> ${data.provisional_diagnosis || data.likely_diagnosis || "—"}</p>
-          <p><strong>Questions for Consultant:</strong> ${data.specific_questions || "Kindly evaluate and advise on further care."}</p>
-        </div>
-        <div class="sign-area">
-          <div class="sign-line">${docName}<br/><small style="font-weight: normal; color: #64748b;">Referring Practitioner</small></div>
-        </div>
-      `;
+      bodyHtml = `<article class="print-document print-letter"><header class="print-masthead"><div><h1 class="print-clinic">${clinic}</h1><p class="print-clinic-sub">Medical referral correspondence</p></div><div class="print-contact">${docName}<br/>Referring practitioner</div></header><div class="print-meta"><span>${dateStr}</span><span class="print-priority">${data.referral_urgency || "Routine"} referral</span></div><p><strong>To:</strong> ${data.recipient_specialty || "Specialist Consultant"}</p><p><strong>Re:</strong> ${patName}, age ${patient?.age || "—"}, ${patient?.gender || "—"}</p><hr class="print-rule"/><p>Dear Colleague,</p><section class="print-section"><h2>Reason for referral</h2><p>${data.referral_reason || "Specialist evaluation and management."}</p></section><section class="print-section"><h2>Clinical history and presentation</h2><p>${data.clinical_summary || data.what_patient_said || "—"}</p></section><section class="print-section"><h2>Relevant findings</h2><p><strong>Investigations / vitals:</strong> ${data.investigations_done || data.what_was_observed || "—"}</p><p><strong>Current medications:</strong> ${data.current_medications || data.medications || "—"}</p><p><strong>Provisional diagnosis:</strong> ${data.provisional_diagnosis || data.likely_diagnosis || "—"}</p></section><section class="print-section"><h2>Request to specialist</h2><p>${data.specific_questions || "Kindly assess the patient and advise on further care."}</p></section>${data.full_letter ? `<section class="print-section"><h2>Additional clinical correspondence</h2><p>${data.full_letter.replace(/\n/g, "<br/>")}</p></section>` : ""}<p>Thank you for assessing this patient and advising on further management.</p><div class="print-signatures"><div></div><div class="print-signature">${docName}<br/>Signature and clinic stamp</div></div></article>`;
     } else if (type === "certificate") {
-      title = `Medical Sickness Certificate - ${patName}`;
-      bodyHtml = `
-        <div class="hdr" style="border-bottom: 2px solid #10b981;">
-          <div>
-            <h1 style="color: #065f46;">${clinic}</h1>
-            <p style="color: #047857; font-weight: 700;">Official Medical Sickness &amp; Fitness Certificate</p>
-          </div>
-          <div style="text-align: right;">
-            <p><strong>Date of Issue:</strong> ${dateStr}</p>
-          </div>
-        </div>
-        <div style="margin: 20px 0; font-size: 14px; line-height: 1.8;">
-          <p>This is to certify that <strong>${data.patient_name || patName}</strong>, Age: ${patient?.age || "—"}, Gender: ${patient?.gender || "—"}, has been clinically examined and diagnosed with <strong>${data.illness_diagnosis || data.likely_diagnosis || "Acute medical illness"}</strong>.</p>
-          <p>Due to this condition, the patient is advised medical rest and absence from duty/school for a period of <strong>${data.rest_days_recommended || "3 Days"}</strong>, starting from <strong>${data.rest_from_date || dateStr}</strong> to <strong>${data.rest_to_date || "as advised"}</strong>.</p>
-          <p><strong>Fitness Status:</strong> ${data.fitness_status || "Unfit for occupational / academic duties during the stated rest period."}</p>
-          <p><strong>Remarks & Guidance:</strong> ${data.doctor_remarks || data.treatment_plan || "Strict rest and prescribed medications advised."}</p>
-        </div>
-        <div class="sign-area" style="margin-top: 60px;">
-          <div class="sign-line">${docName}<br/><small style="font-weight: normal; color: #64748b;">Authorized Medical Officer (Seal &amp; Signature)</small></div>
-        </div>
-      `;
+      title = `Medical Certificate - ${patName}`;
+      bodyHtml = `<article class="print-document print-certificate"><header class="certificate-print-head"><div class="certificate-print-brand"><span class="certificate-print-seal">✚</span><div>${clinic ? `<strong>${clinic}</strong>` : ""}<small>CLINICAL SERVICES</small></div><em>MEDICAL RECORD</em></div><div class="certificate-print-heading"><span>CERTIFICATE</span><h1>Medical Certificate</h1><p>Clinical examination and recommended leave</p></div></header><div class="certificate-print-meta"><span>ISSUED ON <strong>${dateStr}</strong></span><span>FOR EMPLOYER / INSTITUTION</span></div><p class="certificate-print-declaration">This is to certify that <strong>${data.patient_name || patName}</strong>, aged <strong>${patient?.age || "—"}</strong>, was examined and is receiving medical care for the condition stated below.</p><section class="certificate-print-condition"><span>CLINICAL IMPRESSION</span><strong>${data.illness_diagnosis || data.likely_diagnosis || "Acute medical illness"}</strong></section><div class="certificate-print-rest"><div><span>RECOMMENDED REST</span><strong>${data.rest_days_recommended || "3 Days"}</strong></div><div><span>FROM</span><strong>${data.rest_from_date || dateStr}</strong></div><div><span>THROUGH</span><strong>${data.rest_to_date || "As advised"}</strong></div></div><section class="certificate-print-fitness"><span>FITNESS / WORK STATUS</span><p>${data.fitness_status || "Unfit for occupational or academic duties during the stated rest period."}</p></section><section class="certificate-print-advice"><span>CLINICAL ADVICE</span><p>${data.doctor_remarks || data.treatment_plan || "Rest and prescribed treatment advised."}</p></section><p class="certificate-print-purpose">Issued at the request of the patient / guardian for presentation to the relevant employer or institution.</p><div class="certificate-print-signatures"><div><span>Patient / Guardian</span><small>Signature</small></div><div><span>${docName}</span><small>Signature · Registration number · Seal</small></div></div></article>`;
     } else if (type === "discharge") {
       title = `Discharge Summary - ${patName}`;
-      bodyHtml = `
-        <div class="hdr" style="border-bottom: 2px solid #ec4899;">
-          <div>
-            <h1 style="color: #be185d;">${clinic}</h1>
-            <p>Hospital Discharge &amp; Procedural Summary</p>
-          </div>
-          <div style="text-align: right;">
-            <p><strong>Admission:</strong> ${data.admission_date || "—"}</p>
-            <p><strong>Discharge:</strong> ${data.discharge_date || dateStr}</p>
-          </div>
-        </div>
-        <div class="box">
-          <p><strong>Patient:</strong> ${patName} | <strong>Age/Gender:</strong> ${patient?.age || "—"} / ${patient?.gender || "—"}</p>
-          <p><strong>Final Diagnosis:</strong> ${data.final_diagnosis || data.likely_diagnosis || "—"}</p>
-          <p><strong>Procedure / Management:</strong> ${data.procedure_performed || "Conservative management"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Hospital Course & Clinical Response</div>
-          <p>${data.hospital_course || data.what_patient_said || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Discharge Vitals & Medications</div>
-          <p><strong>Vitals at Discharge:</strong> ${data.discharge_vitals || data.what_was_observed || "—"}</p>
-          <p><strong>Discharge Medications:</strong> ${data.discharge_medications || data.medications || "—"}</p>
-        </div>
-        <div class="box">
-          <div class="box-title">Diet, Advice & Red Flags</div>
-          <p><strong>Diet / Advice:</strong> ${data.diet_lifestyle_advice || data.treatment_plan || "—"}</p>
-          <p style="color: #b91c1c;"><strong>Emergency Red Flags:</strong> ${data.emergency_red_flags || "Return immediately in case of severe pain, high fever, or breathlessness."}</p>
-          <p><strong>Follow-up:</strong> ${data.follow_up_instructions || data.follow_up || "—"}</p>
-        </div>
-        <div class="sign-area">
-          <div class="sign-line">${docName}<br/><small style="font-weight: normal; color: #64748b;">Consultant In-Charge</small></div>
-        </div>
-      `;
+      bodyHtml = `<article class="discharge-print"><header class="discharge-print-head"><div><span>CARE TRANSITION DOCUMENT</span>${clinic ? `<h1>${clinic}</h1>` : ""}<p>Discharge Summary</p></div><div class="discharge-print-date"><small>DISCHARGED</small><strong>${data.discharge_date || dateStr}</strong></div></header><section class="discharge-print-patient"><div><small>PATIENT</small><strong>${patName}</strong><span>Age / Gender: ${patient?.age || "—"} / ${patient?.gender || "—"}</span></div><div><small>ADMITTED</small><strong>${data.admission_date || "—"}</strong></div><div><small>DISCHARGED</small><strong>${data.discharge_date || dateStr}</strong></div></section>${data.quick_summary ? `<p class="discharge-print-overview">${data.quick_summary}</p>` : ""}<section class="discharge-print-diagnosis"><small>FINAL DIAGNOSIS</small><strong>${data.final_diagnosis || data.likely_diagnosis || "—"}</strong></section><div class="discharge-print-columns"><section><small>PROCEDURE / MANAGEMENT</small><p>${data.procedure_performed || "—"}</p></section><section><small>HOSPITAL COURSE &amp; RESPONSE</small><p>${data.hospital_course || data.what_patient_said || "—"}</p></section><section><small>CONDITION &amp; VITALS AT DISCHARGE</small><p>${data.discharge_vitals || data.what_was_observed || "—"}</p></section><section><small>DISCHARGE MEDICATIONS</small><p>${data.discharge_medications || data.medications || "—"}</p></section><section><small>DIET &amp; HOME CARE</small><p>${data.diet_lifestyle_advice || data.treatment_plan || "—"}</p></section></div><section class="discharge-print-warning"><strong>When to seek urgent care</strong><p>${data.emergency_red_flags || "Return promptly for severe recurrence of symptoms, high fever, or breathing difficulty."}</p></section><section class="discharge-print-followup"><small>FOLLOW-UP PLAN</small><p>${data.follow_up_instructions || data.follow_up || "—"}</p></section><footer class="discharge-print-footer"><span>Prepared by ${docName}</span><span>Keep this summary for your next visit</span></footer></article>`;
     } else {
       title = `Clinical SOAP Note - ${patName}`;
       bodyHtml = `
@@ -3035,6 +1998,8 @@ export default function ConsultationNote({ patient }) {
                             onChange={handleFieldEdit}
                             onPrint={() => handlePrintTemplate(editedData)}
                             onCopy={(text, label) => copyToClipboard(text, label)}
+                            organizationName={organizationName || user?.clinicName}
+                            doctorName={user?.name ? `Dr. ${user.name}` : ""}
                           />
                         ) : editedData.templateType === "discharge" ? (
                           <DischargeSummaryCard
@@ -3043,6 +2008,8 @@ export default function ConsultationNote({ patient }) {
                             onChange={handleFieldEdit}
                             onPrint={() => handlePrintTemplate(editedData)}
                             onCopy={(text, label) => copyToClipboard(text, label)}
+                            organizationName={organizationName || user?.clinicName}
+                            doctorName={user?.name ? `Dr. ${user.name}` : ""}
                           />
                         ) : (
                           <SoapNoteCard

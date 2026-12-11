@@ -1,4 +1,6 @@
 import "../components/patientNote.css";
+import ClinicalDocumentView from "../components/ClinicalDocumentView";
+import { printClinicalDocument } from "../utils/printClinicalDocument";
 import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -244,11 +246,12 @@ const renderFormattedLine = (line, idx) => {
 
 function printDoctorConsultation(note, activeTab, parsedSoap) {
   if (!note) return;
+  if (activeTab !== "summary" && activeTab !== "transcript" && printClinicalDocument(note, parsedSoap)) return;
   const pat = note.patient || {};
   const doc = note.doctor || {};
   const patName = pat.name || parsedSoap?._patient?.name || parsedSoap?.patient_name || "Patient";
   const docName = doc.name ? (doc.name.startsWith("Dr") ? doc.name : `Dr. ${doc.name}`) : "Attending Physician";
-  const clinic = doc.clinicName || "Healthray Multi-Specialty Clinic";
+  const clinic = doc.organization?.name || doc.clinicName || "";
   const dateStr = new Date(note.createdAt).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -1568,7 +1571,14 @@ export default function DoctorPatientHistory() {
                 {/* 2. CLINICAL SOAP NOTE VIEW */}
                 {activeTab === "soap" && (
                   <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-                    {parsedSoap ? (
+                    {parsedSoap?.templateType && parsedSoap.templateType !== "soap" ? (
+                      <ClinicalDocumentView
+                        data={parsedSoap}
+                        patient={activeNote.patient}
+                        doctor={activeNote.doctor}
+                        organizationName={activeNote.doctor?.organization?.name || activeNote.doctor?.clinicName}
+                      />
+                    ) : parsedSoap ? (
                       <>
                         {/* Template Type & Format Banner */}
                         {parsedSoap.templateType && parsedSoap.templateType !== "soap" ? (

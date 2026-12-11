@@ -1,4 +1,6 @@
 import "./patientNote.css";
+import ClinicalDocumentView from "./ClinicalDocumentView";
+import { printClinicalDocument } from "../utils/printClinicalDocument";
 import { tw } from "../utils/cssUtilities.js";
 import React, { useEffect, useState, useMemo } from "react";
 import API from "../api";
@@ -76,6 +78,7 @@ const getNoteTemplateMeta = (note) => {
 };
 
 function printPatientOfficialDocument(note, parsed) {
+  if (printClinicalDocument(note, parsed)) return;
   const win = window.open("", "_blank", "width=850,height=900");
   if (!win) {
     window.print();
@@ -86,7 +89,7 @@ function printPatientOfficialDocument(note, parsed) {
   const doc = note.doctor || {};
   const patName = pat.name || parsed?._patient?.name || parsed?.patient_name || "Patient";
   const docName = doc.name ? (doc.name.startsWith("Dr") ? doc.name : `Dr. ${doc.name}`) : "Attending Physician";
-  const clinic = doc.clinicName || "Healthray Multi-Specialty Clinic";
+  const clinic = doc.organization?.name || doc.clinicName || "";
   const dateStr = new Date(note.createdAt).toLocaleDateString("en-IN", {
     day: "numeric",
     month: "long",
@@ -906,250 +909,14 @@ export default function PatientNoteCard({ isDedicatedPage = false }) {
                       </button>
                     </div>
 
-                    {/* 1. MEDICAL SICKNESS CERTIFICATE */}
-                    {parsedDoc.templateType === "certificate" && (
-                      <div style={{ border: "2px solid #10b981", borderRadius: "12px", padding: "24px", background: "#fafdfc" }}>
-                        <div style={{ textAlign: "center", borderBottom: "1.5px dashed #a7f3d0", paddingBottom: "14px", marginBottom: "18px" }}>
-                          <h3 style={{ margin: "0", fontSize: "18px", fontWeight: "900", color: "#065f46", textTransform: "uppercase", letterSpacing: "1px" }}>
-                            <FaCertificate style={{ marginRight: 8, color: "#10b981", verticalAlign: "middle" }} />
-                            Medical Sickness &amp; Fitness Certificate
-                          </h3>
-                          <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#047857" }}>
-                            Issued by {activeNote.doctor?.clinicName || "Healthray Multi-Specialty Clinic"}
-                          </p>
-                        </div>
-
-                        <div style={{ fontSize: "14px", lineHeight: "1.8", color: "#1e293b" }}>
-                          <p>This is to certify that <strong>{parsedDoc.patient_name || activeNote.patient?.name || "the patient"}</strong> has been under clinical care and is diagnosed with: <strong style={{ color: "#065f46" }}>{parsedDoc.illness_diagnosis || parsedDoc.likely_diagnosis || "Acute medical illness"}</strong>.</p>
-                          
-                          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: "12px", background: "#ecfdf5", border: "1px solid #a7f3d0", borderRadius: "10px", padding: "12px 16px", margin: "16px 0" }}>
-                            <div>
-                              <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Recommended Rest</span>
-                              <div style={{ fontSize: "15px", fontWeight: 800, color: "#065f46" }}>{parsedDoc.rest_days_recommended || "3 Days"}</div>
-                            </div>
-                            <div>
-                              <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Leave From</span>
-                              <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>{parsedDoc.rest_from_date || "Today"}</div>
-                            </div>
-                            <div>
-                              <span style={{ fontSize: "11px", fontWeight: 700, color: "#047857", textTransform: "uppercase" }}>Leave To</span>
-                              <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>{parsedDoc.rest_to_date || "—"}</div>
-                            </div>
-                          </div>
-
-                          <p><strong>Fitness Status:</strong> {parsedDoc.fitness_status || "Unfit for occupational / academic duties during the stated rest period."}</p>
-                          <p><strong>Clinical Remarks:</strong> {parsedDoc.doctor_remarks || parsedDoc.treatment_plan || "Strict medical rest and prescribed medications advised."}</p>
-                        </div>
-
-                        <div style={{ marginTop: "32px", display: "flex", justifyContent: "flex-end", textAlign: "right" }}>
-                          <div>
-                            <div style={{ borderTop: "1.5px solid #065f46", width: "220px", paddingTop: "8px", fontWeight: 700, fontSize: "13px", color: "#065f46" }}>
-                              Dr. {activeNote.doctor?.name || "Medical Officer"}
-                            </div>
-                            <div style={{ fontSize: "11px", color: "#64748b" }}>Authorized Medical Officer Signature &amp; Seal</div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 2. SPECIALIST REFERRAL LETTER */}
-                    {parsedDoc.templateType === "referral" && (
-                      <div style={{ border: "1px solid #cbd5e1", borderRadius: "12px", padding: "24px", background: "#ffffff" }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", borderBottom: "2px solid #8b5cf6", paddingBottom: "14px", marginBottom: "18px" }}>
-                          <div>
-                            <h3 style={{ margin: "0", fontSize: "18px", fontWeight: "800", color: "#6d28d9" }}>
-                              <FaPaperPlane style={{ marginRight: 8, color: "#8b5cf6" }} />
-                              Specialist Referral Letter
-                            </h3>
-                            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b" }}>
-                              From: Dr. {activeNote.doctor?.name} ({activeNote.doctor?.specialty || "General Medicine"})
-                            </p>
-                          </div>
-                          <span style={{ display: "inline-flex", alignItems: "center", gap: "5px", fontSize: "11px", fontWeight: 700, padding: "3px 10px", borderRadius: "20px", background: "#fef2f2", color: "#b91c1c", border: "1px solid #fecaca" }}>
-                            <FaCheckCircle style={{ fontSize: "10px" }} /> {parsedDoc.referral_urgency || "Routine"} Priority
-                          </span>
-                        </div>
-
-                        <div style={{ display: "flex", flexDirection: "column", gap: "14px", fontSize: "13.5px", color: "#1e293b" }}>
-                          <div style={{ background: "#f8fafc", padding: "12px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                            <p style={{ margin: 0 }}><strong>Referred To:</strong> {parsedDoc.recipient_specialty || "Specialist Consultant"}</p>
-                            <p style={{ margin: "4px 0 0" }}><strong>Reason for Referral:</strong> {parsedDoc.referral_reason || "Specialist evaluation"}</p>
-                          </div>
-
-                          <div>
-                            <strong style={{ color: "#0284c7", textTransform: "uppercase", fontSize: "11px" }}>Clinical History &amp; Summary:</strong>
-                            <p style={{ margin: "4px 0 0", lineHeight: 1.6 }}>{parsedDoc.clinical_summary || parsedDoc.what_patient_said || "—"}</p>
-                          </div>
-
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px" }}>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#7c3aed", textTransform: "uppercase", fontSize: "11px" }}>Investigations Done:</strong>
-                              <p style={{ margin: "4px 0 0" }}>{parsedDoc.investigations_done || parsedDoc.what_was_observed || "None reported"}</p>
-                            </div>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#0d9488", textTransform: "uppercase", fontSize: "11px" }}>Active Medications:</strong>
-                              <p style={{ margin: "4px 0 0" }}>{parsedDoc.current_medications || parsedDoc.medications || "None"}</p>
-                            </div>
-                          </div>
-
-                          <div>
-                            <strong style={{ color: "#16a34a", textTransform: "uppercase", fontSize: "11px" }}>Questions for Consultant:</strong>
-                            <p style={{ margin: "4px 0 0", lineHeight: 1.6 }}>{parsedDoc.specific_questions || "Kindly evaluate and manage further."}</p>
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: "32px", display: "flex", justifyContent: "flex-end", textAlign: "right" }}>
-                          <div>
-                            <div style={{ borderTop: "1.5px solid #0f172a", width: "200px", paddingTop: "6px", fontWeight: 700, fontSize: "12.5px" }}>
-                              Dr. {activeNote.doctor?.name || "Referring Doctor"}
-                            </div>
-                            <div style={{ fontSize: "11px", color: "#64748b" }}>Referring Practitioner Signature</div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 3. QUICK OPD PRESCRIPTION */}
-                    {parsedDoc.templateType === "quick_opd" && (
-                      <div style={{ border: "1px solid #cbd5e1", borderRadius: "12px", padding: "24px", background: "#ffffff" }}>
-                        <div style={{ borderBottom: "2px solid #0284c7", paddingBottom: "14px", marginBottom: "18px" }}>
-                          <h3 style={{ margin: "0", fontSize: "18px", fontWeight: "800", color: "#0369a1" }}>
-                            <FaBolt style={{ marginRight: 8, color: "#f59e0b" }} />
-                            Outpatient Prescription (Rx)
-                          </h3>
-                          <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b" }}>
-                            Issued by Dr. {activeNote.doctor?.name} ({activeNote.doctor?.specialty || "OPD"})
-                          </p>
-                        </div>
-
-                        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                          <div style={{ background: "#eff6ff", border: "1px solid #bae6fd", padding: "10px 14px", borderRadius: "8px" }}>
-                            <strong style={{ color: "#0284c7", fontSize: "11px", textTransform: "uppercase" }}>Clinical Diagnosis:</strong>
-                            <div style={{ fontSize: "14.5px", fontWeight: 700, color: "#0f172a", marginTop: "2px" }}>
-                              {parsedDoc.diagnosis || parsedDoc.likely_diagnosis || "Evaluation completed"}
-                            </div>
-                          </div>
-
-                          {/* Medications Table */}
-                          <div>
-                            <strong style={{ color: "#b45309", fontSize: "11px", textTransform: "uppercase" }}>Prescribed Medications (1-0-1 Timings):</strong>
-                            {Array.isArray(parsedDoc.medications_table) && parsedDoc.medications_table.length > 0 ? (
-                              <div style={{ overflowX: "auto", width: "100%" }}>
-                                <table style={{ width: "100%", borderCollapse: "collapse", marginTop: "6px", fontSize: "13px" }}>
-                                  <thead>
-                                    <tr style={{ background: "#f8fafc", textAlign: "left", color: "#64748b", borderBottom: "1px solid #e2e8f0" }}>
-                                      <th style={{ padding: "8px 10px" }}>#</th>
-                                      <th style={{ padding: "8px 10px" }}>Medicine</th>
-                                      <th style={{ padding: "8px 10px" }}>Timings</th>
-                                      <th style={{ padding: "8px 10px" }}>Meal Relation</th>
-                                      <th style={{ padding: "8px 10px" }}>Duration</th>
-                                    </tr>
-                                  </thead>
-                                  <tbody>
-                                    {parsedDoc.medications_table.map((m, idx) => (
-                                      <tr key={idx} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                        <td style={{ padding: "8px 10px", color: "#94a3b8", fontWeight: 700 }}>{idx + 1}</td>
-                                        <td style={{ padding: "8px 10px", fontWeight: 700, color: "#0f172a" }}>{m.name}</td>
-                                        <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#fef3c7", color: "#b45309", fontWeight: 800 }}>{m.timing || "1-0-1"}</span></td>
-                                        <td style={{ padding: "8px 10px" }}><span style={{ padding: "2px 7px", borderRadius: "5px", background: "#e0f2fe", color: "#0369a1", fontWeight: 600 }}>{m.food || "After Food"}</span></td>
-                                        <td style={{ padding: "8px 10px", color: "#475569", fontWeight: 600 }}>{m.duration || "—"}</td>
-                                      </tr>
-                                    ))}
-                                  </tbody>
-                                </table>
-                              </div>
-                            ) : (
-                              <p style={{ margin: "4px 0 0", fontSize: "13px" }}>{parsedDoc.medications || "No medications prescribed."}</p>
-                            )}
-                          </div>
-
-                          <div className={tw("responsive-grid-2")} style={{ gap: "12px", marginTop: "6px" }}>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#16a34a", fontSize: "11px", textTransform: "uppercase" }}>Instructions &amp; Advice:</strong>
-                              <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: 1.5 }}>{parsedDoc.instructions || parsedDoc.treatment_plan || "—"}</p>
-                            </div>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#b45309", fontSize: "11px", textTransform: "uppercase" }}>Next Review:</strong>
-                              <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: 1.5 }}>{parsedDoc.review_after || parsedDoc.follow_up || "—"}</p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: "32px", display: "flex", justifyContent: "flex-end", textAlign: "right" }}>
-                          <div>
-                            <div style={{ borderTop: "1.5px solid #0f172a", width: "200px", paddingTop: "6px", fontWeight: 700, fontSize: "12.5px" }}>
-                              Dr. {activeNote.doctor?.name}
-                            </div>
-                            <div style={{ fontSize: "11px", color: "#64748b" }}>Doctor Signature &amp; Reg No.</div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* 4. DISCHARGE SUMMARY */}
-                    {parsedDoc.templateType === "discharge" && (
-                      <div style={{ border: "1px solid #cbd5e1", borderRadius: "12px", padding: "24px", background: "#ffffff" }}>
-                        <div style={{ borderBottom: "2px solid #ec4899", paddingBottom: "14px", marginBottom: "18px", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                          <div>
-                            <h3 style={{ margin: "0", fontSize: "18px", fontWeight: "800", color: "#be185d" }}>
-                              <FaHospital style={{ marginRight: 8, color: "#ec4899" }} />
-                              Discharge &amp; Procedural Summary
-                            </h3>
-                            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "#64748b" }}>
-                              {activeNote.doctor?.clinicName || "Healthray Hospital"}
-                            </p>
-                          </div>
-                          <div style={{ textAlign: "right", fontSize: "12px", color: "#475569" }}>
-                            <div>Admission: <strong>{parsedDoc.admission_date || "—"}</strong></div>
-                            <div>Discharge: <strong>{parsedDoc.discharge_date || "Today"}</strong></div>
-                          </div>
-                        </div>
-
-                        <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
-                          <div style={{ background: "#fdf2f8", border: "1px solid #fbcfe8", padding: "10px 14px", borderRadius: "8px" }}>
-                            <strong style={{ color: "#be185d", fontSize: "11px", textTransform: "uppercase" }}>Final Diagnosis &amp; Procedure:</strong>
-                            <div style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a", marginTop: "2px" }}>
-                              {parsedDoc.final_diagnosis || parsedDoc.likely_diagnosis || "—"}
-                            </div>
-                            <div style={{ fontSize: "13px", color: "#475569", marginTop: "2px" }}>
-                              Procedure: {parsedDoc.procedure_performed || "Conservative management"}
-                            </div>
-                          </div>
-
-                          <div>
-                            <strong style={{ color: "#475569", fontSize: "11px", textTransform: "uppercase" }}>Hospital Course:</strong>
-                            <p style={{ margin: "4px 0 0", fontSize: "13px", lineHeight: 1.6 }}>{parsedDoc.hospital_course || parsedDoc.what_patient_said || "—"}</p>
-                          </div>
-
-                          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px" }}>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#8b5cf6", fontSize: "11px", textTransform: "uppercase" }}>Discharge Medications:</strong>
-                              <p style={{ margin: "4px 0 0", fontSize: "13px" }}>{parsedDoc.discharge_medications || parsedDoc.medications || "—"}</p>
-                            </div>
-                            <div style={{ background: "#fafafa", padding: "10px 14px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                              <strong style={{ color: "#0284c7", fontSize: "11px", textTransform: "uppercase" }}>Discharge Vitals:</strong>
-                              <p style={{ margin: "4px 0 0", fontSize: "13px" }}>{parsedDoc.discharge_vitals || parsedDoc.what_was_observed || "Stable"}</p>
-                            </div>
-                          </div>
-
-                          <div style={{ background: "#fef2f2", border: "1px solid #fecaca", padding: "10px 14px", borderRadius: "8px" }}>
-                            <strong style={{ color: "#b91c1c", fontSize: "11px", textTransform: "uppercase" }}>Return Immediately If (Red Flags):</strong>
-                            <p style={{ margin: "4px 0 0", fontSize: "13px", color: "#991b1b", fontWeight: 600 }}>
-                              {parsedDoc.emergency_red_flags || "Severe pain, high fever, or shortness of breath."}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div style={{ marginTop: "32px", display: "flex", justifyContent: "flex-end", textAlign: "right" }}>
-                          <div>
-                            <div style={{ borderTop: "1.5px solid #0f172a", width: "200px", paddingTop: "6px", fontWeight: 700, fontSize: "12.5px" }}>
-                              Dr. {activeNote.doctor?.name}
-                            </div>
-                            <div style={{ fontSize: "11px", color: "#64748b" }}>Consultant In-Charge Signature</div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
+                    {parsedDoc.templateType && parsedDoc.templateType !== "soap" ? (
+                      <ClinicalDocumentView
+                        data={parsedDoc}
+                        patient={activeNote.patient}
+                        doctor={activeNote.doctor}
+                        organizationName={activeNote.doctor?.organization?.name || activeNote.doctor?.clinicName}
+                      />
+                    ) : null}
 
                     {/* 5. DEFAULT SOAP / CLINICAL RECORD */}
                     {(!parsedDoc.templateType || parsedDoc.templateType === "soap") && (
