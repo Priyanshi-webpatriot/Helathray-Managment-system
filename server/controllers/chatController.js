@@ -461,7 +461,7 @@ export const getChats = async (req, res) => {
 
     const chats = await prisma.chat.findMany({
       where: { patientId: patient.id },
-      orderBy: { createdAt: "asc" },
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
 
     const doctors = await prisma.doctor.findMany();
@@ -478,6 +478,31 @@ export const getChats = async (req, res) => {
   } catch (err) {
     console.error("❌ [Get Chats Error]:", { message: err.message, stack: err.stack });
     res.status(500).json({ error: "Failed to fetch chats" });
+  }
+};
+
+export const saveBookingDecline = async (req, res) => {
+  try {
+    const userId = Number(req.user?.id);
+    if (!userId || Number.isNaN(userId)) {
+      return res.status(401).json({ error: "Unauthorized. Valid patient session required." });
+    }
+
+    const patient = await prisma.patient.findUnique({ where: { userId }, select: { id: true } });
+    if (!patient) return res.status(404).json({ error: "Patient record not found." });
+
+    const savedChat = await prisma.chat.create({
+      data: {
+        message: encrypt("No"),
+        reply: encrypt("Okay"),
+        patientId: patient.id,
+      },
+    });
+
+    return res.status(201).json({ id: savedChat.id, message: "No", reply: "Okay", createdAt: savedChat.createdAt });
+  } catch (error) {
+    console.error("Failed to save chat booking response:", error);
+    return res.status(500).json({ error: "Failed to save your response." });
   }
 };
 

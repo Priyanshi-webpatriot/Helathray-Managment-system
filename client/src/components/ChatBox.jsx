@@ -83,6 +83,20 @@ export default function ChatBox() {
     setLoading(false);
   };
 
+  const handleDeclineBooking = async (messageIndex) => {
+    try {
+      await API.post("/chat/booking-decline");
+      setActiveDoctorId(null);
+      setChat((prev) => [
+        ...prev.map((item, index) => index === messageIndex ? { ...item, askBooking: false } : item),
+        { type: "user", text: "No" },
+        { type: "bot", text: "Okay" },
+      ]);
+    } catch (error) {
+      toast.error(error.response?.data?.error || "Could not save your response. Please try again.");
+    }
+  };
+
   const handleBookFromChat = async (doctorId, date, time) => {
     try {
       const user = JSON.parse(localStorage.getItem("user"));
@@ -165,17 +179,25 @@ export default function ChatBox() {
 
       const formattedChats = [];
 
-      res.data.reverse().forEach((c) => {
-        formattedChats.push({
-          type: "user",
-          text: c.message,
-        });
+      // The API already returns chats in chronological order (oldest first).
+      // Keep that order so the newest conversation is at the bottom of the panel.
+      res.data.forEach((c, index) => {
+        const nextChat = res.data[index + 1];
+        const bookingDeclined = Boolean(
+          c.doctor && nextChat?.message === "No" && nextChat?.reply === "Okay"
+        );
+        if (c.message) {
+          formattedChats.push({
+            type: "user",
+            text: c.message,
+          });
+        }
 
         formattedChats.push({
           type: "bot",
           text: c.reply,
           doctor: c.doctor,
-          askBooking: !!c.doctor,
+          askBooking: !!c.doctor && !bookingDeclined,
         });
       });
 
@@ -310,13 +332,7 @@ export default function ChatBox() {
                           <button
                             type="button"
                             className="h-8 flex-1 rounded-lg bg-slate-100 px-3 text-[11.5px] font-bold text-slate-600 transition-colors hover:bg-slate-200 hover:text-slate-900"
-                            onClick={() => {
-                              setActiveDoctorId(null);
-                              setChat((prev) => [
-                                ...prev,
-                                { type: "bot", text: "Okay " },
-                              ]);
-                            }}
+                            onClick={() => handleDeclineBooking(i)}
                           >
                             No
                           </button>

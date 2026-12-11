@@ -1011,24 +1011,6 @@ export default function PatientDoctors() {
                   </button>
                 </span>
               )}
-              {isNearMeActive && (
-                <span className={tw("pd-applied-badge")}>
-                  <strong>Near Me</strong>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsNearMeActive(false);
-                      setUserCoords(null);
-                      setUserCity("");
-                      setLocationSearch("");
-                    }}
-                    className={tw("pd-applied-remove")}
-                    title="Disable near me"
-                  >
-                    <FaTimes />
-                  </button>
-                </span>
-              )}
             </div>
             <button
               type="button"

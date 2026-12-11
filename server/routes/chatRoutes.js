@@ -1,5 +1,5 @@
 import express from "express";
-import { chatWithAI, getChats, clearChats } from "../controllers/chatController.js";
+import { chatWithAI, getChats, clearChats, saveBookingDecline } from "../controllers/chatController.js";
 import { checkRole } from "../middleware/roleMiddleware.js";
 import { createRateLimiter } from "../middleware/rateLimiter.js";
 import { doctorAIChat, getDoctorChats, clearDoctorChats, generatePDFMedicalReport } from "../controllers/doctorAIController.js";
@@ -20,6 +20,7 @@ const authChatLimiter = createRateLimiter({
 router.post("/public", publicChatLimiter, chatWithAI);
 router.post("/", authChatLimiter, checkRole(["admin", "patient"]), chatWithAI);
 router.get("/", checkRole(["admin", "patient"]), getChats);
+router.post("/booking-decline", checkRole(["patient"]), saveBookingDecline);
 router.delete("/", checkRole(["admin", "patient"]), clearChats);
 router.post("/doctor", authChatLimiter, checkRole(["doctor", "admin"]), doctorAIChat);
 router.get("/doctor", checkRole(["doctor", "admin"]), getDoctorChats);

@@ -920,12 +920,13 @@ export default function DoctorPatientHistory() {
         </div>
 
         {/* Date-wise Filter & Status Filter (Scalable for any number of patients) */}
-        <div className={tw("pnw-filter-chips")} style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        <div className={tw("pnw-filter-chips")}>
           {/* Date Presets */}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap" }}>
-            <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.4px", display: "inline-flex", alignItems: "center", gap: "4px" }}>
+          <div className={tw("pnw-filter-group pnw-filter-group-date")}>
+            <span className={tw("pnw-filter-label")}>
               <FiCalendar /> Date:
             </span>
+            <div className={tw("pnw-filter-options pnw-date-options")}>
             <button
               type="button"
               className={tw(`pnw-chip ${dateFilter === "ALL" && !customDate ? "active" : ""}`)}
@@ -956,7 +957,7 @@ export default function DoctorPatientHistory() {
             </button>
 
             {/* Specific Date Picker */}
-            <div style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+            <div className={tw("pnw-date-picker-wrap")}>
               <input
                 type="date"
                 value={customDate}
@@ -1001,13 +1002,15 @@ export default function DoctorPatientHistory() {
                 </button>
               )}
             </div>
+            </div>
           </div>
 
           {/* Status Filter Toggle */}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: "6px", flexWrap: "wrap", marginLeft: "8px", borderLeft: "1px solid #e2e8f0", paddingLeft: "12px" }}>
-            <span style={{ fontSize: "12px", fontWeight: "700", color: "#64748b", textTransform: "uppercase", letterSpacing: "0.4px" }}>
+          <div className={tw("pnw-filter-group pnw-filter-group-status")}>
+            <span className={tw("pnw-filter-label")}>
               Status:
             </span>
+            <div className={tw("pnw-filter-options pnw-status-options")}>
             {["All", "APPROVED", "DRAFT"].map((st) => (
               <button
                 key={st}
@@ -1019,6 +1022,7 @@ export default function DoctorPatientHistory() {
                 {st === "All" ? "All Status" : st === "APPROVED" ? "Approved" : "Draft"}
               </button>
             ))}
+            </div>
           </div>
         </div>
       </div>

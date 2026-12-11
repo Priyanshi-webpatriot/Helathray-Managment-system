@@ -208,6 +208,44 @@
   gap: 8px;
 }
 
+.pnw-filter-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pnw-filter-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pnw-filter-options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.pnw-filter-group-status {
+  margin-left: 8px;
+  padding-left: 12px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.pnw-date-picker-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .pnw-chip {
   border: 1px solid #e2e8f0;
   background: #f8fafc;
@@ -619,6 +657,85 @@
 
   .pnw-list {
     max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pnw-toolbar {
+    align-items: stretch;
+    padding: 14px;
+  }
+
+  .pnw-search-box {
+    width: 100%;
+    max-width: none;
+    flex: 1 1 100%;
+  }
+
+  .pnw-filter-chips {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+  }
+
+  .pnw-filter-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pnw-filter-label {
+    font-size: 11px;
+  }
+
+  .pnw-filter-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pnw-date-options > .pnw-chip {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+
+  .pnw-date-picker-wrap {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .pnw-date-picker-wrap input[type="date"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    border-radius: 10px !important;
+  }
+
+  .pnw-filter-group-status {
+    margin: 0;
+    padding: 12px 0 0;
+    border-left: 0;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .pnw-status-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .pnw-status-options > .pnw-chip {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding-inline: 5px !important;
+    white-space: nowrap;
   }
 }
 
