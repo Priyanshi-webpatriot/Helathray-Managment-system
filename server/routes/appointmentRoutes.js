@@ -2,6 +2,7 @@ import express from "express";
 import {
   createAppointment,
   getAppointments,
+  getAppointmentTrendDates,
   cancelAppointment,
   rescheduleAppointment,
 } from "../controllers/appointmentController.js";
@@ -20,6 +21,7 @@ const bookingLimiter = createRateLimiter({
 router.post("/", bookingLimiter, checkRole(["admin", "doctor"]), createAppointment);
 
 // Get all appointments
+router.get("/trend-dates", checkRole(["admin", "doctor", "patient"]), getAppointmentTrendDates);
 router.get("/", checkRole(["admin", "doctor", "patient"]), getAppointments);
 
 // Cancel or Reschedule appointment (Admin, Doctor, or Patient for own appointment)

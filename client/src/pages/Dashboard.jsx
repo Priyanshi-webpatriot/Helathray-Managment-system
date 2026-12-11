@@ -46,10 +46,29 @@ const getTrailingMonthBuckets = () => {
     month.setMonth(currentMonth.getMonth() - 11 + index);
     return {
       key: `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, "0")}`,
-      label: month.toLocaleDateString("en-IN", { month: "short" }),
+      label: month.toLocaleDateString("en-IN", { month: "short", year: "2-digit" }),
     };
   });
 };
+
+const getTrailingWeekBuckets = () => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  today.setDate(today.getDate() - 6);
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(today);
+    day.setDate(today.getDate() + index);
+    const key = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, "0")}-${String(day.getDate()).padStart(2, "0")}`;
+    return {
+      key,
+      label: day.toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }),
+    };
+  });
+};
+
+const getLocalDateKey = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -110,15 +129,7 @@ export default function Dashboard() {
 
   // Dynamic Trend Graph Data
   const [trendData, setTrendData] = useState({
-    week: [
-      { label: "Mon", value: 0 },
-      { label: "Tue", value: 0 },
-      { label: "Wed", value: 0 },
-      { label: "Thu", value: 0 },
-      { label: "Fri", value: 0 },
-      { label: "Sat", value: 0 },
-      { label: "Sun", value: 0 },
-    ],
+    week: getTrailingWeekBuckets().map(({ label }) => ({ label, value: 0 })),
     month: getTrailingMonthBuckets().map(({ label }) => ({ label, value: 0 })),
   });
 
@@ -303,38 +314,45 @@ export default function Dashboard() {
         completed: Math.max(0, Math.round(appointmentsCount * 0.7)),
       });
 
-      // ── Calculate 100% Dynamic Weekly & Monthly Trends ──
-      const dayNameMap = { 0: "Sun", 1: "Mon", 2: "Tue", 3: "Wed", 4: "Thu", 5: "Fri", 6: "Sat" };
-      const weeklyCounts = { Mon: 0, Tue: 0, Wed: 0, Thu: 0, Fri: 0, Sat: 0, Sun: 0 };
+      // ── Calculate real trailing 7-day and 12-month trends without the
+      // paginated recent-appointments limit used by the dashboard lists. ──
+      const weekBuckets = getTrailingWeekBuckets();
       const monthBuckets = getTrailingMonthBuckets();
-      const monthlyCounts = Object.fromEntries(monthBuckets.map(({ key }) => [key, 0]));
+      const [firstYear, firstMonth] = monthBuckets[0].key.split("-").map(Number);
+      const trendFrom = new Date(firstYear, firstMonth - 1, 1);
+      trendFrom.setHours(0, 0, 0, 0);
+      const trendTo = new Date();
+      const weeklyCounts = new Map(weekBuckets.map(({ key }) => [key, 0]));
+      const monthlyCounts = new Map(monthBuckets.map(({ key }) => [key, 0]));
 
-      appointmentList.forEach((appt) => {
-        if (appt.date) {
-          const d = new Date(appt.date);
-          if (!isNaN(d.getTime())) {
-            const dayStr = dayNameMap[d.getDay()];
-            if (weeklyCounts[dayStr] !== undefined) {
-              weeklyCounts[dayStr] += 1;
-            }
+      try {
+        const trendRes = await API.get(
+          `/appointments/trend-dates?from=${encodeURIComponent(trendFrom.toISOString())}&to=${encodeURIComponent(trendTo.toISOString())}`,
+          { headers }
+        );
+        const trendDates = Array.isArray(trendRes.data?.dates) ? trendRes.data.dates : [];
 
-            const monthKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-            if (monthlyCounts[monthKey] !== undefined) monthlyCounts[monthKey] += 1;
+        trendDates.forEach((dateValue) => {
+          const date = new Date(dateValue);
+          if (Number.isNaN(date.getTime())) return;
+
+          const dayKey = getLocalDateKey(date);
+          if (weeklyCounts.has(dayKey)) {
+            weeklyCounts.set(dayKey, weeklyCounts.get(dayKey) + 1);
           }
-        }
-      });
+
+          const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+          if (monthlyCounts.has(monthKey)) {
+            monthlyCounts.set(monthKey, monthlyCounts.get(monthKey) + 1);
+          }
+        });
+      } catch (trendError) {
+        console.warn("Could not fetch dashboard trend dates:", trendError);
+      }
 
       setTrendData({
-        week: [
-          { label: "Mon", value: weeklyCounts.Mon },
-          { label: "Tue", value: weeklyCounts.Tue },
-          { label: "Wed", value: weeklyCounts.Wed },
-          { label: "Thu", value: weeklyCounts.Thu },
-          { label: "Fri", value: weeklyCounts.Fri },
-          { label: "Sat", value: weeklyCounts.Sat },
-          { label: "Sun", value: weeklyCounts.Sun },
-        ],
-        month: monthBuckets.map(({ key, label }) => ({ label, value: monthlyCounts[key] })),
+        week: weekBuckets.map(({ key, label }) => ({ label, value: weeklyCounts.get(key) })),
+        month: monthBuckets.map(({ key, label }) => ({ label, value: monthlyCounts.get(key) })),
       });
 
       // ── Calculate 100% Dynamic Department Breakdown ──
@@ -1219,7 +1237,9 @@ export default function Dashboard() {
             <div style={{ height: "200px", display: "flex", alignItems: "flex-end", gap: "16px", padding: "20px 10px 10px", background: "#f8fafc", borderRadius: "16px" }}>
               {trendData[activeRange].map((item, idx) => {
                 const maxVal = Math.max(...trendData[activeRange].map((d) => d.value), 1);
-                const heightPercent = Math.max(15, Math.round((item.value / maxVal) * 100));
+                const heightPercent = item.value === 0
+                  ? 0
+                  : Math.max(4, Math.round((item.value / maxVal) * 100));
                 return (
                   <div key={idx} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", height: "100%", justifyContent: "flex-end" }}>
                     <span style={{ fontSize: "11px", fontWeight: "700", color: "#0284c7" }}>{item.value}</span>

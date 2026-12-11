@@ -257,6 +257,60 @@ export const getAppointments = async (req, res) => {
   }
 };
 
+// Return only appointment dates for dashboard trend aggregation. This endpoint
+// is date-windowed and role-scoped, so charts are not constrained by list pagination.
+export const getAppointmentTrendDates = async (req, res) => {
+  try {
+    const from = new Date(req.query.from);
+    const to = new Date(req.query.to);
+    if (
+      !req.query.from ||
+      !req.query.to ||
+      Number.isNaN(from.getTime()) ||
+      Number.isNaN(to.getTime()) ||
+      from > to
+    ) {
+      return res.status(400).json({ error: "Valid from and to dates are required." });
+    }
+
+    const role = String(req.user?.role || "").toLowerCase();
+    const userId = Number(req.user?.id);
+    let whereCondition = {};
+
+    if (role === "doctor") {
+      const doctor = await prisma.doctor.findUnique({
+        where: { userId },
+        select: { id: true },
+      });
+      if (!doctor) return res.status(404).json({ error: "Doctor not found" });
+      whereCondition = { doctorId: doctor.id };
+    } else if (role === "patient") {
+      const patient = await prisma.patient.findUnique({
+        where: { userId },
+        select: { id: true },
+      });
+      if (!patient) return res.status(404).json({ error: "Patient not found" });
+      whereCondition = { patientId: patient.id };
+    } else if (role !== "admin") {
+      return res.status(403).json({ error: "Access denied. Valid role required." });
+    }
+
+    const appointments = await prisma.appointment.findMany({
+      where: {
+        ...whereCondition,
+        date: { gte: from, lte: to },
+      },
+      select: { date: true },
+      orderBy: { date: "asc" },
+    });
+
+    return res.json({ dates: appointments.map(({ date }) => date) });
+  } catch (error) {
+    console.error("Appointment trend fetch error:", error);
+    return res.status(500).json({ error: "Failed to fetch appointment trends" });
+  }
+};
+
 /**
  * Verifies that an admin or the assigned doctor is authorized to modify an appointment.
  */
