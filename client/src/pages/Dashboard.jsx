@@ -1237,9 +1237,7 @@ export default function Dashboard() {
             <div style={{ height: "200px", display: "flex", alignItems: "flex-end", gap: "16px", padding: "20px 10px 10px", background: "#f8fafc", borderRadius: "16px" }}>
               {trendData[activeRange].map((item, idx) => {
                 const maxVal = Math.max(...trendData[activeRange].map((d) => d.value), 1);
-                const heightPercent = item.value === 0
-                  ? 0
-                  : Math.max(4, Math.round((item.value / maxVal) * 100));
+                const heightPercent = Math.max(15, Math.round((item.value / maxVal) * 100));
                 return (
                   <div key={idx} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", height: "100%", justifyContent: "flex-end" }}>
                     <span style={{ fontSize: "11px", fontWeight: "700", color: "#0284c7" }}>{item.value}</span>
